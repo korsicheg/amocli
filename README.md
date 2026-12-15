@@ -7,7 +7,7 @@ Use the amoCRM API from a terminal or an MCP client. `amocli` is an independent,
 Use Node.js 24.21 or newer in the 24.x line, or Node.js 26.x. Once version `0.1.0` is available on npm, install it with:
 
 ```sh
-npm install -g amocli
+npm install -g @mxl/amocli
 ```
 
 See [Contributing](CONTRIBUTING.md) to build from source before the npm release.

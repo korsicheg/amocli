@@ -101,8 +101,9 @@ async function runBinary(binary, args) {
 }
 
 async function inspectPackage() {
-  const resolvedEntry = fileURLToPath(await import.meta.resolve('amocli'));
+  const resolvedEntry = fileURLToPath(await import.meta.resolve('@mxl/amocli'));
   const installedPackageRoot = resolve(dirname(resolvedEntry), '..');
+  assert.equal(installedPackageRoot, join(sandboxRoot, 'node_modules', '@mxl', 'amocli'));
   assert.equal(
     resolvedEntry,
     join(installedPackageRoot, 'dist', 'index.js'),
@@ -117,7 +118,7 @@ async function inspectPackage() {
     parseJson(await readFile(join(installedPackageRoot, 'package.json'), 'utf8'), 'package.json'),
     'package.json',
   );
-  assert.equal(packageJson.name, 'amocli');
+  assert.equal(packageJson.name, '@mxl/amocli');
   assert.equal(packageJson.version, expectedVersion);
   assert.equal(packageJson.type, 'module');
   assert.equal(packageJson.main, './dist/index.js');
@@ -165,7 +166,7 @@ async function inspectPackage() {
     binTargets[name] = linkPath;
   }
 
-  const packageModule = await import('amocli');
+  const packageModule = await import('@mxl/amocli');
   assert.equal(packageModule.APP_NAME, 'amocli');
   assert.equal(packageModule.APP_VERSION, expectedVersion);
   assert.equal(typeof packageModule.runCli, 'function');
@@ -232,7 +233,7 @@ async function inspectPackage() {
   assert.equal((await runBinary(binTargets.amocli, ['--version'])).trim(), 'amocli 0.1.0');
 
   return {
-    packageRoot: 'isolated/node_modules/amocli',
+    packageRoot: 'isolated/node_modules/@mxl/amocli',
     registryRows: rows.length,
     integratedOperations: integratedIds.length,
     dispatchableOperations: dispatchableIds.length,

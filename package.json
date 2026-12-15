@@ -1,8 +1,11 @@
 {
-  "name": "amocli",
+  "name": "@mxl/amocli",
   "version": "0.1.0",
   "description": "A safe amoCRM command-line and MCP adapter.",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/mxl/amocli.git"

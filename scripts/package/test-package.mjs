@@ -62,7 +62,13 @@ try {
       throw new Error(`${path} is not executable`);
     }
   }
-  run('npm', ['publish', '--dry-run', '--ignore-scripts', '--offline'], root, {}, true);
+  run(
+    'npm',
+    ['publish', '--dry-run', '--access', 'public', '--ignore-scripts', '--offline'],
+    root,
+    {},
+    true,
+  );
   const manifestCopy = join(temp, 'manifest');
   await mkdir(manifestCopy);
   await copyFile(join(root, 'package.json'), join(manifestCopy, 'package.json'));
@@ -76,6 +82,9 @@ try {
     run('npm', ['pack', '--json', '--ignore-scripts', '--pack-destination', temp]),
   );
   if (packed.length !== 1) throw new Error('npm pack did not return one artifact');
+  if (packed[0].name !== '@mxl/amocli' || packed[0].filename !== 'mxl-amocli-0.1.0.tgz') {
+    throw new Error('npm pack returned an unexpected package name or tarball filename');
+  }
   const artifact = join(temp, packed[0].filename);
   const members = tarOutputLines(run('tar', ['-tzf', artifact]));
   assertPackMembers(

@@ -4,6 +4,9 @@ import { describe, expect, it } from 'vitest';
 
 const repositoryRoot = resolve(import.meta.dirname, '../..');
 const packageJson = JSON.parse(readFileSync(resolve(repositoryRoot, 'package.json'), 'utf8')) as {
+  readonly name?: unknown;
+  readonly version?: unknown;
+  readonly publishConfig?: unknown;
   readonly type?: unknown;
   readonly main?: unknown;
   readonly types?: unknown;
@@ -22,6 +25,9 @@ function record(value: unknown): Record<string, unknown> {
 
 describe('package manifest contract', () => {
   it('keeps the published surface ESM-only and runtime allowlisted', () => {
+    expect(packageJson.name).toBe('@mxl/amocli');
+    expect(packageJson.version).toBe('0.1.0');
+    expect(packageJson.publishConfig).toEqual({ access: 'public' });
     expect(packageJson.type).toBe('module');
     expect(packageJson.main).toBe('./dist/index.js');
     expect(packageJson.types).toBe('./dist/index.d.ts');
