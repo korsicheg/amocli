@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "source_metadata": {
+    "local_schema": {
+      "path": "specs/inventory/operations.json",
+      "revision": "5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3",
+      "operation_ids": ["EntityNotes_pin", "EntityNotes_unpin"],
+      "routes": ["/api/v4/{entity_type}/notes/{id}/pin", "/api/v4/{entity_type}/notes/{id}/unpin"]
+    },
+    "official_reference": {
+      "url": "https://www.amocrm.ru/developers/content/crm_platform/notes",
+      "authority": "official documentation"
+    }
+  },
+  "composition": {
+    "consumer": "operation registry",
+    "registry": "composeNotePinActionsRegistry",
+    "handlers": "createNotePinActionWorkflowHandlers"
+  },
+  "operations": {
+    "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/{entity_type}/notes/{id}/pin\"]": {
+      "rawBody": false
+    },
+    "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/{entity_type}/notes/{id}/unpin\"]": {
+      "rawBody": false
+    }
+  }
+}

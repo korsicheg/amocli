@@ -1,0 +1,1427 @@
+{
+  "schema_version": 1,
+  "source_metadata": {
+    "route_schema": {
+      "path": "https://github.com/Hexlet/amocrm-api/blob/5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3/tsp-output/schema/openapi.yaml",
+      "revision": "5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3",
+      "role": "exact source mutation routes, methods, operation-ids, request and response extract"
+    },
+    "model_schema": {
+      "path": "https://github.com/Hexlet/amocrm-api/blob/5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3/sections/sources.tsp",
+      "role": "source mutation fields and response models; website buttons are a separate interface"
+    },
+    "corroboration": {
+      "path": "https://github.com/amocrm/amocrm-api-php/blob/a0072fec651b84500c6767f98bbab6d1c8df9ce4/src/AmoCRM/EntitiesServices/Sources.php",
+      "revision": "a0072fec651b84500c6767f98bbab6d1c8df9ce4",
+      "role": "Russian SDK source add, update and delete route corroboration"
+    },
+    "request_behavior": {
+      "create_route": "/api/v4/sources",
+      "create_method": "POST",
+      "create_root": "array",
+      "create_max_batch_items": 50,
+      "create_required_item_fields": ["name", "external_id"],
+      "create_optional_item_fields": [
+        "pipeline_id",
+        "default",
+        "origin_code",
+        "services",
+        "request_id"
+      ],
+      "update_route": "/api/v4/sources",
+      "update_method": "PATCH",
+      "update_root": "array",
+      "update_max_batch_items": 50,
+      "update_required_item_fields": ["id"],
+      "update_optional_item_fields": [
+        "name",
+        "pipeline_id",
+        "external_id",
+        "default",
+        "origin_code",
+        "services",
+        "request_id"
+      ],
+      "update_by_id_route": "/api/v4/sources/{id}",
+      "update_by_id_method": "PATCH",
+      "update_by_id_body": "object",
+      "update_by_id_optional_fields": [
+        "name",
+        "pipeline_id",
+        "external_id",
+        "default",
+        "origin_code",
+        "services",
+        "request_id"
+      ],
+      "delete_route": "/api/v4/sources",
+      "delete_method": "DELETE",
+      "delete_root": "array",
+      "delete_max_batch_items": 50,
+      "delete_required_item_fields": ["id"],
+      "delete_by_id_route": "/api/v4/sources/{id}",
+      "delete_by_id_method": "DELETE",
+      "delete_by_id_body": "none",
+      "services": "bounded source-opaque JSON-safe object-or-string array"
+    },
+    "response_behavior": {
+      "documented_success_status": 200,
+      "documented_media_type": "application/json",
+      "create_response_schema": "SourceCreateResponse",
+      "update_response_schema": "SourceUpdateResponse",
+      "delete_response_schema": "EmptyResponse",
+      "required_identity": "id",
+      "services_max_items": 250,
+      "opaque_max_properties": 128,
+      "opaque_max_depth": 8,
+      "additive_hal": true,
+      "bounded_projection": true
+    },
+    "correlation": {
+      "create_request_id": "optional-and-generated-when-absent",
+      "create_response": "request-id-set; order-independent",
+      "update_request_id": "optional-and-generated-when-absent",
+      "update_response": "id-and-request-id-pair-set; order-independent",
+      "update_by_id_target": "path-id-and-response-id",
+      "delete_target": "request-body-id-set; no response readback",
+      "delete_by_id_target": "path-id"
+    },
+    "risk": {
+      "create": {
+        "effect": "create-or-action",
+        "level": "high",
+        "reversible": true,
+        "blast_radius": "account",
+        "external_effect": "account-configuration-change",
+        "confirmation": "required"
+      },
+      "update": {
+        "effect": "update",
+        "level": "high",
+        "reversible": true,
+        "blast_radius": "account",
+        "external_effect": "account-configuration-change",
+        "confirmation": "required"
+      },
+      "update_by_id": {
+        "effect": "update",
+        "level": "high",
+        "reversible": true,
+        "blast_radius": "account",
+        "external_effect": "account-configuration-change",
+        "confirmation": "required"
+      },
+      "delete": {
+        "effect": "delete-or-unlink",
+        "level": "high",
+        "reversible": false,
+        "blast_radius": "account",
+        "external_effect": "account-configuration-change",
+        "confirmation": "required"
+      },
+      "delete_by_id": {
+        "effect": "delete-or-unlink",
+        "level": "high",
+        "reversible": false,
+        "blast_radius": "account",
+        "external_effect": "account-configuration-change",
+        "confirmation": "required"
+      }
+    },
+    "mutation_safety": {
+      "retry": "never",
+      "dispatch_failure": "unknown-outcome",
+      "ambiguous_statuses": [408, "5xx"],
+      "invalid_success": "unknown-outcome",
+      "reconciliation": "required-before-retry-or-cleanup"
+    },
+    "authorization": {
+      "forbidden_status": 403,
+      "mapping": "AUTHENTICATION_ERROR",
+      "reason": "upstream-rights"
+    },
+    "composition": {
+      "consumer": "operation registry",
+      "registry": "composeSourcesWriteRegistry",
+      "handlers": "createSourcesWriteWorkflowHandlers",
+      "extractor": "sourcesWriteMutationFieldExtractors",
+      "runtime": "runtime-composition"
+    }
+  },
+  "operations": {
+    "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/sources\"]": {
+      "rawBody": false,
+      "requestBodySchema": {
+        "$defs": {
+          "sourceWriteOpaqueValue0": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4096
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceWriteOpaqueValue1": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue0"
+                }
+              },
+              {
+                "type": "object",
+                "maxProperties": 128,
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue0"
+                }
+              }
+            ]
+          },
+          "sourceWriteOpaqueValue2": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue1"
+                }
+              },
+              {
+                "type": "object",
+                "maxProperties": 128,
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue1"
+                }
+              }
+            ]
+          },
+          "sourceWriteOpaqueValue3": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue2"
+                }
+              },
+              {
+                "type": "object",
+                "maxProperties": 128,
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue2"
+                }
+              }
+            ]
+          },
+          "sourceWriteOpaqueValue4": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue3"
+                }
+              },
+              {
+                "type": "object",
+                "maxProperties": 128,
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue3"
+                }
+              }
+            ]
+          },
+          "sourceWriteOpaqueValue5": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue4"
+                }
+              },
+              {
+                "type": "object",
+                "maxProperties": 128,
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue4"
+                }
+              }
+            ]
+          },
+          "sourceWriteOpaqueValue6": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue5"
+                }
+              },
+              {
+                "type": "object",
+                "maxProperties": 128,
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue5"
+                }
+              }
+            ]
+          },
+          "sourceWriteOpaqueValue7": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue6"
+                }
+              },
+              {
+                "type": "object",
+                "maxProperties": 128,
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue6"
+                }
+              }
+            ]
+          },
+          "sourceWriteOpaqueValue8": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue7"
+                }
+              },
+              {
+                "type": "object",
+                "maxProperties": 128,
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue7"
+                }
+              }
+            ]
+          }
+        },
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "items": {
+          "type": "object",
+          "properties": {
+            "default": {
+              "type": "boolean"
+            },
+            "external_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "origin_code": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "pipeline_id": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "format": "int64",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "services": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "maxItems": 250,
+                  "items": {
+                    "type": "object",
+                    "maxProperties": 128,
+                    "propertyNames": {
+                      "type": "string",
+                      "maxLength": 4096
+                    },
+                    "additionalProperties": {
+                      "$ref": "#/$defs/sourceWriteOpaqueValue8"
+                    }
+                  }
+                },
+                {
+                  "type": "array",
+                  "maxItems": 250,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 4096
+                  }
+                }
+              ]
+            }
+          },
+          "required": ["name", "external_id"],
+          "additionalProperties": false,
+          "maxProperties": 7
+        }
+      }
+    },
+    "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/sources\"]": {
+      "rawBody": false,
+      "requestBodySchema": {
+        "$defs": {
+          "sourceWriteOpaqueValue0": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4096
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceWriteOpaqueValue1": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue0"
+                }
+              },
+              {
+                "type": "object",
+                "maxProperties": 128,
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue0"
+                }
+              }
+            ]
+          },
+          "sourceWriteOpaqueValue2": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue1"
+                }
+              },
+              {
+                "type": "object",
+                "maxProperties": 128,
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue1"
+                }
+              }
+            ]
+          },
+          "sourceWriteOpaqueValue3": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue2"
+                }
+              },
+              {
+                "type": "object",
+                "maxProperties": 128,
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue2"
+                }
+              }
+            ]
+          },
+          "sourceWriteOpaqueValue4": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue3"
+                }
+              },
+              {
+                "type": "object",
+                "maxProperties": 128,
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue3"
+                }
+              }
+            ]
+          },
+          "sourceWriteOpaqueValue5": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue4"
+                }
+              },
+              {
+                "type": "object",
+                "maxProperties": 128,
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue4"
+                }
+              }
+            ]
+          },
+          "sourceWriteOpaqueValue6": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue5"
+                }
+              },
+              {
+                "type": "object",
+                "maxProperties": 128,
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue5"
+                }
+              }
+            ]
+          },
+          "sourceWriteOpaqueValue7": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue6"
+                }
+              },
+              {
+                "type": "object",
+                "maxProperties": 128,
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue6"
+                }
+              }
+            ]
+          },
+          "sourceWriteOpaqueValue8": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue7"
+                }
+              },
+              {
+                "type": "object",
+                "maxProperties": 128,
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue7"
+                }
+              }
+            ]
+          }
+        },
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "items": {
+          "type": "object",
+          "properties": {
+            "default": {
+              "type": "boolean"
+            },
+            "external_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "id": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "origin_code": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "pipeline_id": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "format": "int64",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "services": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "maxItems": 250,
+                  "items": {
+                    "type": "object",
+                    "maxProperties": 128,
+                    "propertyNames": {
+                      "type": "string",
+                      "maxLength": 4096
+                    },
+                    "additionalProperties": {
+                      "$ref": "#/$defs/sourceWriteOpaqueValue8"
+                    }
+                  }
+                },
+                {
+                  "type": "array",
+                  "maxItems": 250,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 4096
+                  }
+                }
+              ]
+            }
+          },
+          "required": ["id"],
+          "additionalProperties": false,
+          "maxProperties": 8
+        }
+      }
+    },
+    "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/sources/{id}\"]": {
+      "rawBody": false,
+      "requestBodySchema": {
+        "$defs": {
+          "sourceWriteOpaqueValue0": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4096
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceWriteOpaqueValue1": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue0"
+                }
+              },
+              {
+                "type": "object",
+                "maxProperties": 128,
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue0"
+                }
+              }
+            ]
+          },
+          "sourceWriteOpaqueValue2": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue1"
+                }
+              },
+              {
+                "type": "object",
+                "maxProperties": 128,
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue1"
+                }
+              }
+            ]
+          },
+          "sourceWriteOpaqueValue3": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue2"
+                }
+              },
+              {
+                "type": "object",
+                "maxProperties": 128,
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue2"
+                }
+              }
+            ]
+          },
+          "sourceWriteOpaqueValue4": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue3"
+                }
+              },
+              {
+                "type": "object",
+                "maxProperties": 128,
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue3"
+                }
+              }
+            ]
+          },
+          "sourceWriteOpaqueValue5": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue4"
+                }
+              },
+              {
+                "type": "object",
+                "maxProperties": 128,
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue4"
+                }
+              }
+            ]
+          },
+          "sourceWriteOpaqueValue6": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue5"
+                }
+              },
+              {
+                "type": "object",
+                "maxProperties": 128,
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue5"
+                }
+              }
+            ]
+          },
+          "sourceWriteOpaqueValue7": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue6"
+                }
+              },
+              {
+                "type": "object",
+                "maxProperties": 128,
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue6"
+                }
+              }
+            ]
+          },
+          "sourceWriteOpaqueValue8": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue7"
+                }
+              },
+              {
+                "type": "object",
+                "maxProperties": 128,
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/sourceWriteOpaqueValue7"
+                }
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "properties": {
+          "default": {
+            "type": "boolean"
+          },
+          "external_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "origin_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4096
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pipeline_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "services": {
+            "anyOf": [
+              {
+                "type": "array",
+                "maxItems": 250,
+                "items": {
+                  "type": "object",
+                  "maxProperties": 128,
+                  "propertyNames": {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/sourceWriteOpaqueValue8"
+                  }
+                }
+              },
+              {
+                "type": "array",
+                "maxItems": 250,
+                "items": {
+                  "type": "string",
+                  "maxLength": 4096
+                }
+              }
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "maxProperties": 7
+      }
+    },
+    "[\"amocrm\",\"crm\",\"DELETE\",\"/api/v4/sources\"]": {
+      "rawBody": false,
+      "requestBodySchema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": ["id"],
+          "additionalProperties": false,
+          "maxProperties": 1
+        }
+      }
+    },
+    "[\"amocrm\",\"crm\",\"DELETE\",\"/api/v4/sources/{id}\"]": {
+      "rawBody": false
+    }
+  }
+}

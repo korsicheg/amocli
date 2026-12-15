@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "source_metadata": {
+    "local_schema": {
+      "path": "specs/inventory/operations.json",
+      "operation_ids": [
+        "PipelineStatuses_update",
+        "PipelineStatuses_updateById",
+        "PipelineStatuses_create",
+        "PipelineStatuses_deleteById"
+      ],
+      "routes": [
+        "/api/v4/leads/pipelines/{pipeline_id}/statuses",
+        "/api/v4/leads/pipelines/{pipeline_id}/statuses/{id}"
+      ]
+    }
+  },
+  "composition": {
+    "consumer": "operation registry",
+    "registry": "composePipelineStatusesRegistry",
+    "handlers": "createPipelineStatusesWorkflowHandlers"
+  },
+  "operations": {
+    "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/leads/pipelines/{pipeline_id}/statuses\"]": {
+      "rawBody": false,
+      "requestBodySchema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "items": {
+          "type": "object",
+          "properties": {
+            "color": { "type": "string", "minLength": 1 },
+            "descriptions": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 50,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "description": { "type": "string", "minLength": 1 },
+                  "id": {
+                    "type": "integer",
+                    "format": "int64",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "level": { "type": "string", "minLength": 1 }
+                },
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "id": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "name": { "type": "string", "minLength": 1 },
+            "request_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+            "sort": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            }
+          },
+          "required": ["id"],
+          "additionalProperties": false,
+          "anyOf": [
+            { "required": ["color"] },
+            { "required": ["descriptions"] },
+            { "required": ["name"] },
+            { "required": ["sort"] }
+          ]
+        }
+      }
+    },
+    "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/leads/pipelines/{pipeline_id}/statuses/{id}\"]": {
+      "rawBody": false,
+      "requestBodySchema": {
+        "type": "object",
+        "properties": {
+          "color": { "type": "string", "minLength": 1 },
+          "descriptions": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "properties": {
+                "description": { "type": "string", "minLength": 1 },
+                "id": {
+                  "type": "integer",
+                  "format": "int64",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "level": { "type": "string", "minLength": 1 }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "name": { "type": "string", "minLength": 1 },
+          "request_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "sort": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": -2147483648,
+            "maximum": 2147483647
+          }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "anyOf": [
+          { "required": ["color"] },
+          { "required": ["descriptions"] },
+          { "required": ["name"] },
+          { "required": ["sort"] }
+        ]
+      }
+    },
+    "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/leads/pipelines/{pipeline_id}/statuses\"]": {
+      "rawBody": false,
+      "requestBodySchema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "items": {
+          "type": "object",
+          "properties": {
+            "color": { "type": "string", "minLength": 1 },
+            "descriptions": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 50,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "description": { "type": "string", "minLength": 1 },
+                  "id": {
+                    "type": "integer",
+                    "format": "int64",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "level": { "type": "string", "minLength": 1 }
+                },
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "name": { "type": "string", "minLength": 1 },
+            "request_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+            "sort": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            }
+          },
+          "required": ["name"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "[\"amocrm\",\"crm\",\"DELETE\",\"/api/v4/leads/pipelines/{pipeline_id}/statuses/{id}\"]": {
+      "rawBody": false
+    }
+  }
+}

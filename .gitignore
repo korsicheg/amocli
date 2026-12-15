@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+.opencode/
+session.json
+node_modules/
+dist/
+coverage/
+.tmp/
+test-output/
+test-results/
+*.tgz
+pnpm-debug.log*
+.DS_Store

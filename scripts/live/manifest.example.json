@@ -1,0 +1,195 @@
+{
+  "manifestVersion": 3,
+  "runId": "example-run",
+  "account": {
+    "accountId": "987654321",
+    "name": "Example Account",
+    "subdomain": "example-account"
+  },
+  "fixturePrefix": "amocli-live-verification-fixture-",
+  "limits": {
+    "maxObjectsPerKind": 1,
+    "maxTotalCreatedObjects": 1
+  },
+  "execution": {
+    "serializedAccountRunLease": true,
+    "dryRunBeforeEveryMutation": true,
+    "maxWriteExecutionsPerMutation": 1,
+    "retryWrites": false,
+    "readback": "exact-id-and-fixture-name",
+    "cleanup": "known-created-only-reverse-finally",
+    "unknownCreate": "record-unresolved-and-stop-family"
+  },
+  "preflightReads": [
+    {
+      "label": "account identity, customer mode, and Files drive_url",
+      "operationId": "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/account\"]",
+      "arguments": {
+        "with": "drive_url"
+      }
+    }
+  ],
+  "families": [
+    {
+      "kind": "customer-segment",
+      "maxObjects": 1,
+      "capabilityOperationId": "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/customers/segments\"]",
+      "createOperationId": "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/customers/segments\"]",
+      "readOperationId": "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/customers/segments/{id}\"]",
+      "updateOperationId": "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/customers/segments/{id}\"]",
+      "deleteOperationId": "[\"amocrm\",\"crm\",\"DELETE\",\"/api/v4/customers/segments/{id}\"]",
+      "createBody": {
+        "name": "${fixturePrefix}segment"
+      },
+      "updateBody": {
+        "name": "${fixturePrefix}segment-updated"
+      },
+      "responseContract": "bare-object-hal-create-update-delete-204"
+    },
+    {
+      "kind": "customer-status",
+      "maxObjects": 1,
+      "capabilityOperationId": "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/customers/statuses\"]",
+      "createOperationId": "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/customers/statuses\"]",
+      "readOperationId": "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/customers/statuses/{id}\"]",
+      "updateOperationId": "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/customers/statuses/{id}\"]",
+      "deleteOperationId": "[\"amocrm\",\"crm\",\"DELETE\",\"/api/v4/customers/statuses/{id}\"]",
+      "createBody": {
+        "name": "${fixturePrefix}status",
+        "sort": 100
+      },
+      "updateBody": {
+        "name": "${fixturePrefix}status-updated"
+      },
+      "responseContract": "hal-collection-create-bare-object-update-delete-204"
+    },
+    {
+      "kind": "files-read",
+      "maxObjects": 1,
+      "listOperationId": "[\"amocrm\",\"files\",\"GET\",\"/v1.0/files\"]",
+      "responseContract": "safe-list-read-only-402-or-403-gated"
+    }
+  ],
+  "excluded": {
+    "operations": [
+      "customer mode writes",
+      "all Files mutations including upload, update, and delete because deletion scope is not safely proven",
+      "lead/contact/company creates",
+      "administrative users, roles, and sources",
+      "catalog creates without independently proven cleanup",
+      "entity-file attach/unlink",
+      "external messages, NPS, bots, webhooks, widgets, calls, Amma, financial mutations"
+    ],
+    "reason": "The harness runs one mode-selected customer fixture under the shared account run lease and only performs a safe Files list read; Files 402/403 responses are reported as gated."
+  },
+  "operations": [
+    {
+      "operationId": "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/account\"]",
+      "expectedClassification": {
+        "effect": "read",
+        "externalEffect": "none",
+        "confirmation": "never",
+        "availability": "documented"
+      }
+    },
+    {
+      "operationId": "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/customers/segments\"]",
+      "expectedClassification": {
+        "effect": "read",
+        "externalEffect": "none",
+        "confirmation": "never",
+        "availability": "feature-gated"
+      }
+    },
+    {
+      "operationId": "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/customers/segments/{id}\"]",
+      "expectedClassification": {
+        "effect": "read",
+        "externalEffect": "none",
+        "confirmation": "never",
+        "availability": "feature-gated"
+      }
+    },
+    {
+      "operationId": "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/customers/segments\"]",
+      "expectedClassification": {
+        "effect": "create-or-action",
+        "externalEffect": "internal-crm-change",
+        "confirmation": "conditional",
+        "availability": "feature-gated"
+      }
+    },
+    {
+      "operationId": "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/customers/segments/{id}\"]",
+      "expectedClassification": {
+        "effect": "update",
+        "externalEffect": "internal-crm-change",
+        "confirmation": "conditional",
+        "availability": "feature-gated"
+      }
+    },
+    {
+      "operationId": "[\"amocrm\",\"crm\",\"DELETE\",\"/api/v4/customers/segments/{id}\"]",
+      "expectedClassification": {
+        "effect": "delete-or-unlink",
+        "externalEffect": "internal-crm-change",
+        "confirmation": "required",
+        "availability": "feature-gated"
+      }
+    },
+    {
+      "operationId": "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/customers/statuses\"]",
+      "expectedClassification": {
+        "effect": "read",
+        "externalEffect": "none",
+        "confirmation": "never",
+        "availability": "feature-gated"
+      }
+    },
+    {
+      "operationId": "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/customers/statuses/{id}\"]",
+      "expectedClassification": {
+        "effect": "read",
+        "externalEffect": "none",
+        "confirmation": "never",
+        "availability": "feature-gated"
+      }
+    },
+    {
+      "operationId": "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/customers/statuses\"]",
+      "expectedClassification": {
+        "effect": "create-or-action",
+        "externalEffect": "internal-crm-change",
+        "confirmation": "conditional",
+        "availability": "feature-gated"
+      }
+    },
+    {
+      "operationId": "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/customers/statuses/{id}\"]",
+      "expectedClassification": {
+        "effect": "update",
+        "externalEffect": "internal-crm-change",
+        "confirmation": "conditional",
+        "availability": "feature-gated"
+      }
+    },
+    {
+      "operationId": "[\"amocrm\",\"crm\",\"DELETE\",\"/api/v4/customers/statuses/{id}\"]",
+      "expectedClassification": {
+        "effect": "delete-or-unlink",
+        "externalEffect": "internal-crm-change",
+        "confirmation": "required",
+        "availability": "feature-gated"
+      }
+    },
+    {
+      "operationId": "[\"amocrm\",\"files\",\"GET\",\"/v1.0/files\"]",
+      "expectedClassification": {
+        "effect": "read",
+        "externalEffect": "none",
+        "confirmation": "never",
+        "availability": "documented"
+      }
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "source_metadata": {
+    "route_schema": {
+      "path": "https://github.com/Hexlet/amocrm-api/blob/5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3/tsp-output/schema/openapi.yaml",
+      "revision": "5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3",
+      "role": "exact talks routes, methods, operation IDs and response model extract"
+    },
+    "official_behavior": {
+      "path": "https://github.com/amocrm/amocrm-api-php/blob/a0072fec651b84500c6767f98bbab6d1c8df9ce4/examples/talks_actions.php",
+      "revision": "a0072fec651b84500c6767f98bbab6d1c8df9ce4",
+      "role": "official SDK corroboration for get-one and close-by-talk-id behavior"
+    },
+    "response_behavior": {
+      "media_type": "application/json",
+      "get": "talk_id is required for correlation with the requested path id",
+      "close": "bounded EmptyResponse; exact documented success status is 200",
+      "additive_fields": "bounded JSON-safe values only"
+    },
+    "risk": {
+      "close": "force_close defaults false and may start the NPS bot; classify as may-contact-recipient with always confirmation",
+      "retry": "safe reads only; no mutation retries",
+      "unknown_outcome": "after-dispatch reconciliation required for 408, 5xx and invalid mutation responses"
+    },
+    "composition": {
+      "consumer": "operation registry",
+      "registry": "composeTalksRegistry",
+      "handlers": "createTalksWorkflowHandlers"
+    }
+  },
+  "operations": {
+    "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/talks/{id}\"]": {
+      "rawBody": false
+    },
+    "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/talks/{id}/close\"]": {
+      "rawBody": false,
+      "requestBodySchema": {
+        "type": "object",
+        "properties": {
+          "force_close": {
+            "type": "boolean"
+          }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "maxProperties": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "source_metadata": {
+    "route_schema": {
+      "path": "https://github.com/Hexlet/amocrm-api/blob/5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3/tsp-output/schema/openapi.yaml",
+      "revision": "5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3",
+      "role": "exact customer transaction create and delete routes, methods, operation IDs and response extracts"
+    },
+    "official_models": {
+      "path": "https://github.com/Hexlet/amocrm-api/blob/5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3/sections/customers.tsp",
+      "role": "transaction money, date, comment, request correlation and root-array semantics"
+    },
+    "request_behavior": {
+      "root_array_mutations": true,
+      "create_query_parameters": ["accrue_bonus"],
+      "delete_response_status": 204
+    },
+    "response_behavior": {
+      "create_response_shape": "collection",
+      "delete_response_shape": "empty",
+      "integer_money_fields": ["price"],
+      "integer_date_fields": ["created_at"],
+      "comment_field": "comment"
+    },
+    "correlation": {
+      "create_request_id": "optional-and-generated-when-absent",
+      "create_response": "request-id-order",
+      "delete_target": "customer-id-and-transaction-id"
+    },
+    "feature_gate": {
+      "availability": "feature-gated",
+      "unavailable_statuses": [402, 403],
+      "mapping": "FEATURE_UNAVAILABLE"
+    },
+    "sensitivity": {
+      "level": "high",
+      "blast_radius": "customer",
+      "external_effect": "financial-record-change",
+      "confirmation": "always"
+    },
+    "mutation_safety": {
+      "retry": "never",
+      "dispatch_failure": "unknown-outcome",
+      "reconciliation": "required-before-retry-or-cleanup"
+    },
+    "composition": {
+      "consumer": "operation registry",
+      "registry": "composeCustomerTransactionsWriteRegistry",
+      "handlers": "createCustomerTransactionsWriteWorkflowHandlers"
+    }
+  },
+  "operations": {
+    "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/customers/{customer_id}/transactions\"]": {
+      "rawBody": false,
+      "requestBodySchema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "items": {
+          "type": "object",
+          "properties": {
+            "price": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "created_at": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "created_by": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "comment": {
+              "type": "string",
+              "maxLength": 4096
+            },
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": ["price"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "[\"amocrm\",\"crm\",\"DELETE\",\"/api/v4/customers/{customer_id}/transactions/{transaction_id}\"]": {
+      "rawBody": false
+    }
+  }
+}

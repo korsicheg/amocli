@@ -1,0 +1,9 @@
+.env*
+.opencode
+.tmp
+node_modules
+dist
+coverage
+temp
+test-output
+session.json

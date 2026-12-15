@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "source_metadata": {
+    "route_schema": {
+      "path": "https://github.com/Hexlet/amocrm-api/blob/5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3/tsp-output/schema/openapi.yaml",
+      "revision": "5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3",
+      "role": "exact catalog lifecycle route, method, operation-id, request and response schema extract"
+    },
+    "sdk_behavior": {
+      "path": "https://github.com/amocrm/amocrm-api-php/blob/a0072fec651b84500c6767f98bbab6d1c8df9ce4/src/AmoCRM/EntitiesServices/Catalogs.php",
+      "revision": "a0072fec651b84500c6767f98bbab6d1c8df9ce4",
+      "role": "official SDK catalog lifecycle behavior and root-array request correlation"
+    },
+    "conflicts": [
+      {
+        "path": "https://github.com/Hexlet/amocrm-api/blob/5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3/sections/catalogs.tsp",
+        "revision": "5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3",
+        "status": "insufficient-authority",
+        "note": "The section only states that products use catalog/list endpoints; it does not define the catalog lifecycle contract."
+      }
+    ]
+  },
+  "composition": {
+    "consumer": "operation registry",
+    "registry": "composeCatalogRegistry",
+    "handlers": "createCatalogWorkflowHandlers"
+  },
+  "operations": {
+    "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/catalogs\"]": { "rawBody": false },
+    "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/catalogs/{id}\"]": { "rawBody": false },
+    "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/catalogs\"]": {
+      "rawBody": false,
+      "requestBodySchema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "items": {
+          "type": "object",
+          "properties": {
+            "can_add_elements": { "type": "boolean" },
+            "can_link_multiple": { "type": "boolean" },
+            "id": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "name": { "type": "string", "minLength": 1, "maxLength": 4096 },
+            "request_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+            "sort": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            }
+          },
+          "required": ["id"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/catalogs/{id}\"]": {
+      "rawBody": false,
+      "requestBodySchema": {
+        "type": "object",
+        "properties": {
+          "can_add_elements": { "type": "boolean" },
+          "can_link_multiple": { "type": "boolean" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 4096 },
+          "request_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "sort": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": -2147483648,
+            "maximum": 2147483647
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/catalogs\"]": {
+      "rawBody": false,
+      "requestBodySchema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "items": {
+          "type": "object",
+          "properties": {
+            "can_add_elements": { "type": "boolean" },
+            "can_link_multiple": { "type": "boolean" },
+            "name": { "type": "string", "minLength": 1, "maxLength": 4096 },
+            "request_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+            "sort": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            "type": { "type": "string", "minLength": 1, "maxLength": 64 }
+          },
+          "required": ["name"],
+          "additionalProperties": false
+        }
+      }
+    }
+  }
+}

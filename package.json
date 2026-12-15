@@ -1,0 +1,78 @@
+{
+  "name": "amocli",
+  "version": "0.1.0",
+  "description": "A safe amoCRM command-line and MCP adapter.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mxl/amocli.git"
+  },
+  "homepage": "https://github.com/mxl/amocli#readme",
+  "bugs": "https://github.com/mxl/amocli/issues",
+  "packageManager": "pnpm@12.3.4",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "amocli": "dist/cli/main.js",
+    "amocli-mcp": "dist/mcp/main.js"
+  },
+  "files": [
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "NOTICE*",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "engines": {
+    "node": ">=24.21.0 <25 || >=26.0.0 <27"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/mark-bin-executable.mjs",
+    "docs:operations": "node scripts/docs/generate-operation-index.mjs",
+    "docs:operations:check": "node scripts/docs/generate-operation-index.mjs --check",
+    "clean": "node scripts/clean.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:contracts": "vitest run tests/contracts",
+    "test:smoke": "vitest run tests/smoke",
+    "check:runtime": "node scripts/check-runtime.mjs",
+    "check:hygiene": "node scripts/check-hygiene.mjs",
+    "check:network": "node scripts/check-network-guard.mjs",
+    "check:process-permission": "node scripts/check-process-permission.mjs",
+    "check:contracts": "pnpm test:contracts",
+    "check:fast": "node scripts/full-check.mjs --fast",
+    "check": "node scripts/full-check.mjs",
+    "smoke:cli": "node scripts/cli-smoke.mjs",
+    "smoke:mcp": "node scripts/mcp-smoke.mjs",
+    "smoke:mcp:http": "node scripts/mcp-http-smoke.mjs",
+    "test:package": "node tests/package/adversarial-archive.mjs && node scripts/package/test-package.mjs",
+    "check:release": "pnpm check && pnpm test:package"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.0.0",
+    "zod": "4.6.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@modelcontextprotocol/client": "2.0.0",
+    "@types/node": "24.13.4",
+    "eslint": "10.10.0",
+    "eslint-config-prettier": "10.1.8",
+    "jiti": "2.7.0",
+    "prettier": "3.9.6",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.70.0",
+    "vite": "8.2.2",
+    "vitest": "5.0.0"
+  }
+}

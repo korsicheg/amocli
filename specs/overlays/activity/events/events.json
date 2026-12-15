@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "source_metadata": {
+    "local_schema": {
+      "path": "https://github.com/Hexlet/amocrm-api/blob/5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3/sections/events_notes.tsp",
+      "revision": "5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3",
+      "role": "route and operation identity extract; event filters and value structures are constrained by the checked-in official documentation evidence"
+    },
+    "official_reference": {
+      "url": "https://www.amocrm.ru/developers/content/crm_platform/events-and-notes",
+      "authority": "official documentation"
+    }
+  },
+  "composition": {
+    "consumer": "operation registry",
+    "registry": "composeEventRegistry",
+    "handlers": "createEventWorkflowHandlers"
+  },
+  "operations": {
+    "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/events\"]": { "rawBody": false },
+    "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/events/types\"]": { "rawBody": false },
+    "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/events/{id}\"]": { "rawBody": false }
+  }
+}

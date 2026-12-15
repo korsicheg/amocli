@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "source_metadata": {
+    "sdk_behavior": {
+      "path": "https://github.com/amocrm/amocrm-api-php/blob/a0072fec651b84500c6767f98bbab6d1c8df9ce4/src/AmoCRM/EntitiesServices/EntityFiles.php",
+      "revision": "a0072fec651b84500c6767f98bbab6d1c8df9ce4",
+      "role": "entity file-link route, supported entity kinds, pagination and file_uuid projection"
+    },
+    "file_model_boundary": {
+      "path": "https://github.com/amocrm/amocrm-api-php/blob/a0072fec651b84500c6767f98bbab6d1c8df9ce4/src/AmoCRM/Models/FileLinkModel.php",
+      "revision": "a0072fec651b84500c6767f98bbab6d1c8df9ce4",
+      "role": "entity attachments are file links, not full Files objects or version reads"
+    },
+    "official_documentation": {
+      "path": "specs/overlays/files/official-source-snapshot.json",
+      "source_id": "amocrm-ru-files-api",
+      "content_sha1": "58bc90d82ca2232b983867f7219120029b050d45",
+      "url": "https://www.amocrm.ru/developers/content/files/files-api"
+    },
+    "request_behavior": {
+      "method": "GET",
+      "path": "/api/v4/{entity_type}/{entity_id}/files",
+      "entity_types": ["leads", "contacts", "companies", "customers"],
+      "query": ["limit", "before_id"],
+      "before_id_semantics": "relation IDs lower than before_id",
+      "body": "none"
+    },
+    "response_behavior": {
+      "success_statuses": [200],
+      "empty_statuses": [204],
+      "error_statuses": [400, 401, 403, 404],
+      "success_media_type": "application/hal+json",
+      "error_media_type": "application/problem+json",
+      "shape": "_embedded.files[] items require file_uuid and relation id; extra fields are bounded additive JSON"
+    },
+    "auth": {
+      "service_origin": "account-subdomain",
+      "credential_audience": "crm-service",
+      "drive_origin": "not used; full file metadata/download remains in Files operations"
+    },
+    "composition": {
+      "consumer": "operation registry",
+      "registry": "composeEntityFilesReadRegistry",
+      "handlers": "createEntityFilesReadWorkflowHandlers",
+      "runtime": "runtime-composition"
+    }
+  },
+  "operations": {
+    "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/{entity_type}/{entity_id}/files\"]": {
+      "rawBody": false
+    }
+  }
+}

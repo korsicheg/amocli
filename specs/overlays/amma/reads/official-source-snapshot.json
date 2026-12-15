@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "kind": "redacted-authoritative-source-snapshot",
+  "captured_on": "2026-09-14",
+  "retrieval": {
+    "method": "webfetch markdown",
+    "network_use": "documentation pages only; no CRM API or production account access",
+    "redactions": [
+      "request and response example credential values",
+      "MCP header names and values from examples",
+      "tracking and unrelated site chrome"
+    ]
+  },
+  "sources": [
+    {
+      "id": "amocrm-ru-amma-agents-api",
+      "url": "https://www.amocrm.ru/developers/content/amma/amma-agents-api",
+      "authority": "official amoCRM developer documentation",
+      "published_or_updated": "2026-08-17",
+      "facts": {
+        "routes": ["GET /api/v4/amma/agents", "GET /api/v4/amma/agents/{id}"],
+        "authentication": "Authorization: Bearer ACCESS_TOKEN",
+        "scope": "amma",
+        "account_feature_gate": "402 when Amma is unavailable for the account",
+        "list_query": {
+          "page": { "type": "int", "minimum": 1, "default": 1 },
+          "limit": { "type": "int", "minimum": 1, "maximum": 50, "default": 50 }
+        },
+        "list_statuses": {
+          "200": "successful request",
+          "204": "empty selection or page outside the selection",
+          "400": "invalid page or limit",
+          "401": "authentication failure",
+          "402": "Amma unavailable for the account",
+          "403": "integration is missing the Amma scope"
+        },
+        "get_by_uuid_statuses": {
+          "200": "successful request",
+          "401": "authentication failure",
+          "402": "Amma unavailable for the account",
+          "403": "integration is missing the Amma scope",
+          "404": "agent not found"
+        },
+        "list_response": {
+          "shape": "HAL collection with _embedded.agents",
+          "agent_fields": [
+            "id",
+            "name",
+            "description",
+            "avatar",
+            "model_size",
+            "mcp.url",
+            "mcp.transport",
+            "mcp.has_headers",
+            "is_active",
+            "client_uuid",
+            "created_at",
+            "updated_at",
+            "_links"
+          ],
+          "excluded_fields": ["system_prompt", "ai_instructions", "created_by"],
+          "mcp_headers": "never returned; only has_headers is returned",
+          "field_constraints": {
+            "id": "UUID string",
+            "name_max_length": 255,
+            "description_max_length": 1024,
+            "avatar_max_length": 2048,
+            "model_size": ["S", "M", "L"],
+            "mcp_transport": ["streamable-http", "sse"],
+            "mcp_url_max_length": 2048,
+            "system_prompt_max_length": 10000,
+            "ai_instructions_max_length": 1024,
+            "client_uuid": "UUID string",
+            "created_by": "integer",
+            "timestamps": "Unix timestamp integer"
+          }
+        },
+        "detail_response": {
+          "shape": "bare agent object",
+          "additional_fields": ["system_prompt", "ai_instructions", "created_by"]
+        }
+      }
+    },
+    {
+      "id": "amocrm-ru-amma-capabilities",
+      "url": "https://www.amocrm.ru/developers/content/amma/amma-capabilities",
+      "authority": "official amoCRM developer documentation",
+      "published_or_updated": "2026-08-17",
+      "facts": {
+        "agent_mcp_transports": ["streamable-http", "sse"],
+        "mcp_server_requirement": "public HTTPS MCP server",
+        "credential_boundary": "headers are supplied to the agent MCP server by amoCRM and are not part of read responses",
+        "account_scope": "Amma is available only in entitled accounts"
+      }
+    }
+  ]
+}

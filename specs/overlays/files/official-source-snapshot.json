@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "kind": "redacted-authoritative-source-snapshot",
+  "captured_on": "2026-09-15",
+  "snapshot_hash": {
+    "algorithm": "SHA-1",
+    "value": "58bc90d82ca2232b983867f7219120029b050d45",
+    "basis": "value is SHA-1(JSON.stringify(this snapshot with snapshot_hash removed)); files_baseline_sha1 is SHA-1(JSON.stringify(the current Files-only snapshot with snapshot_hash removed)); entity_contract_baseline_sha1 is the incoming entity-contract snapshot content hash",
+    "inputs": {
+      "files_baseline_sha1": "134397e55ddf0beed19dbd5a4479ccff8dd58975",
+      "entity_contract_baseline_sha1": "3789d558745282ea67e04750427df3c401704d8a"
+    }
+  },
+  "retrieval": {
+    "method": "official amoCRM documentation via webfetch and Context7",
+    "network_use": "documentation pages only; no CRM API, MCP server or production account access",
+    "redactions": [
+      "request and response example credential values",
+      "tracking and unrelated site chrome"
+    ]
+  },
+  "sources": [
+    {
+      "id": "amocrm-ru-files-api",
+      "url": "https://www.amocrm.ru/developers/content/files/files-api",
+      "authority": "official amoCRM developer documentation",
+      "facts": {
+        "account_discovery": "GET /api/v4/account?with=drive_url; use the returned drive_url as the Files service origin",
+        "scopes": {
+          "read_and_upload": "Доступ к файлам",
+          "delete": "Удаление файлов (in addition to Доступ к файлам)"
+        },
+        "metadata": {
+          "list": {
+            "method": "GET",
+            "path": "/v1.0/files",
+            "success_statuses": [200],
+            "empty_statuses": [204],
+            "error_statuses": [400, 401, 403],
+            "response_content_type": "application/json"
+          },
+          "get": {
+            "method": "GET",
+            "path": "/v1.0/files/{file_uuid}",
+            "success_statuses": [200],
+            "error_statuses": [401, 403, 404],
+            "response_content_type": "application/json"
+          },
+          "update": {
+            "method": "PATCH",
+            "path": "/v1.0/files/{file_uuid}",
+            "success_statuses": [200],
+            "error_statuses": [400, 401, 403, 404],
+            "response_content_type": "application/json",
+            "body": "exactly one of name or version_uuid"
+          }
+        },
+        "upload": {
+          "session": {
+            "method": "POST",
+            "path": "/v1.0/sessions",
+            "required_body_fields": ["file_name", "file_size"],
+            "optional_body_fields": ["content_type", "with_preview", "file_uuid"],
+            "success_statuses": [200],
+            "error_statuses": [400, 401, 403]
+          },
+          "continuation": {
+            "method": "POST",
+            "path": "/v1.0/sessions/upload/{session_token}",
+            "request_body": "raw bytes",
+            "success_statuses": [200],
+            "error_statuses": [404],
+            "terminal_identity": ["uuid", "version_uuid"]
+          }
+        },
+        "delete": {
+          "method": "DELETE",
+          "path": "/v1.0/files",
+          "request_body": "root array of objects containing only uuid",
+          "success_statuses": [204],
+          "success_body": "empty",
+          "error_statuses": [400, 401, 403]
+        },
+        "entity_attachments": {
+          "entity_kinds": ["leads", "contacts", "companies", "customers"],
+          "get": {
+            "method": "GET",
+            "paths": [
+              "/api/v4/leads/{entity_id}/files",
+              "/api/v4/contacts/{entity_id}/files",
+              "/api/v4/companies/{entity_id}/files",
+              "/api/v4/customers/{entity_id}/files"
+            ],
+            "query": {
+              "limit": "int; number of returned entity-file relations",
+              "before_id": "int; only relation IDs lower than this value"
+            },
+            "success_statuses": [200],
+            "empty_statuses": [204],
+            "error_statuses": [400, 401, 403, 404],
+            "success_content_type": "application/hal+json",
+            "error_content_type": "application/problem+json",
+            "response_items": ["file_uuid", "id"]
+          },
+          "add": {
+            "method": "PUT",
+            "paths": [
+              "/api/v4/leads/{entity_id}/files",
+              "/api/v4/contacts/{entity_id}/files",
+              "/api/v4/companies/{entity_id}/files",
+              "/api/v4/customers/{entity_id}/files"
+            ],
+            "request_body": "root array of objects containing only file_uuid",
+            "success_statuses": [202],
+            "success_body": "empty",
+            "error_statuses": [400, 401, 403, 404],
+            "success_content_type": "application/hal+json",
+            "error_content_type": "application/problem+json"
+          },
+          "delete": {
+            "method": "DELETE",
+            "paths": [
+              "/api/v4/leads/{entity_id}/files",
+              "/api/v4/contacts/{entity_id}/files",
+              "/api/v4/companies/{entity_id}/files",
+              "/api/v4/customers/{entity_id}/files"
+            ],
+            "request_body": "root array of objects containing only file_uuid",
+            "success_statuses": [202],
+            "success_body": "empty",
+            "error_statuses": [400, 401, 403, 404],
+            "success_content_type": "application/hal+json",
+            "error_content_type": "application/problem+json"
+          }
+        }
+      }
+    }
+  ]
+}

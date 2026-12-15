@@ -1,0 +1,461 @@
+{
+  "schema_version": 1,
+  "source_metadata": {
+    "route_schema": {
+      "path": "https://github.com/Hexlet/amocrm-api/blob/5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3/tsp-output/schema/openapi.yaml",
+      "revision": "5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3",
+      "role": "exact customer segment mutation routes, methods, operation IDs and response extracts"
+    },
+    "official_documentation": {
+      "path": "https://www.amocrm.ru/developers/content/crm_platform/customers-statuses-api",
+      "role": "official customer segment mutation fields, HAL media types and HTTP codes"
+    },
+    "official_models": {
+      "path": "https://www.amocrm.ru/developers/content/crm_platform/customers-statuses-api",
+      "role": "official customer segment create/update fields and bare response models"
+    },
+    "shared_models": {
+      "path": "https://www.amocrm.ru/developers/content/crm_platform/custom-fields",
+      "role": "official custom field value semantics used by segment payloads"
+    },
+    "request_behavior": {
+      "create_route": "/api/v4/customers/segments",
+      "create_method": "POST",
+      "create_root": "object",
+      "create_required_fields": ["name"],
+      "create_optional_fields": ["color", "available_products_price_types", "custom_fields_values"],
+      "create_request_id": "not-supported",
+      "update_by_id_route": "/api/v4/customers/segments/{id}",
+      "update_by_id_method": "PATCH",
+      "update_by_id_body": "object",
+      "update_by_id_body_excludes_id": true,
+      "update_by_id_optional_fields": [
+        "name",
+        "color",
+        "available_products_price_types",
+        "custom_fields_values",
+        "request_id"
+      ],
+      "update_by_id_minimum_fields": 1,
+      "custom_fields_values": "forwarded-as-provided; no condition editing is exposed",
+      "delete_by_id_route": "/api/v4/customers/segments/{id}",
+      "delete_by_id_method": "DELETE",
+      "delete_by_id_body": "none",
+      "limits": {
+        "custom_fields_max": 30,
+        "source": "official documentation"
+      },
+      "security_bounds": {
+        "available_products_price_types_max": 100,
+        "custom_field_values_max": 100,
+        "custom_field_scalar_int_min": -2147483648,
+        "custom_field_scalar_int_max": 2147483647,
+        "text_max_length": 4096,
+        "request_id_max_length": 128,
+        "response_properties_max": 64,
+        "authority": "local safety bounds; not official API limits"
+      }
+    },
+    "response_behavior": {
+      "documented_success_status": 200,
+      "documented_media_type": "application/hal+json",
+      "error_media_type": "application/problem+json",
+      "hal_compatible": true,
+      "create_response_shape": "bare-segment-object",
+      "update_by_id_response_shape": "bare-segment-object",
+      "delete_by_id_response_shape": "empty-204",
+      "create_readback_fields": [
+        "id",
+        "created_at",
+        "updated_at",
+        "account_id",
+        "name",
+        "color",
+        "available_products_price_types",
+        "customers_count",
+        "custom_fields_values"
+      ],
+      "update_by_id_readback": "bare-segment-object; response identity is correlated",
+      "delete_by_id_readback": "empty-204"
+    },
+    "correlation": {
+      "create_request_id": "not-supported",
+      "create_response": "none; bare object",
+      "update_by_id_target": "path-id; response id and optional request_id are correlated",
+      "delete_by_id_target": "path-id"
+    },
+    "feature_gate": {
+      "availability": "feature-gated",
+      "unavailable_statuses": [402],
+      "permission_statuses": [403],
+      "mapping": "402=FEATURE_UNAVAILABLE;403=AUTHENTICATION_ERROR;422=VALIDATION_ERROR"
+    },
+    "risk": {
+      "create": {
+        "effect": "create-or-action",
+        "level": "medium",
+        "reversible": true,
+        "blast_radius": "batch-or-account",
+        "external_effect": "internal-crm-change",
+        "confirmation": "conditional"
+      },
+      "update_by_id": {
+        "effect": "update",
+        "level": "medium",
+        "reversible": true,
+        "blast_radius": "single",
+        "external_effect": "internal-crm-change",
+        "confirmation": "conditional"
+      },
+      "delete_by_id": {
+        "effect": "delete-or-unlink",
+        "level": "high",
+        "reversible": false,
+        "blast_radius": "single",
+        "external_effect": "internal-crm-change",
+        "confirmation": "required"
+      }
+    },
+    "deletion_policy": {
+      "target": "explicit-positive-segment-id-only",
+      "confirmation": "required",
+      "cleanup": "no-implicit-cascade-or-condition-editing"
+    },
+    "mutation_safety": {
+      "retry": "never",
+      "dispatch_failure": "unknown-outcome",
+      "ambiguous_statuses": [408, "5xx"],
+      "reconciliation": "required-before-retry-or-cleanup"
+    },
+    "composition": {
+      "consumer": "operation registry",
+      "registry": "composeCustomerSegmentsWriteRegistry",
+      "handlers": "createCustomerSegmentsWriteWorkflowHandlers",
+      "extractor": "customerSegmentsWriteMutationFieldExtractors",
+      "runtime": "runtime-composition"
+    }
+  },
+  "operations": {
+    "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/customers/segments\"]": {
+      "rawBody": false,
+      "requestBodySchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "color": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "available_products_price_types": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 100,
+            "items": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "custom_fields_values": {
+            "anyOf": [
+              {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 30,
+                "items": {
+                  "allOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "field_code": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 4096
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "field_id": {
+                          "type": "integer",
+                          "format": "int64",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "field_name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        },
+                        "field_type": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        },
+                        "values": {
+                          "type": "array",
+                          "minItems": 0,
+                          "maxItems": 100,
+                          "items": {
+                            "allOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "enum_code": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 4096
+                                  },
+                                  "enum_id": {
+                                    "type": "integer",
+                                    "format": "int64",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "value": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 4096
+                                      },
+                                      {
+                                        "type": "integer",
+                                        "format": "int32",
+                                        "minimum": -2147483648,
+                                        "maximum": 2147483647
+                                      },
+                                      {
+                                        "type": "boolean"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [],
+                                "additionalProperties": false,
+                                "maxProperties": 3
+                              },
+                              {
+                                "anyOf": [
+                                  { "required": ["value"] },
+                                  { "required": ["enum_id"] },
+                                  { "required": ["enum_code"] }
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "required": ["values"],
+                      "additionalProperties": false,
+                      "maxProperties": 5
+                    },
+                    {
+                      "anyOf": [
+                        { "required": ["field_id"] },
+                        {
+                          "required": ["field_code"],
+                          "properties": {
+                            "field_code": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 4096
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": ["name"],
+        "additionalProperties": false,
+        "maxProperties": 4
+      }
+    },
+    "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/customers/segments/{id}\"]": {
+      "rawBody": false,
+      "requestBodySchema": {
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "color": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "available_products_price_types": {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 100,
+                "items": {
+                  "type": "integer",
+                  "format": "int64",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              },
+              "custom_fields_values": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "minItems": 0,
+                    "maxItems": 30,
+                    "items": {
+                      "allOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "field_code": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 4096
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "field_id": {
+                              "type": "integer",
+                              "format": "int64",
+                              "minimum": 1,
+                              "maximum": 9007199254740991
+                            },
+                            "field_name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 4096
+                            },
+                            "field_type": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 4096
+                            },
+                            "values": {
+                              "type": "array",
+                              "minItems": 0,
+                              "maxItems": 100,
+                              "items": {
+                                "allOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "enum_code": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 4096
+                                      },
+                                      "enum_id": {
+                                        "type": "integer",
+                                        "format": "int64",
+                                        "minimum": 1,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "value": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 4096
+                                          },
+                                          {
+                                            "type": "integer",
+                                            "format": "int32",
+                                            "minimum": -2147483648,
+                                            "maximum": 2147483647
+                                          },
+                                          {
+                                            "type": "boolean"
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "required": [],
+                                    "additionalProperties": false,
+                                    "maxProperties": 3
+                                  },
+                                  {
+                                    "anyOf": [
+                                      { "required": ["value"] },
+                                      { "required": ["enum_id"] },
+                                      { "required": ["enum_code"] }
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          "required": ["values"],
+                          "additionalProperties": false,
+                          "maxProperties": 5
+                        },
+                        {
+                          "anyOf": [
+                            { "required": ["field_id"] },
+                            {
+                              "required": ["field_code"],
+                              "properties": {
+                                "field_code": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 4096
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  { "type": "null" }
+                ]
+              },
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [],
+            "additionalProperties": false,
+            "maxProperties": 5
+          },
+          {
+            "anyOf": [
+              { "required": ["name"] },
+              { "required": ["color"] },
+              { "required": ["available_products_price_types"] },
+              { "required": ["custom_fields_values"] },
+              { "required": ["request_id"] }
+            ]
+          }
+        ]
+      }
+    },
+    "[\"amocrm\",\"crm\",\"DELETE\",\"/api/v4/customers/segments/{id}\"]": {
+      "rawBody": false
+    }
+  }
+}

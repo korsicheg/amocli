@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "source_metadata": {
+    "route_schema": {
+      "path": "https://github.com/Hexlet/amocrm-api/blob/5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3/tsp-output/schema/openapi.yaml",
+      "revision": "5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3",
+      "role": "exact Calls_create route, method, operation ID and response model extract"
+    },
+    "model_schema": {
+      "path": "https://github.com/Hexlet/amocrm-api/blob/5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3/sections/calls.tsp",
+      "revision": "5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3",
+      "role": "CallCreateItem and CallCreateResponse field evidence"
+    },
+    "official_behavior": {
+      "path": "https://github.com/amocrm/amocrm-api-php/blob/a0072fec651b84500c6767f98bbab6d1c8df9ce4/examples/calls.php",
+      "revision": "a0072fec651b84500c6767f98bbab6d1c8df9ce4",
+      "role": "official SDK example logs an incoming call; it does not dial an external recipient"
+    },
+    "request_behavior": {
+      "route": "/api/v4/calls",
+      "method": "POST",
+      "root": "array",
+      "max_batch_items": 50,
+      "required_item_fields": ["direction", "duration", "source", "phone"],
+      "optional_item_fields": [
+        "uniq",
+        "link",
+        "call_responsible",
+        "call_result",
+        "call_status",
+        "responsible_user_id",
+        "created_by",
+        "updated_by",
+        "created_at",
+        "updated_at",
+        "request_id"
+      ],
+      "correlation_field": "request_id",
+      "link_behavior": "opaque audio or recording URL is logged as data and is never fetched locally"
+    },
+    "response_behavior": {
+      "documented_success_status": 200,
+      "documented_media_type": "application/json",
+      "response_items_max": 50,
+      "correlation": "response calls are matched by count and request_id when supplied",
+      "account_binding": "response account_id must match the configured account when present"
+    },
+    "risk": {
+      "effect": "create-or-action",
+      "level": "medium",
+      "blast_radius": "batch-or-account",
+      "external_effect": "internal-crm-change",
+      "confirmation": "conditional",
+      "operation": "call logging only; no external dialing is inferred or implemented",
+      "retry": "none",
+      "unknown_outcome": "after-dispatch reconciliation required for 408, 5xx and invalid responses"
+    },
+    "privacy": {
+      "phone": "personal data is forwarded only to the requested CRM endpoint",
+      "link": "audio URL is treated as an opaque string and is not fetched by the local runtime",
+      "response": "bounded JSON-safe projection; no audio bytes are downloaded"
+    },
+    "composition": {
+      "consumer": "operation registry",
+      "registry": "composeCallsRegistry",
+      "handlers": "createCallsWorkflowHandlers",
+      "extractor": "callsMutationFieldExtractors",
+      "runtime": "runtime-composition"
+    }
+  },
+  "operations": {
+    "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/calls\"]": {
+      "rawBody": false,
+      "requestBodySchema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "items": {
+          "type": "object",
+          "properties": {
+            "call_responsible": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                {
+                  "type": "integer",
+                  "format": "int64",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "call_result": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "call_status": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            "created_at": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "created_by": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "direction": {
+              "anyOf": [
+                {
+                  "enum": ["inbound", "outbound"],
+                  "type": "string"
+                },
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                }
+              ]
+            },
+            "duration": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            "link": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "phone": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "responsible_user_id": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "uniq": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "updated_at": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "updated_by": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": ["direction", "duration", "source", "phone"],
+          "additionalProperties": false,
+          "maxProperties": 15
+        }
+      }
+    }
+  }
+}

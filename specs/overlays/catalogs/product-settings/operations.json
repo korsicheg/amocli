@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "source_metadata": {
+    "sdk_behavior": {
+      "path": "https://github.com/amocrm/amocrm-api-php/blob/a0072fec651b84500c6767f98bbab6d1c8df9ce4/src/AmoCRM/EntitiesServices/Products.php",
+      "revision": "a0072fec651b84500c6767f98bbab6d1c8df9ce4",
+      "role": "official SDK corroboration for the product-settings route identities",
+      "model_path": "https://github.com/amocrm/amocrm-api-php/blob/a0072fec651b84500c6767f98bbab6d1c8df9ce4/src/AmoCRM/Models/ProductsSettingsModel.php",
+      "limitation": "SDK behavior is evidence only; it does not supply a callable payload schema here."
+    },
+    "evidence": {
+      "conflict": "The official Kommo OpenAPI snapshot is not materialized locally, so exact product-settings schema reconciliation remains open.",
+      "reason": "The local official SDK corroborates the GET and PATCH route identities, but request and response schemas are unresolved.",
+      "capability": "Route-identity-only descriptor; no payload or response shape is claimed and neither operation is dispatchable."
+    }
+  },
+  "composition": {
+    "consumer": "operation registry",
+    "registry": "composeProductSettingsRegistry",
+    "handlers": "none",
+    "extractors": "none",
+    "status": "descriptor-only; deferred to "
+  },
+  "operations": {
+    "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/catalogs/products/settings\"]": {
+      "rawBody": false
+    },
+    "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/catalogs/products/settings\"]": {
+      "rawBody": false
+    }
+  }
+}

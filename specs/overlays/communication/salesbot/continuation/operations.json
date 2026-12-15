@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "source_metadata": {
+    "route_schema": {
+      "path": "https://github.com/Hexlet/amocrm-api/blob/5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3/tsp-output/schema/openapi.yaml",
+      "revision": "5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3",
+      "role": "exact bot continuation route, method, operation ID and response extract"
+    },
+    "local_model": {
+      "path": "https://github.com/Hexlet/amocrm-api/blob/5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3/sections/widgets.tsp",
+      "revision": "5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3",
+      "role": "secondary WidgetContinueRequest data model and bot type enum"
+    },
+    "safety_boundary": {
+      "data": "bounded JSON-safe object with bounded depth, strings, arrays and properties",
+      "execute_handlers": "rejected; this adapter never requests server-side handler execution",
+      "origins": "no callback or target URL is inferred or fetched; URL-bearing target/callback fields require an explicit allowlist"
+    },
+    "risk": {
+      "effect": "external continuation may contact a recipient",
+      "confirmation": "always under server-side confirmation classification",
+      "retry": "none; mutation 408 and 5xx are UNKNOWN_OUTCOME after reconciliation"
+    },
+    "composition": {
+      "consumer": "operation registry",
+      "registry": "composeWidgetBotContinueRegistry",
+      "handlers": "createWidgetBotContinueWorkflowHandlers"
+    }
+  },
+  "operations": {
+    "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/{bot_type}/{bot_id}/continue/{continue_id}\"]": {
+      "rawBody": false,
+      "requestBodySchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "maxProperties": 64,
+            "propertyNames": {
+              "type": "string",
+              "maxLength": 2048
+            },
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 2048
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "array",
+                  "maxItems": 250,
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 2048
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "object",
+                  "maxProperties": 64,
+                  "propertyNames": {
+                    "type": "string",
+                    "maxLength": 2048
+                  },
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 2048
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "maxProperties": 1
+      }
+    }
+  }
+}

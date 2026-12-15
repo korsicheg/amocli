@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "source_metadata": {
+    "sdk_behavior": {
+      "path": "https://github.com/amocrm/amocrm-api-php/blob/a0072fec651b84500c6767f98bbab6d1c8df9ce4/src/AmoCRM/EntitiesServices/Files.php",
+      "revision": "a0072fec651b84500c6767f98bbab6d1c8df9ce4",
+      "role": "official Files routes, metadata fields, update behavior, and version UUIDs"
+    },
+    "file_model": {
+      "path": "https://github.com/amocrm/amocrm-api-php/blob/a0072fec651b84500c6767f98bbab6d1c8df9ce4/src/AmoCRM/Models/Files/FileModel.php",
+      "revision": "a0072fec651b84500c6767f98bbab6d1c8df9ce4",
+      "role": "trusted update fields and bounded file metadata projection"
+    },
+    "official_documentation": {
+      "path": "specs/overlays/files/official-source-snapshot.json",
+      "source_id": "amocrm-ru-files-api",
+      "content_sha1": "58bc90d82ca2232b983867f7219120029b050d45",
+      "url": "https://www.amocrm.ru/developers/content/files/files-api"
+    },
+    "composition": {
+      "consumer": "operation registry",
+      "registry": "composeFilesMetadataRegistry",
+      "handlers": "createFilesMetadataWorkflowHandlers"
+    }
+  },
+  "operations": {
+    "[\"amocrm\",\"files\",\"GET\",\"/v1.0/files\"]": {
+      "rawBody": false
+    },
+    "[\"amocrm\",\"files\",\"GET\",\"/v1.0/files/{uuid}\"]": {
+      "rawBody": false
+    },
+    "[\"amocrm\",\"files\",\"PATCH\",\"/v1.0/files/{uuid}\"]": {
+      "rawBody": false,
+      "requestBodySchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "version_uuid": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^(?!\\.{1,2}$)[^/\\\\?#\\u0000-\\u001f\\u007f]+$"
+          }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "maxProperties": 1,
+        "minProperties": 1,
+        "oneOf": [{ "required": ["name"] }, { "required": ["version_uuid"] }]
+      }
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "source_metadata": {
+    "route_schema": {
+      "path": "https://github.com/Hexlet/amocrm-api/blob/5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3/tsp-output/schema/openapi.yaml",
+      "revision": "5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3",
+      "role": "exact widget routes, methods, operation IDs and response extracts"
+    },
+    "official_models": {
+      "path": "https://github.com/Hexlet/amocrm-api/blob/5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3/sections/widgets.tsp",
+      "role": "widget request and response model shapes"
+    },
+    "request_behavior": {
+      "list": "page-and-limit query parameters",
+      "install_body": "opaque bounded JSON object forwarded without interpretation",
+      "widget_code": "bounded path value"
+    },
+    "response_behavior": {
+      "media_type": "application/json with HAL-shaped _links and _embedded fields",
+      "projection": "bounded widget metadata only",
+      "runtime_execution": false
+    },
+    "risk": {
+      "install": "high-risk account configuration change",
+      "uninstall": "high-risk account configuration change",
+      "confirmation": "required for install and uninstall",
+      "retry": "safe reads only",
+      "unknown_outcome": "after-dispatch reconciliation required"
+    },
+    "composition": {
+      "consumer": "operation registry",
+      "registry": "composeWidgetsRegistry",
+      "handlers": "createWidgetsWorkflowHandlers"
+    }
+  },
+  "operations": {
+    "[\"amocrm\",\"crm\",\"DELETE\",\"/api/v4/widgets/{widget_code}\"]": {
+      "rawBody": false
+    },
+    "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/widgets\"]": {
+      "rawBody": false
+    },
+    "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/widgets/{widget_code}\"]": {
+      "rawBody": false
+    },
+    "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/widgets/{widget_code}\"]": {
+      "rawBody": false,
+      "requestBodySchema": {
+        "type": "object",
+        "maxProperties": 128,
+        "propertyNames": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "additionalProperties": true,
+        "unevaluatedProperties": {}
+      }
+    }
+  }
+}

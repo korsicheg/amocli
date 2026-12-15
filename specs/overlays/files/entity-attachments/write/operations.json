@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "source_metadata": {
+    "sdk_behavior": {
+      "path": "https://github.com/amocrm/amocrm-api-php/blob/a0072fec651b84500c6767f98bbab6d1c8df9ce4/src/AmoCRM/EntitiesServices/EntityFiles.php",
+      "revision": "a0072fec651b84500c6767f98bbab6d1c8df9ce4",
+      "role": "entity file-link PUT/DELETE methods, supported entity kinds and collection behavior"
+    },
+    "file_link_model": {
+      "path": "https://github.com/amocrm/amocrm-api-php/blob/a0072fec651b84500c6767f98bbab6d1c8df9ce4/src/AmoCRM/Models/FileLinkModel.php",
+      "revision": "a0072fec651b84500c6767f98bbab6d1c8df9ce4",
+      "role": "request items are file_uuid-only links; version UUID fields are not asserted"
+    },
+    "official_documentation": {
+      "path": "specs/overlays/files/official-source-snapshot.json",
+      "source_id": "amocrm-ru-files-api",
+      "content_sha1": "58bc90d82ca2232b983867f7219120029b050d45",
+      "url": "https://www.amocrm.ru/developers/content/files/files-api"
+    },
+    "request_behavior": {
+      "methods": ["PUT", "DELETE"],
+      "path": "/api/v4/{entity_type}/{entity_id}/files",
+      "entity_types": ["leads", "contacts", "companies", "customers"],
+      "body": "root array of file_uuid-only objects"
+    },
+    "response_behavior": {
+      "success_statuses": [202],
+      "success_body": "empty",
+      "error_statuses": [400, 401, 403, 404],
+      "success_media_type": "application/hal+json",
+      "error_media_type": "application/problem+json"
+    },
+    "safety_boundary": {
+      "service_origin": "account-subdomain",
+      "credential_audience": "crm-service",
+      "file_object_deletion": "not performed; DELETE only unlinks entity associations"
+    },
+    "composition": {
+      "consumer": "operation registry",
+      "registry": "composeEntityFilesWriteRegistry",
+      "handlers": "createEntityFilesWriteWorkflowHandlers",
+      "runtime": "runtime-composition"
+    }
+  },
+  "operations": {
+    "[\"amocrm\",\"crm\",\"PUT\",\"/api/v4/{entity_type}/{entity_id}/files\"]": {
+      "rawBody": false,
+      "requestBodySchema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 250,
+        "items": {
+          "type": "object",
+          "properties": {
+            "file_uuid": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^(?!\\.{1,2}$)[^/\\\\?#\\u0000-\\u001f\\u007f]+$"
+            }
+          },
+          "required": ["file_uuid"],
+          "additionalProperties": false,
+          "maxProperties": 1
+        }
+      }
+    },
+    "[\"amocrm\",\"crm\",\"DELETE\",\"/api/v4/{entity_type}/{entity_id}/files\"]": {
+      "rawBody": false,
+      "requestBodySchema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 250,
+        "items": {
+          "type": "object",
+          "properties": {
+            "file_uuid": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^(?!\\.{1,2}$)[^/\\\\?#\\u0000-\\u001f\\u007f]+$"
+            }
+          },
+          "required": ["file_uuid"],
+          "additionalProperties": false,
+          "maxProperties": 1
+        }
+      }
+    }
+  }
+}

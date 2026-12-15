@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "source_metadata": {
+    "route_schema": {
+      "path": "https://github.com/Hexlet/amocrm-api/blob/5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3/tsp-output/schema/openapi.yaml",
+      "revision": "5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3",
+      "role": "exact customer status mutation routes, methods, operation IDs and response extracts"
+    },
+    "official_documentation": {
+      "path": "https://www.amocrm.ru/developers/content/crm_platform/customers-statuses-api",
+      "role": "official customer status mutation fields, HAL media types and HTTP codes"
+    },
+    "official_models": {
+      "path": "https://www.amocrm.ru/developers/content/crm_platform/customers-statuses-api",
+      "role": "official customer status create/update fields, root-array create and response models"
+    },
+    "request_behavior": {
+      "create_route": "/api/v4/customers/statuses",
+      "create_method": "POST",
+      "create_root": "array",
+      "create_required_item_fields": ["name", "sort"],
+      "create_optional_item_fields": ["color", "request_id"],
+      "update_by_id_route": "/api/v4/customers/statuses/{id}",
+      "update_by_id_method": "PATCH",
+      "update_by_id_body": "object",
+      "update_by_id_body_excludes_id": true,
+      "update_by_id_optional_fields": ["name", "sort", "color", "request_id"],
+      "update_by_id_minimum_fields": 1,
+      "delete_by_id_route": "/api/v4/customers/statuses/{id}",
+      "delete_by_id_method": "DELETE",
+      "delete_by_id_body": "none",
+      "security_bounds": {
+        "create_batch_items_max": 50,
+        "text_max_length": 4096,
+        "request_id_max_length": 128,
+        "sort_min": -9007199254740991,
+        "sort_max": 9007199254740991,
+        "authority": "local safety bounds; not official API limits"
+      }
+    },
+    "response_behavior": {
+      "documented_success_status": 200,
+      "documented_media_type": "application/hal+json",
+      "error_media_type": "application/problem+json",
+      "create_response_shape": "collection",
+      "update_by_id_response_shape": "bare-status-object",
+      "delete_by_id_response_shape": "empty-204",
+      "create_readback_fields": ["id", "request_id"],
+      "update_by_id_readback": "bare-status-object; response identity is correlated",
+      "delete_by_id_readback": "empty-204"
+    },
+    "correlation": {
+      "create_request_id": "optional-and-generated-when-absent",
+      "create_response": "request-id-set; response order independent",
+      "update_by_id_target": "path-id; response id and optional request_id are correlated",
+      "delete_by_id_target": "path-id"
+    },
+    "feature_gate": {
+      "availability": "feature-gated",
+      "unavailable_statuses": [402],
+      "permission_statuses": [403],
+      "mapping": "402=FEATURE_UNAVAILABLE;403=AUTHENTICATION_ERROR;422=VALIDATION_ERROR"
+    },
+    "risk": {
+      "create": {
+        "effect": "create-or-action",
+        "level": "medium",
+        "reversible": true,
+        "blast_radius": "batch-or-account",
+        "external_effect": "internal-crm-change",
+        "confirmation": "conditional"
+      },
+      "update_by_id": {
+        "effect": "update",
+        "level": "medium",
+        "reversible": true,
+        "blast_radius": "single",
+        "external_effect": "internal-crm-change",
+        "confirmation": "conditional"
+      },
+      "delete_by_id": {
+        "effect": "delete-or-unlink",
+        "level": "high",
+        "reversible": false,
+        "blast_radius": "single",
+        "external_effect": "internal-crm-change",
+        "confirmation": "required"
+      }
+    },
+    "deletion_policy": {
+      "target": "explicit-positive-status-id-only",
+      "confirmation": "required",
+      "cleanup": "no-implicit-cascade-or-transition-editing"
+    },
+    "mutation_safety": {
+      "retry": "never",
+      "dispatch_failure": "unknown-outcome",
+      "ambiguous_statuses": [408, "5xx"],
+      "invalid_response": "unknown-outcome",
+      "reconciliation": "required-before-retry-or-cleanup"
+    },
+    "composition": {
+      "consumer": "operation registry",
+      "registry": "composeCustomerStatusesWriteRegistry",
+      "handlers": "createCustomerStatusesWriteWorkflowHandlers",
+      "extractor": "customerStatusesWriteMutationFieldExtractors",
+      "runtime": "runtime-composition"
+    }
+  },
+  "operations": {
+    "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/customers/statuses\"]": {
+      "rawBody": false,
+      "requestBodySchema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "items": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "sort": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "color": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          "required": ["name", "sort"],
+          "additionalProperties": false,
+          "maxProperties": 4
+        }
+      }
+    },
+    "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/customers/statuses/{id}\"]": {
+      "rawBody": false,
+      "requestBodySchema": {
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "sort": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "color": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "request_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [],
+            "additionalProperties": false,
+            "maxProperties": 4
+          },
+          {
+            "anyOf": [
+              { "required": ["name"] },
+              { "required": ["sort"] },
+              { "required": ["color"] },
+              { "required": ["request_id"] }
+            ]
+          }
+        ]
+      }
+    },
+    "[\"amocrm\",\"crm\",\"DELETE\",\"/api/v4/customers/statuses/{id}\"]": {
+      "rawBody": false
+    }
+  }
+}

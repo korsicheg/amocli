@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amocrm.local/schemas/operation-inventory.schema.json",
+  "title": "amoCRM operation inventory",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "inventory_id",
+    "generated_at",
+    "product",
+    "key_fields",
+    "key_encoding",
+    "placeholder_policy",
+    "date_model",
+    "status_vocabulary",
+    "counts",
+    "family_operation_counts",
+    "records"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "inventory_id": { "const": "amocrm-operation-inventory" },
+    "generated_at": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "product": { "const": "amocrm" },
+    "key_fields": {
+      "const": ["product", "service", "method", "path"]
+    },
+    "key_encoding": { "type": "string" },
+    "placeholder_policy": { "type": "string" },
+    "date_model": {
+      "type": "object",
+      "required": [
+        "id",
+        "date_format",
+        "inventory_acquired_on",
+        "source_acquired_on",
+        "operation_acquired_on",
+        "snapshot_acquired_on",
+        "reconciliation_acquired_on",
+        "authoritative_relation"
+      ],
+      "properties": {
+        "id": { "const": "inventory-generated-source-acquisition-v1" },
+        "date_format": { "const": "RFC3339 full-date YYYY-MM-DD" },
+        "inventory_acquired_on": { "const": "operations.json.generated_at" },
+        "source_acquired_on": { "const": "upstream/sources.json.sources[*].acquired_on" },
+        "operation_acquired_on": { "const": "operations.json.records[*].provenance.acquired_on" },
+        "snapshot_acquired_on": {
+          "const": "upstream/hexlet-operation-snapshot.json.source_acquired_on"
+        },
+        "reconciliation_acquired_on": { "const": "upstream/reconciliation.json.generated_at" },
+        "authoritative_relation": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "status_vocabulary": {
+      "type": "object",
+      "required": ["scope", "implementation", "verification", "availability"],
+      "properties": {
+        "scope": { "$ref": "#/$defs/scopeValues" },
+        "implementation": { "$ref": "#/$defs/implementationValues" },
+        "verification": { "$ref": "#/$defs/verificationValues" },
+        "availability": { "$ref": "#/$defs/availabilityValues" }
+      },
+      "additionalProperties": false
+    },
+    "counts": {
+      "type": "object",
+      "required": [
+        "records",
+        "operation_records",
+        "family_summary_records",
+        "exact_hexlet_operations",
+        "supplemental_records",
+        "all_unverified"
+      ],
+      "properties": {
+        "records": { "type": "integer", "minimum": 0 },
+        "operation_records": { "type": "integer", "minimum": 0 },
+        "family_summary_records": { "type": "integer", "minimum": 0 },
+        "exact_hexlet_operations": { "type": "integer", "minimum": 0 },
+        "supplemental_records": { "type": "integer", "minimum": 0 },
+        "all_unverified": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "family_operation_counts": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    },
+    "records": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/record" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "scopeValues": {
+      "type": "array",
+      "items": { "enum": ["included", "deferred", "excluded-with-reason"] },
+      "uniqueItems": true
+    },
+    "implementationValues": {
+      "type": "array",
+      "items": { "enum": ["missing", "descriptor", "custom-workflow", "implemented"] },
+      "uniqueItems": true
+    },
+    "verificationValues": {
+      "type": "array",
+      "items": { "enum": ["untested", "schema-tested", "wire-tested", "live-verified"] },
+      "uniqueItems": true
+    },
+    "availabilityValues": {
+      "type": "array",
+      "items": { "enum": ["documented", "feature-gated", "unknown"] },
+      "uniqueItems": true
+    },
+    "record": {
+      "type": "object",
+      "required": [
+        "id",
+        "record_kind",
+        "product",
+        "service",
+        "family",
+        "method",
+        "path",
+        "operation_kind",
+        "title",
+        "source_operation_id",
+        "source",
+        "provenance",
+        "scope",
+        "implementation",
+        "verification",
+        "availability",
+        "auth",
+        "risk",
+        "reconciliation",
+        "notes"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "record_kind": { "enum": ["operation", "family-summary"] },
+        "product": { "const": "amocrm" },
+        "service": { "type": "string", "minLength": 1 },
+        "family": { "type": "string", "minLength": 1 },
+        "method": { "enum": ["GET", "POST", "PATCH", "PUT", "DELETE", "ANY"] },
+        "path": { "type": "string", "minLength": 1 },
+        "operation_kind": { "enum": ["operation", "family-summary", "unresolved-operation"] },
+        "title": { "type": ["string", "null"] },
+        "source_operation_id": { "type": ["string", "null"] },
+        "source": {
+          "type": "object",
+          "required": [
+            "source_ids",
+            "source_roles",
+            "exact_local_extract",
+            "official_kommo_snapshot_materialized"
+          ],
+          "properties": {
+            "source_ids": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "source_roles": { "type": "object", "additionalProperties": { "type": "string" } },
+            "exact_local_extract": { "type": "boolean" },
+            "official_kommo_snapshot_materialized": { "const": false }
+          },
+          "additionalProperties": false
+        },
+        "provenance": {
+          "type": "object",
+          "required": ["acquired_on", "source_revisions", "evidence_limit", "licensing_note"],
+          "properties": {
+            "acquired_on": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "source_revisions": {
+              "type": "object",
+              "additionalProperties": { "type": "string", "minLength": 1 }
+            },
+            "evidence_limit": { "type": "string" },
+            "licensing_note": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "scope": { "enum": ["included", "deferred", "excluded-with-reason"] },
+        "implementation": { "enum": ["missing", "descriptor", "custom-workflow", "implemented"] },
+        "verification": { "enum": ["untested", "schema-tested", "wire-tested", "live-verified"] },
+        "availability": { "enum": ["documented", "feature-gated", "unknown"] },
+        "auth": {
+          "type": "object",
+          "required": [
+            "mechanism",
+            "required_scopes",
+            "service_origin",
+            "credential_audience",
+            "scope_status"
+          ],
+          "properties": {
+            "mechanism": { "type": "string" },
+            "required_scopes": { "type": ["array", "null"], "items": { "type": "string" } },
+            "service_origin": { "type": "string" },
+            "credential_audience": { "type": "string" },
+            "scope_status": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "risk": {
+          "type": "object",
+          "required": [
+            "effect",
+            "level",
+            "reversible",
+            "blast_radius",
+            "external_effect",
+            "confirmation"
+          ],
+          "properties": {
+            "effect": {
+              "enum": [
+                "read",
+                "create-or-action",
+                "update",
+                "link-or-replace",
+                "delete-or-unlink",
+                "unknown"
+              ]
+            },
+            "level": { "enum": ["low", "medium", "high"] },
+            "reversible": { "type": "boolean" },
+            "blast_radius": { "type": "string" },
+            "external_effect": { "type": "string" },
+            "confirmation": { "enum": ["never", "conditional", "required", "always"] }
+          },
+          "additionalProperties": false
+        },
+        "reconciliation": {
+          "type": "object",
+          "required": ["kommo_openapi", "kommo_openapi_evidence", "russian_reference"],
+          "properties": {
+            "kommo_openapi": { "type": "string" },
+            "kommo_openapi_evidence": { "type": "string" },
+            "russian_reference": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "notes": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

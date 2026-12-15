@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "operations": {
+    "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/leads/unsorted/{uid}/accept\"]": {
+      "requestBodySchema": {
+        "type": "object",
+        "properties": {
+          "status_id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "user_id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/leads/unsorted/{uid}/link\"]": {},
+    "[\"amocrm\",\"crm\",\"DELETE\",\"/api/v4/leads/unsorted/{uid}/decline\"]": {
+      "requestBodySchema": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  }
+}

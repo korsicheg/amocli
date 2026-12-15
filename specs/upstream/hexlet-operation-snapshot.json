@@ -1,0 +1,850 @@
+{
+  "schema_version": 1,
+  "source_id": "hexlet-amocrm-openapi",
+  "source_path": "repository/specs/upstream/hexlet-openapi.yaml",
+  "source_revision": "5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3",
+  "operation_count": 140,
+  "operations": [
+    {
+      "path": "/api/v2/salesbot/run",
+      "method": "POST",
+      "source_operation_id": "Salesbot_run",
+      "title": "Run salesbot (batch, up to 100 tasks)."
+    },
+    {
+      "path": "/api/v4/account",
+      "method": "GET",
+      "source_operation_id": "Account_get",
+      "title": "Get account info."
+    },
+    {
+      "path": "/api/v4/calls",
+      "method": "POST",
+      "source_operation_id": "Calls_create",
+      "title": "Add calls (batch)."
+    },
+    {
+      "path": "/api/v4/catalogs",
+      "method": "GET",
+      "source_operation_id": "Catalogs_list",
+      "title": "Get catalogs list."
+    },
+    {
+      "path": "/api/v4/catalogs",
+      "method": "PATCH",
+      "source_operation_id": "Catalogs_update",
+      "title": "Update catalogs (batch)."
+    },
+    {
+      "path": "/api/v4/catalogs",
+      "method": "POST",
+      "source_operation_id": "Catalogs_create",
+      "title": "Create catalogs."
+    },
+    {
+      "path": "/api/v4/catalogs/{catalog_id}/elements",
+      "method": "GET",
+      "source_operation_id": "CatalogElements_list",
+      "title": "Get catalog elements list."
+    },
+    {
+      "path": "/api/v4/catalogs/{catalog_id}/elements",
+      "method": "PATCH",
+      "source_operation_id": "CatalogElements_update",
+      "title": "Update catalog elements (batch)."
+    },
+    {
+      "path": "/api/v4/catalogs/{catalog_id}/elements",
+      "method": "POST",
+      "source_operation_id": "CatalogElements_create",
+      "title": "Create catalog elements."
+    },
+    {
+      "path": "/api/v4/catalogs/{catalog_id}/elements/{id}",
+      "method": "GET",
+      "source_operation_id": "CatalogElements_getById",
+      "title": "Get catalog element by id."
+    },
+    {
+      "path": "/api/v4/catalogs/{catalog_id}/elements/{id}",
+      "method": "PATCH",
+      "source_operation_id": "CatalogElements_updateById",
+      "title": "Update catalog element by id."
+    },
+    {
+      "path": "/api/v4/catalogs/{id}",
+      "method": "GET",
+      "source_operation_id": "Catalogs_getById",
+      "title": "Get catalog by id."
+    },
+    {
+      "path": "/api/v4/catalogs/{id}",
+      "method": "PATCH",
+      "source_operation_id": "Catalogs_updateById",
+      "title": "Update catalog by id."
+    },
+    {
+      "path": "/api/v4/companies",
+      "method": "GET",
+      "source_operation_id": "Companies_list",
+      "title": "Get a list of companies (pagination, sorting, filtering)."
+    },
+    {
+      "path": "/api/v4/companies",
+      "method": "PATCH",
+      "source_operation_id": "Companies_update",
+      "title": "Update companies (batch)."
+    },
+    {
+      "path": "/api/v4/companies",
+      "method": "POST",
+      "source_operation_id": "Companies_create",
+      "title": "Create companies."
+    },
+    {
+      "path": "/api/v4/companies/{id}",
+      "method": "GET",
+      "source_operation_id": "Companies_getById",
+      "title": "Get a company by id."
+    },
+    {
+      "path": "/api/v4/companies/{id}",
+      "method": "PATCH",
+      "source_operation_id": "Companies_updateById",
+      "title": "Update a company by id."
+    },
+    {
+      "path": "/api/v4/contacts",
+      "method": "GET",
+      "source_operation_id": "Contacts_list",
+      "title": "Get a list of contacts (pagination, sorting, filtering)."
+    },
+    {
+      "path": "/api/v4/contacts",
+      "method": "PATCH",
+      "source_operation_id": "Contacts_update",
+      "title": "Update contacts (batch)."
+    },
+    {
+      "path": "/api/v4/contacts",
+      "method": "POST",
+      "source_operation_id": "Contacts_create",
+      "title": "Create contacts."
+    },
+    {
+      "path": "/api/v4/contacts/chats",
+      "method": "GET",
+      "source_operation_id": "ContactChats_list",
+      "title": "Get list of linked chats."
+    },
+    {
+      "path": "/api/v4/contacts/chats",
+      "method": "POST",
+      "source_operation_id": "ContactChats_link",
+      "title": "Link chats to contacts."
+    },
+    {
+      "path": "/api/v4/contacts/{id}",
+      "method": "GET",
+      "source_operation_id": "Contacts_getById",
+      "title": "Get a contact by id."
+    },
+    {
+      "path": "/api/v4/contacts/{id}",
+      "method": "PATCH",
+      "source_operation_id": "Contacts_updateById",
+      "title": "Update a contact by id."
+    },
+    {
+      "path": "/api/v4/customers",
+      "method": "GET",
+      "source_operation_id": "Customers_list",
+      "title": "Get a list of customers."
+    },
+    {
+      "path": "/api/v4/customers",
+      "method": "PATCH",
+      "source_operation_id": "Customers_update",
+      "title": "Update customers (batch)."
+    },
+    {
+      "path": "/api/v4/customers",
+      "method": "POST",
+      "source_operation_id": "Customers_create",
+      "title": "Create customers."
+    },
+    {
+      "path": "/api/v4/customers/mode",
+      "method": "PATCH",
+      "source_operation_id": "CustomersMode_setMode",
+      "title": "Enable or switch customers mode."
+    },
+    {
+      "path": "/api/v4/customers/segments",
+      "method": "GET",
+      "source_operation_id": "CustomerSegments_list",
+      "title": "Get segments list."
+    },
+    {
+      "path": "/api/v4/customers/segments",
+      "method": "POST",
+      "source_operation_id": "CustomerSegments_create",
+      "title": "Create segments."
+    },
+    {
+      "path": "/api/v4/customers/segments/{id}",
+      "method": "DELETE",
+      "source_operation_id": "CustomerSegments_deleteById",
+      "title": "Delete a segment by id."
+    },
+    {
+      "path": "/api/v4/customers/segments/{id}",
+      "method": "GET",
+      "source_operation_id": "CustomerSegments_getById",
+      "title": "Get segment by id."
+    },
+    {
+      "path": "/api/v4/customers/segments/{id}",
+      "method": "PATCH",
+      "source_operation_id": "CustomerSegments_updateById",
+      "title": "Update a segment by id."
+    },
+    {
+      "path": "/api/v4/customers/statuses",
+      "method": "GET",
+      "source_operation_id": "CustomerStatuses_list",
+      "title": "Get statuses list."
+    },
+    {
+      "path": "/api/v4/customers/statuses",
+      "method": "POST",
+      "source_operation_id": "CustomerStatuses_create",
+      "title": "Create statuses."
+    },
+    {
+      "path": "/api/v4/customers/statuses/{id}",
+      "method": "DELETE",
+      "source_operation_id": "CustomerStatuses_deleteById",
+      "title": "Delete a status by id."
+    },
+    {
+      "path": "/api/v4/customers/statuses/{id}",
+      "method": "GET",
+      "source_operation_id": "CustomerStatuses_getById",
+      "title": "Get status by id."
+    },
+    {
+      "path": "/api/v4/customers/statuses/{id}",
+      "method": "PATCH",
+      "source_operation_id": "CustomerStatuses_updateById",
+      "title": "Update a status by id."
+    },
+    {
+      "path": "/api/v4/customers/transactions",
+      "method": "GET",
+      "source_operation_id": "CustomerTransactions_list",
+      "title": "Get list of transactions."
+    },
+    {
+      "path": "/api/v4/customers/{customer_id}/bonus_points",
+      "method": "POST",
+      "source_operation_id": "CustomerBonusPoints_change",
+      "title": "Earn or redeem bonus points."
+    },
+    {
+      "path": "/api/v4/customers/{customer_id}/transactions",
+      "method": "GET",
+      "source_operation_id": "CustomerTransactions_listByCustomer",
+      "title": "Get list of transactions for a customer."
+    },
+    {
+      "path": "/api/v4/customers/{customer_id}/transactions",
+      "method": "POST",
+      "source_operation_id": "CustomerTransactions_create",
+      "title": "Create transactions for a customer."
+    },
+    {
+      "path": "/api/v4/customers/{customer_id}/transactions/{transaction_id}",
+      "method": "DELETE",
+      "source_operation_id": "CustomerTransactions_deleteById",
+      "title": "Delete a transaction for a customer."
+    },
+    {
+      "path": "/api/v4/customers/{id}",
+      "method": "GET",
+      "source_operation_id": "Customers_getById",
+      "title": "Get a customer by id."
+    },
+    {
+      "path": "/api/v4/customers/{id}",
+      "method": "PATCH",
+      "source_operation_id": "Customers_updateById",
+      "title": "Update a customer by id."
+    },
+    {
+      "path": "/api/v4/events",
+      "method": "GET",
+      "source_operation_id": "Events_list",
+      "title": "Get events list."
+    },
+    {
+      "path": "/api/v4/events/types",
+      "method": "GET",
+      "source_operation_id": "Events_listTypes",
+      "title": "Get event types."
+    },
+    {
+      "path": "/api/v4/events/{id}",
+      "method": "GET",
+      "source_operation_id": "Events_getById",
+      "title": "Get event by id."
+    },
+    {
+      "path": "/api/v4/leads",
+      "method": "GET",
+      "source_operation_id": "Leads_list",
+      "title": "Get a list of leads (pagination, sorting, filtering)."
+    },
+    {
+      "path": "/api/v4/leads",
+      "method": "PATCH",
+      "source_operation_id": "Leads_update",
+      "title": "Update leads (batch)."
+    },
+    {
+      "path": "/api/v4/leads",
+      "method": "POST",
+      "source_operation_id": "Leads_create",
+      "title": "Create leads."
+    },
+    {
+      "path": "/api/v4/leads/complex",
+      "method": "POST",
+      "source_operation_id": "Leads_createComplex",
+      "title": "Create leads using the complex method (supports unsorted metadata)."
+    },
+    {
+      "path": "/api/v4/leads/pipelines",
+      "method": "GET",
+      "source_operation_id": "Pipelines_list",
+      "title": "Get pipelines list."
+    },
+    {
+      "path": "/api/v4/leads/pipelines",
+      "method": "PATCH",
+      "source_operation_id": "Pipelines_update",
+      "title": "Update pipelines (batch)."
+    },
+    {
+      "path": "/api/v4/leads/pipelines",
+      "method": "POST",
+      "source_operation_id": "Pipelines_create",
+      "title": "Create pipelines."
+    },
+    {
+      "path": "/api/v4/leads/pipelines/{id}",
+      "method": "DELETE",
+      "source_operation_id": "Pipelines_deleteById",
+      "title": "Delete pipeline by id."
+    },
+    {
+      "path": "/api/v4/leads/pipelines/{id}",
+      "method": "GET",
+      "source_operation_id": "Pipelines_getById",
+      "title": "Get pipeline by id."
+    },
+    {
+      "path": "/api/v4/leads/pipelines/{id}",
+      "method": "PATCH",
+      "source_operation_id": "Pipelines_updateById",
+      "title": "Update pipeline by id."
+    },
+    {
+      "path": "/api/v4/leads/pipelines/{pipeline_id}/statuses",
+      "method": "GET",
+      "source_operation_id": "PipelineStatuses_list",
+      "title": "Get statuses for a pipeline."
+    },
+    {
+      "path": "/api/v4/leads/pipelines/{pipeline_id}/statuses",
+      "method": "PATCH",
+      "source_operation_id": "PipelineStatuses_update",
+      "title": "Update statuses (batch)."
+    },
+    {
+      "path": "/api/v4/leads/pipelines/{pipeline_id}/statuses",
+      "method": "POST",
+      "source_operation_id": "PipelineStatuses_create",
+      "title": "Create statuses."
+    },
+    {
+      "path": "/api/v4/leads/pipelines/{pipeline_id}/statuses/{id}",
+      "method": "DELETE",
+      "source_operation_id": "PipelineStatuses_deleteById",
+      "title": "Delete status by id."
+    },
+    {
+      "path": "/api/v4/leads/pipelines/{pipeline_id}/statuses/{id}",
+      "method": "GET",
+      "source_operation_id": "PipelineStatuses_getById",
+      "title": "Get status by id."
+    },
+    {
+      "path": "/api/v4/leads/pipelines/{pipeline_id}/statuses/{id}",
+      "method": "PATCH",
+      "source_operation_id": "PipelineStatuses_updateById",
+      "title": "Update status by id."
+    },
+    {
+      "path": "/api/v4/leads/unsorted/forms",
+      "method": "POST",
+      "source_operation_id": "UnsortedLeads_createForms",
+      "title": null
+    },
+    {
+      "path": "/api/v4/leads/unsorted/{uid}/accept",
+      "method": "POST",
+      "source_operation_id": "UnsortedLeads_accept",
+      "title": null
+    },
+    {
+      "path": "/api/v4/leads/unsorted/{uid}/decline",
+      "method": "DELETE",
+      "source_operation_id": "UnsortedLeads_decline",
+      "title": null
+    },
+    {
+      "path": "/api/v4/leads/{id}",
+      "method": "GET",
+      "source_operation_id": "Leads_getById",
+      "title": "Get a lead by id."
+    },
+    {
+      "path": "/api/v4/leads/{id}",
+      "method": "PATCH",
+      "source_operation_id": "Leads_updateById",
+      "title": "Update a lead by id."
+    },
+    {
+      "path": "/api/v4/roles",
+      "method": "GET",
+      "source_operation_id": "Roles_list",
+      "title": "Get roles list."
+    },
+    {
+      "path": "/api/v4/roles",
+      "method": "POST",
+      "source_operation_id": "Roles_create",
+      "title": "Create roles (batch)."
+    },
+    {
+      "path": "/api/v4/roles/{id}",
+      "method": "DELETE",
+      "source_operation_id": "Roles_deleteById",
+      "title": "Delete role by id."
+    },
+    {
+      "path": "/api/v4/roles/{id}",
+      "method": "GET",
+      "source_operation_id": "Roles_getById",
+      "title": "Get role by id."
+    },
+    {
+      "path": "/api/v4/roles/{id}",
+      "method": "PATCH",
+      "source_operation_id": "Roles_updateById",
+      "title": "Update role by id."
+    },
+    {
+      "path": "/api/v4/short_links",
+      "method": "POST",
+      "source_operation_id": "ShortLinks_create",
+      "title": "Create short link."
+    },
+    {
+      "path": "/api/v4/sources",
+      "method": "DELETE",
+      "source_operation_id": "Sources_delete",
+      "title": "Delete sources (batch)."
+    },
+    {
+      "path": "/api/v4/sources",
+      "method": "GET",
+      "source_operation_id": "Sources_list",
+      "title": "Get sources list."
+    },
+    {
+      "path": "/api/v4/sources",
+      "method": "PATCH",
+      "source_operation_id": "Sources_update",
+      "title": "Update sources (batch)."
+    },
+    {
+      "path": "/api/v4/sources",
+      "method": "POST",
+      "source_operation_id": "Sources_create",
+      "title": "Create sources (batch)."
+    },
+    {
+      "path": "/api/v4/sources/{id}",
+      "method": "DELETE",
+      "source_operation_id": "Sources_deleteById",
+      "title": "Delete source by id."
+    },
+    {
+      "path": "/api/v4/sources/{id}",
+      "method": "GET",
+      "source_operation_id": "Sources_getById",
+      "title": "Get source by id."
+    },
+    {
+      "path": "/api/v4/sources/{id}",
+      "method": "PATCH",
+      "source_operation_id": "Sources_updateById",
+      "title": "Update source by id."
+    },
+    {
+      "path": "/api/v4/talks/{id}",
+      "method": "GET",
+      "source_operation_id": "Talks_getById",
+      "title": "Get talk by id."
+    },
+    {
+      "path": "/api/v4/talks/{id}/close",
+      "method": "POST",
+      "source_operation_id": "Talks_close",
+      "title": "Close talk by id (optionally force without NPS bot)."
+    },
+    {
+      "path": "/api/v4/tasks",
+      "method": "GET",
+      "source_operation_id": "Tasks_list",
+      "title": "Get a list of tasks (pagination, sorting, filtering)."
+    },
+    {
+      "path": "/api/v4/tasks",
+      "method": "PATCH",
+      "source_operation_id": "Tasks_update",
+      "title": "Update tasks (batch)."
+    },
+    {
+      "path": "/api/v4/tasks",
+      "method": "POST",
+      "source_operation_id": "Tasks_create",
+      "title": "Create tasks."
+    },
+    {
+      "path": "/api/v4/tasks/{id}",
+      "method": "GET",
+      "source_operation_id": "Tasks_getById",
+      "title": "Get a task by id."
+    },
+    {
+      "path": "/api/v4/tasks/{id}",
+      "method": "PATCH",
+      "source_operation_id": "Tasks_updateById",
+      "title": "Update a task by id."
+    },
+    {
+      "path": "/api/v4/users",
+      "method": "GET",
+      "source_operation_id": "Users_list",
+      "title": "Get users list."
+    },
+    {
+      "path": "/api/v4/users",
+      "method": "POST",
+      "source_operation_id": "Users_create",
+      "title": "Create users (batch)."
+    },
+    {
+      "path": "/api/v4/users/{id}",
+      "method": "GET",
+      "source_operation_id": "Users_getById",
+      "title": "Get user by id."
+    },
+    {
+      "path": "/api/v4/webhooks",
+      "method": "DELETE",
+      "source_operation_id": "Webhooks_unsubscribe",
+      "title": "Unsubscribe webhook by destination."
+    },
+    {
+      "path": "/api/v4/webhooks",
+      "method": "GET",
+      "source_operation_id": "Webhooks_list",
+      "title": "Get webhooks list."
+    },
+    {
+      "path": "/api/v4/webhooks",
+      "method": "POST",
+      "source_operation_id": "Webhooks_subscribe",
+      "title": "Subscribe to webhook events."
+    },
+    {
+      "path": "/api/v4/website_buttons",
+      "method": "GET",
+      "source_operation_id": "WebsiteButtons_list",
+      "title": "Get CRM Plugin list."
+    },
+    {
+      "path": "/api/v4/website_buttons",
+      "method": "POST",
+      "source_operation_id": "WebsiteButtons_create",
+      "title": "Create CRM Plugin."
+    },
+    {
+      "path": "/api/v4/website_buttons/{source_id}",
+      "method": "GET",
+      "source_operation_id": "WebsiteButtons_getBySourceId",
+      "title": "Get CRM Plugin by source id."
+    },
+    {
+      "path": "/api/v4/website_buttons/{source_id}",
+      "method": "PATCH",
+      "source_operation_id": "WebsiteButtons_update",
+      "title": "Update CRM Plugin trusted domains."
+    },
+    {
+      "path": "/api/v4/website_buttons/{source_id}/online_chat",
+      "method": "POST",
+      "source_operation_id": "WebsiteButtons_connectOnlineChat",
+      "title": "Connect online chat to CRM Plugin."
+    },
+    {
+      "path": "/api/v4/widgets",
+      "method": "GET",
+      "source_operation_id": "Widgets_list",
+      "title": "Get widgets list."
+    },
+    {
+      "path": "/api/v4/widgets/{widget_code}",
+      "method": "DELETE",
+      "source_operation_id": "Widgets_uninstall",
+      "title": "Uninstall widget from account."
+    },
+    {
+      "path": "/api/v4/widgets/{widget_code}",
+      "method": "GET",
+      "source_operation_id": "Widgets_getByCode",
+      "title": "Get widget info by code."
+    },
+    {
+      "path": "/api/v4/widgets/{widget_code}",
+      "method": "POST",
+      "source_operation_id": "Widgets_install",
+      "title": "Install widget in account."
+    },
+    {
+      "path": "/api/v4/{bot_type}/{bot_id}/continue/{continue_id}",
+      "method": "POST",
+      "source_operation_id": "WidgetBotContinue_continue",
+      "title": null
+    },
+    {
+      "path": "/api/v4/{entity_type}/custom_fields",
+      "method": "GET",
+      "source_operation_id": "CustomFields_list",
+      "title": "Get custom fields list."
+    },
+    {
+      "path": "/api/v4/{entity_type}/custom_fields",
+      "method": "PATCH",
+      "source_operation_id": "CustomFields_update",
+      "title": "Update custom fields (batch)."
+    },
+    {
+      "path": "/api/v4/{entity_type}/custom_fields",
+      "method": "POST",
+      "source_operation_id": "CustomFields_create",
+      "title": "Create custom fields."
+    },
+    {
+      "path": "/api/v4/{entity_type}/custom_fields/groups",
+      "method": "GET",
+      "source_operation_id": "CustomFieldGroups_list",
+      "title": "Get custom field groups list."
+    },
+    {
+      "path": "/api/v4/{entity_type}/custom_fields/groups",
+      "method": "POST",
+      "source_operation_id": "CustomFieldGroups_create",
+      "title": "Create custom field groups."
+    },
+    {
+      "path": "/api/v4/{entity_type}/custom_fields/groups/{id}",
+      "method": "DELETE",
+      "source_operation_id": "CustomFieldGroups_deleteById",
+      "title": "Delete a custom field group by id."
+    },
+    {
+      "path": "/api/v4/{entity_type}/custom_fields/groups/{id}",
+      "method": "GET",
+      "source_operation_id": "CustomFieldGroups_getById",
+      "title": "Get custom field group by id."
+    },
+    {
+      "path": "/api/v4/{entity_type}/custom_fields/groups/{id}",
+      "method": "PATCH",
+      "source_operation_id": "CustomFieldGroups_updateById",
+      "title": "Update a custom field group by id."
+    },
+    {
+      "path": "/api/v4/{entity_type}/custom_fields/{id}",
+      "method": "DELETE",
+      "source_operation_id": "CustomFields_deleteById",
+      "title": "Delete a custom field by id."
+    },
+    {
+      "path": "/api/v4/{entity_type}/custom_fields/{id}",
+      "method": "GET",
+      "source_operation_id": "CustomFields_getById",
+      "title": "Get custom field by id."
+    },
+    {
+      "path": "/api/v4/{entity_type}/custom_fields/{id}",
+      "method": "PATCH",
+      "source_operation_id": "CustomFields_updateById",
+      "title": "Update a custom field by id."
+    },
+    {
+      "path": "/api/v4/{entity_type}/link",
+      "method": "POST",
+      "source_operation_id": "EntityLinks_link",
+      "title": "Link entities (bulk)."
+    },
+    {
+      "path": "/api/v4/{entity_type}/links",
+      "method": "GET",
+      "source_operation_id": "EntityLinks_list",
+      "title": "Get list of linked entities (bulk)."
+    },
+    {
+      "path": "/api/v4/{entity_type}/notes",
+      "method": "GET",
+      "source_operation_id": "EntityNotes_list",
+      "title": "Get notes list for entity type."
+    },
+    {
+      "path": "/api/v4/{entity_type}/notes",
+      "method": "PATCH",
+      "source_operation_id": "EntityNotes_update",
+      "title": "Update notes for entity type (batch)."
+    },
+    {
+      "path": "/api/v4/{entity_type}/notes",
+      "method": "POST",
+      "source_operation_id": "EntityNotes_create",
+      "title": "Create notes for entity type."
+    },
+    {
+      "path": "/api/v4/{entity_type}/notes/{id}",
+      "method": "GET",
+      "source_operation_id": "EntityNotes_getById",
+      "title": "Get note by id."
+    },
+    {
+      "path": "/api/v4/{entity_type}/notes/{id}",
+      "method": "PATCH",
+      "source_operation_id": "EntityNotes_updateById",
+      "title": "Update note by id."
+    },
+    {
+      "path": "/api/v4/{entity_type}/notes/{id}/pin",
+      "method": "POST",
+      "source_operation_id": "EntityNotes_pin",
+      "title": "Pin note by id."
+    },
+    {
+      "path": "/api/v4/{entity_type}/notes/{id}/unpin",
+      "method": "POST",
+      "source_operation_id": "EntityNotes_unpin",
+      "title": "Unpin note by id."
+    },
+    {
+      "path": "/api/v4/{entity_type}/tags",
+      "method": "GET",
+      "source_operation_id": "Tags_list",
+      "title": "Get tags list."
+    },
+    {
+      "path": "/api/v4/{entity_type}/tags",
+      "method": "POST",
+      "source_operation_id": "Tags_create",
+      "title": "Create tags."
+    },
+    {
+      "path": "/api/v4/{entity_type}/unlink",
+      "method": "POST",
+      "source_operation_id": "EntityLinks_unlink",
+      "title": "Unlink entities (bulk)."
+    },
+    {
+      "path": "/api/v4/{entity_type}/{entity_id}/followers",
+      "method": "DELETE",
+      "source_operation_id": "EntityFollowers_remove",
+      "title": "Remove followers."
+    },
+    {
+      "path": "/api/v4/{entity_type}/{entity_id}/followers",
+      "method": "GET",
+      "source_operation_id": "EntityFollowers_list",
+      "title": "Get followers list."
+    },
+    {
+      "path": "/api/v4/{entity_type}/{entity_id}/followers",
+      "method": "POST",
+      "source_operation_id": "EntityFollowers_add",
+      "title": "Add followers."
+    },
+    {
+      "path": "/api/v4/{entity_type}/{entity_id}/link",
+      "method": "POST",
+      "source_operation_id": "EntityLinks_linkByEntity",
+      "title": "Link entities for a specific entity."
+    },
+    {
+      "path": "/api/v4/{entity_type}/{entity_id}/links",
+      "method": "GET",
+      "source_operation_id": "EntityLinks_listByEntity",
+      "title": "Get links for a specific entity."
+    },
+    {
+      "path": "/api/v4/{entity_type}/{entity_id}/notes",
+      "method": "GET",
+      "source_operation_id": "EntityNotesByParent_listByParent",
+      "title": "Get notes list for a specific entity."
+    },
+    {
+      "path": "/api/v4/{entity_type}/{entity_id}/notes",
+      "method": "PATCH",
+      "source_operation_id": "EntityNotesByParent_updateByParent",
+      "title": "Update notes for a specific entity (batch)."
+    },
+    {
+      "path": "/api/v4/{entity_type}/{entity_id}/notes",
+      "method": "POST",
+      "source_operation_id": "EntityNotesByParent_createByParent",
+      "title": "Create notes for a specific entity."
+    },
+    {
+      "path": "/api/v4/{entity_type}/{entity_id}/notes/{note_id}",
+      "method": "GET",
+      "source_operation_id": "EntityNotesByParent_getByParentId",
+      "title": "Get note by id for a specific entity."
+    },
+    {
+      "path": "/api/v4/{entity_type}/{entity_id}/notes/{note_id}",
+      "method": "PATCH",
+      "source_operation_id": "EntityNotesByParent_updateByParentId",
+      "title": "Update note by id for a specific entity."
+    },
+    {
+      "path": "/api/v4/{entity_type}/{entity_id}/unlink",
+      "method": "POST",
+      "source_operation_id": "EntityLinks_unlinkByEntity",
+      "title": "Unlink entities for a specific entity."
+    }
+  ],
+  "source_acquired_on": "2026-09-11"
+}

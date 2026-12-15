@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "source_metadata": {
+    "sdk_behavior": {
+      "path": "https://github.com/amocrm/amocrm-api-php/blob/a0072fec651b84500c6767f98bbab6d1c8df9ce4/src/AmoCRM/EntitiesServices/Currencies.php",
+      "revision": "a0072fec651b84500c6767f98bbab6d1c8df9ce4",
+      "role": "official SDK read-only currency collection behavior"
+    },
+    "composition": {
+      "consumer": "operation registry",
+      "registry": "composeCurrenciesRegistry",
+      "handlers": "createCurrenciesWorkflowHandlers"
+    }
+  },
+  "operations": {
+    "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/currencies\"]": {
+      "rawBody": false
+    }
+  }
+}

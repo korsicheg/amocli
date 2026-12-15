@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "source_metadata": {
+    "sdk_behavior": {
+      "path": "https://github.com/amocrm/amocrm-api-php/blob/a0072fec651b84500c6767f98bbab6d1c8df9ce4/src/AmoCRM/EntitiesServices/Files.php",
+      "revision": "a0072fec651b84500c6767f98bbab6d1c8df9ce4",
+      "role": "official upload-session/chunk continuation and batch-delete protocol"
+    },
+    "upload_semantics": {
+      "source": "local-regular-file-under-owner-trusted-root",
+      "continuation_body": "raw bytes",
+      "terminal_identity": ["uuid", "version_uuid"],
+      "completion": "session-then-bounded-parts-following-validated-same-origin-next_url",
+      "limits": {
+        "max_part_bytes": 67108864,
+        "max_transfer_bytes": 1073741824,
+        "max_parts": 1000000
+      },
+      "url_policy": "only-the-bound-drive-origin; no-user-supplied-upload-or-continuation-url"
+    },
+    "official_documentation": {
+      "path": "specs/overlays/files/official-source-snapshot.json",
+      "source_id": "amocrm-ru-files-api",
+      "content_sha1": "58bc90d82ca2232b983867f7219120029b050d45",
+      "url": "https://www.amocrm.ru/developers/content/files/files-api"
+    },
+    "delete_semantics": {
+      "request": "root-array-of-uuid-only-items",
+      "limits": { "max_items": 250 },
+      "confirmation": "required",
+      "unknown_outcome": "never-retry-after-dispatch"
+    }
+  },
+  "operations": {
+    "[\"amocrm\",\"files\",\"DELETE\",\"/v1.0/files\"]": {
+      "rawBody": false,
+      "requestBodySchema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 250,
+        "items": {
+          "type": "object",
+          "properties": {
+            "uuid": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^(?!\\.{1,2}$)[^/\\\\?#\\u0000-\\u001f\\u007f]+$"
+            }
+          },
+          "required": ["uuid"],
+          "additionalProperties": false,
+          "maxProperties": 1
+        }
+      }
+    },
+    "[\"amocrm\",\"files\",\"POST\",\"/v1.0/sessions\"]": {
+      "rawBody": false,
+      "requestBodySchema": {
+        "type": "object",
+        "properties": {
+          "file_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "^(?!\\.{1,2}$)[^/\\\\\\u0000-\\u001f\\u007f]+$"
+          },
+          "file_size": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 1073741824
+          },
+          "content_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+          },
+          "with_preview": { "type": "boolean" },
+          "file_uuid": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^(?!\\.{1,2}$)[^/\\\\?#\\u0000-\\u001f\\u007f]+$"
+          }
+        },
+        "required": ["file_name", "file_size"],
+        "additionalProperties": false,
+        "maxProperties": 5
+      }
+    }
+  }
+}

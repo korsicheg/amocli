@@ -1,0 +1,305 @@
+{
+  "schema_version": 1,
+  "source_metadata": {
+    "route_schema": {
+      "path": "https://github.com/Hexlet/amocrm-api/blob/5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3/tsp-output/schema/openapi.yaml",
+      "revision": "5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3",
+      "role": "exact Users_create route, method, operation-id, request and response extract"
+    },
+    "request_behavior": {
+      "route": "/api/v4/users",
+      "method": "POST",
+      "root": "array",
+      "max_batch_items": 10,
+      "official_batch_limit": 10,
+      "required_item_fields": ["email", "name", "password"],
+      "optional_item_fields": ["lang", "request_id", "rights"],
+      "name_max_length": 50,
+      "password_min_length": 6,
+      "password_complexity": ["digit", "lowercase", "uppercase"],
+      "lang_values": ["en", "ru", "es"],
+      "rights_fields": [
+        "catalog_access",
+        "companies",
+        "contacts",
+        "group_id",
+        "is_active",
+        "is_admin",
+        "is_free",
+        "leads",
+        "mail_access",
+        "role_id",
+        "status_rights",
+        "tasks"
+      ],
+      "correlation_field": "request_id"
+    },
+    "risk": {
+      "effect": "create-or-action",
+      "level": "high",
+      "confirmation": "required",
+      "blast_radius": "account",
+      "external_effect": "account-configuration-change",
+      "retry": "none",
+      "unknown_outcome": "after-dispatch-reconciliation-required"
+    },
+    "security": {
+      "sensitive_fields": ["password"],
+      "input": "accepted only for dispatch; never included in audit metadata or snapshots",
+      "response": "redact password-shaped response fields before returning or serializing"
+    },
+    "composition": {
+      "consumer": "operation registry",
+      "registry": "composeUsersCreateRegistry",
+      "handlers": "createUsersCreateWorkflowHandlers",
+      "extractor": "usersCreateMutationFieldExtractors",
+      "runtime": "runtime-composition"
+    }
+  },
+  "operations": {
+    "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/users\"]": {
+      "rawBody": false,
+      "requestBodySchema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 10,
+        "items": {
+          "type": "object",
+          "properties": {
+            "email": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "lang": {
+              "type": "string",
+              "enum": ["en", "ru", "es"]
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50,
+              "pattern": "^(?! *$)(?!.*(?:https?://|www\\.))[\\p{L}\\p{N} .@_-]+$"
+            },
+            "password": {
+              "type": "string",
+              "minLength": 6,
+              "pattern": "^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])[\\s\\S]+$"
+            },
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "rights": {
+              "type": "object",
+              "properties": {
+                "catalog_access": {
+                  "type": "boolean"
+                },
+                "companies": {
+                  "type": "object",
+                  "properties": {
+                    "view": { "type": "string", "enum": ["A", "G", "M", "D"] },
+                    "edit": { "type": "string", "enum": ["A", "G", "M", "D"] },
+                    "add": { "type": "string", "enum": ["A", "D"] },
+                    "delete": { "type": "string", "enum": ["A", "G", "M", "D"] },
+                    "export": { "type": "string", "enum": ["A", "G", "M", "D"] }
+                  },
+                  "required": [],
+                  "additionalProperties": false,
+                  "maxProperties": 5
+                },
+                "contacts": {
+                  "type": "object",
+                  "properties": {
+                    "view": { "type": "string", "enum": ["A", "G", "M", "D"] },
+                    "edit": { "type": "string", "enum": ["A", "G", "M", "D"] },
+                    "add": { "type": "string", "enum": ["A", "D"] },
+                    "delete": { "type": "string", "enum": ["A", "G", "M", "D"] },
+                    "export": { "type": "string", "enum": ["A", "G", "M", "D"] }
+                  },
+                  "required": [],
+                  "additionalProperties": false,
+                  "maxProperties": 5
+                },
+                "group_id": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "format": "int64",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    { "type": "null" }
+                  ]
+                },
+                "is_active": {
+                  "type": "boolean"
+                },
+                "is_admin": {
+                  "type": "boolean"
+                },
+                "is_free": {
+                  "type": "boolean"
+                },
+                "leads": {
+                  "type": "object",
+                  "properties": {
+                    "view": { "type": "string", "enum": ["A", "G", "M", "D"] },
+                    "edit": { "type": "string", "enum": ["A", "G", "M", "D"] },
+                    "add": { "type": "string", "enum": ["A", "D"] },
+                    "delete": { "type": "string", "enum": ["A", "G", "M", "D"] },
+                    "export": { "type": "string", "enum": ["A", "G", "M", "D"] }
+                  },
+                  "required": [],
+                  "additionalProperties": false,
+                  "maxProperties": 5
+                },
+                "mail_access": {
+                  "type": "boolean"
+                },
+                "role_id": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "format": "int64",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    { "type": "null" }
+                  ]
+                },
+                "status_rights": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "maxItems": 128,
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "entity_type": { "type": "string", "const": "leads" },
+                          "pipeline_id": {
+                            "type": "integer",
+                            "format": "int64",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "rights": {
+                            "type": "object",
+                            "properties": {
+                              "view": { "type": "string", "enum": ["A", "D"] },
+                              "edit": { "type": "string", "enum": ["A", "D"] },
+                              "delete": { "type": "string", "enum": ["A", "D"] },
+                              "export": { "type": "string", "enum": ["A", "D"] }
+                            },
+                            "required": [],
+                            "additionalProperties": false,
+                            "maxProperties": 4
+                          },
+                          "status_id": {
+                            "type": "integer",
+                            "format": "int64",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": ["entity_type", "pipeline_id", "status_id", "rights"],
+                        "additionalProperties": false,
+                        "maxProperties": 4
+                      }
+                    },
+                    { "type": "null" }
+                  ]
+                },
+                "tasks": {
+                  "type": "object",
+                  "properties": {
+                    "edit": { "type": "string", "enum": ["A", "G", "M", "D"] },
+                    "delete": { "type": "string", "enum": ["A", "G", "M", "D"] }
+                  },
+                  "required": [],
+                  "additionalProperties": false,
+                  "maxProperties": 2
+                }
+              },
+              "required": [],
+              "additionalProperties": false,
+              "maxProperties": 128,
+              "oneOf": [
+                {
+                  "required": ["is_free"],
+                  "properties": { "is_free": { "const": true } },
+                  "not": {
+                    "anyOf": [
+                      { "required": ["leads"] },
+                      { "required": ["contacts"] },
+                      { "required": ["companies"] },
+                      { "required": ["tasks"] },
+                      { "required": ["status_rights"] },
+                      { "required": ["mail_access"] },
+                      { "required": ["catalog_access"] },
+                      { "required": ["role_id"] },
+                      { "required": ["group_id"] }
+                    ]
+                  }
+                },
+                {
+                  "required": ["role_id"],
+                  "properties": {
+                    "role_id": {
+                      "type": "integer",
+                      "format": "int64",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "not": {
+                    "anyOf": [
+                      { "required": ["leads"] },
+                      { "required": ["contacts"] },
+                      { "required": ["companies"] },
+                      { "required": ["tasks"] },
+                      { "required": ["status_rights"] },
+                      { "required": ["mail_access"] },
+                      { "required": ["catalog_access"] },
+                      {
+                        "properties": { "is_free": { "const": true } },
+                        "required": ["is_free"]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "required": ["leads", "contacts", "companies", "tasks"],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "properties": { "is_free": { "const": true } },
+                        "required": ["is_free"]
+                      },
+                      {
+                        "properties": {
+                          "role_id": {
+                            "type": "integer",
+                            "format": "int64",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": ["role_id"]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "required": ["email", "name", "password"],
+          "additionalProperties": false,
+          "maxProperties": 6
+        }
+      }
+    }
+  }
+}

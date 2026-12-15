@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "source_metadata": {
+    "route_schema": {
+      "path": "https://github.com/Hexlet/amocrm-api/blob/5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3/tsp-output/schema/openapi.yaml",
+      "revision": "5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3",
+      "role": "exact website-button routes, methods, operation IDs and response extracts"
+    },
+    "model_schema": {
+      "path": "https://github.com/Hexlet/amocrm-api/blob/5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3/sections/sources.tsp",
+      "role": "WebsiteButtons request and response models; script is data and is never executed"
+    },
+    "corroboration": {
+      "path": "https://github.com/amocrm/amocrm-api-php/blob/a0072fec651b84500c6767f98bbab6d1c8df9ce4/examples/website_buttons_actions.php",
+      "revision": "a0072fec651b84500c6767f98bbab6d1c8df9ce4",
+      "role": "official SDK examples show trusted_websites as bare domains such as amocrm.ru and kommo.com"
+    },
+    "request_behavior": {
+      "list": "with, page and limit query parameters",
+      "get_by_source_id": "source_id path parameter and with query parameter",
+      "create": "JSON object with required pipeline_id and optional trusted_websites/is_used_in_app",
+      "update": "JSON object replacing trusted website additions under trusted_websites.add",
+      "connect_online_chat": "bodyless POST targeted by source_id",
+      "trusted_websites": "bounded bare domain values; no arbitrary JavaScript execution"
+    },
+    "response_behavior": {
+      "documented_success_status": 200,
+      "documented_media_type": "application/json",
+      "response_items_max": 250,
+      "opaque_max_properties": 128,
+      "opaque_max_depth": 8,
+      "script_max_length": 65536,
+      "account_binding": "button account_id must match the configured account when present",
+      "source_binding": "button source_id must match the requested source for source-scoped calls",
+      "runtime_execution": false
+    },
+    "risk": {
+      "create": "high-risk account configuration change",
+      "update": "high-risk trusted-domain configuration change",
+      "connect_online_chat": "high-risk account/channel configuration change",
+      "confirmation": "required for all mutations",
+      "retry": "safe reads only",
+      "unknown_outcome": "after-dispatch reconciliation required; mutation responses are never retried"
+    },
+    "authorization": {
+      "forbidden_status": 403,
+      "mapping": "AUTHENTICATION_ERROR",
+      "reason": "upstream-rights"
+    },
+    "composition": {
+      "consumer": "operation registry",
+      "registry": "composeWebsiteButtonsRegistry",
+      "handlers": "createWebsiteButtonsWorkflowHandlers",
+      "extractor": "websiteButtonsMutationFieldExtractors",
+      "runtime": "runtime-composition"
+    }
+  },
+  "operations": {
+    "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/website_buttons\"]": {
+      "rawBody": false
+    },
+    "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/website_buttons/{source_id}\"]": {
+      "rawBody": false
+    },
+    "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/website_buttons/{source_id}\"]": {
+      "rawBody": false,
+      "requestBodySchema": {
+        "type": "object",
+        "properties": {
+          "trusted_websites": {
+            "type": "object",
+            "properties": {
+              "add": {
+                "type": "array",
+                "maxItems": 250,
+                "items": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 253,
+                  "pattern": "^(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.?$"
+                }
+              }
+            },
+            "required": ["add"],
+            "additionalProperties": false,
+            "maxProperties": 1
+          }
+        },
+        "required": ["trusted_websites"],
+        "additionalProperties": false,
+        "maxProperties": 1
+      }
+    },
+    "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/website_buttons\"]": {
+      "rawBody": false,
+      "requestBodySchema": {
+        "type": "object",
+        "properties": {
+          "pipeline_id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "trusted_websites": {
+            "type": "array",
+            "maxItems": 250,
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 253,
+              "pattern": "^(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.?$"
+            }
+          },
+          "is_used_in_app": {
+            "type": "boolean"
+          }
+        },
+        "required": ["pipeline_id"],
+        "additionalProperties": false,
+        "maxProperties": 3
+      }
+    },
+    "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/website_buttons/{source_id}/online_chat\"]": {
+      "rawBody": false
+    }
+  }
+}

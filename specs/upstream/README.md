@@ -1,0 +1,7 @@
+# Upstream sources
+
+`hexlet-openapi.yaml` is the complete, byte-identical public Hexlet community OpenAPI document pinned at commit `5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3`, SHA-256 `38abf5ba8a9c79b5decb5d26a667e6b8a958cb6d1fb691632c0b20bf7f398d58`. `hexlet-operation-snapshot.json` is its exact-operation extract; `src/registry/generated/registry.{json,ts}` is derived from the YAML and inventory. The corresponding MIT license is in `hexlet-LICENSE`. This is a secondary schema donor, not official proof of API behavior.
+
+The official amoCRM PHP SDK is MIT-licensed corroborating evidence, pinned in `sources.json`; it is not vendored. The Files and both Amma read and mutation snapshots under `specs/overlays` record structured API facts and original summaries of public amoCRM documentation, not copied page bodies. Their upstream documentation reuse license is not declared: review rights before redistributing or expanding them. Kommo OpenAPI documents are not included; historical counts are secondary claims, not verified path-level parity. Historical research notes are no longer retained; such claims must be revalidated against public sources before reliance.
+
+To regenerate, build the TypeScript project, then run `node scripts/generate/registry.mjs`. The generator verifies the pinned schema checksum and requires Ruby with Psych for duplicate-key-safe YAML parsing. It does not require a sibling checkout or network access.

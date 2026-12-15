@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "source_metadata": {
+    "route_schema": {
+      "path": "https://github.com/Hexlet/amocrm-api/blob/5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3/tsp-output/schema/openapi.yaml",
+      "revision": "5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3",
+      "role": "exact transaction discovery routes, methods, operation IDs and response extract"
+    },
+    "sdk_behavior": {
+      "path": "https://github.com/amocrm/amocrm-api-php/blob/a0072fec651b84500c6767f98bbab6d1c8df9ce4/src/AmoCRM/EntitiesServices/Customers/Transactions.php",
+      "revision": "a0072fec651b84500c6767f98bbab6d1c8df9ce4",
+      "role": "official SDK transaction targeting and collection behavior",
+      "filter_behavior": "opaque-bounded",
+      "array_query_encoding": "bracket-suffix"
+    },
+    "response_behavior": {
+      "documented_media_type": "application/json",
+      "hal_compatible": true,
+      "additive_fields": true
+    },
+    "feature_gate": {
+      "availability": "feature-gated",
+      "unavailable_statuses": [402, 403],
+      "mapping": "FEATURE_UNAVAILABLE"
+    },
+    "sensitivity": {
+      "level": "high",
+      "blast_radius": "customer",
+      "external_effect": "financial-record-change",
+      "confirmation": "always"
+    },
+    "composition": {
+      "consumer": "operation registry",
+      "registry": "composeCustomerTransactionsReadRegistry",
+      "handlers": "createCustomerTransactionsReadWorkflowHandlers"
+    }
+  },
+  "operations": {
+    "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/customers/transactions\"]": {
+      "rawBody": false
+    },
+    "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/customers/{customer_id}/transactions\"]": {
+      "rawBody": false
+    }
+  }
+}

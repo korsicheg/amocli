@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "source_metadata": {
+    "route_evidence": {
+      "path": "https://github.com/Hexlet/amocrm-api/blob/5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3/tsp-output/schema/openapi.yaml",
+      "revision": "5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3",
+      "role": "exact route, method, operation-id and title evidence for deferred legacy Salesbot operation",
+      "operation_ids": ["Salesbot_run"]
+    },
+    "reconciliation": {
+      "path": "https://www.amocrm.ru/developers/content/crm_platform/api-reference",
+      "revision": "8d30323e6f3ace88e28e5fc06c9526ed1e6f9626",
+      "role": "newer v4 bot continuation evidence conflicts with the legacy v2 route; the legacy operation remains deferred"
+    },
+    "evidence_limit": "The legacy /api/v2/salesbot/run route is retained as deferred evidence only; no callable request or response schema and no Salesbot execution are claimed."
+  },
+  "composition": {
+    "consumer": "operation registry",
+    "registry": "composeSalesbotRegistry",
+    "handlers": "none",
+    "extractors": "none",
+    "status": "descriptor-only; no callable operations"
+  },
+  "operations": {}
+}

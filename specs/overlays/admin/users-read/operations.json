@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "source_metadata": {
+    "route_schema": {
+      "path": "https://github.com/Hexlet/amocrm-api/blob/5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3/tsp-output/schema/openapi.yaml",
+      "revision": "5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3",
+      "role": "exact users read route, method, operation-id, request and response extract"
+    },
+    "query_behavior": {
+      "list_parameters": ["limit", "page", "with"],
+      "get_parameters": ["with"],
+      "filter": "not-evidenced",
+      "pagination": "limit-and-page"
+    },
+    "response_behavior": {
+      "required_identity": "id",
+      "rights_fields": [
+        "catalog_access",
+        "companies",
+        "contacts",
+        "group_id",
+        "is_active",
+        "is_admin",
+        "is_free",
+        "leads",
+        "mail_access",
+        "role_id",
+        "status_rights",
+        "tasks"
+      ],
+      "embedded_relations": ["groups", "roles"],
+      "additive_hal": true,
+      "bounded_projection": true
+    },
+    "authorization": {
+      "mechanism": "long-lived-token",
+      "forbidden_status": 403,
+      "mapping": "AUTHENTICATION_ERROR",
+      "reason": "upstream-rights"
+    },
+    "composition": {
+      "consumer": "operation registry",
+      "registry": "composeUsersReadRegistry",
+      "handlers": "createUsersReadWorkflowHandlers"
+    }
+  },
+  "operations": {
+    "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/users\"]": { "rawBody": false },
+    "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/users/{id}\"]": { "rawBody": false }
+  }
+}

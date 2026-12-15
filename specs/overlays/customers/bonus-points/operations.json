@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "source_metadata": {
+    "route_schema": {
+      "path": "https://github.com/Hexlet/amocrm-api/blob/5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3/tsp-output/schema/openapi.yaml",
+      "revision": "5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3",
+      "role": "exact CustomerBonusPoints_change route, method, operation ID and response extract"
+    },
+    "official_models": {
+      "path": "https://www.amocrm.ru/developers/content/crm_platform/customers-api",
+      "role": "official bonus-point request constraints, response field and media types"
+    },
+    "official_documentation": {
+      "path": "https://www.amocrm.ru/developers/content/crm_platform/customers-api",
+      "role": "official bonus-point request constraints, response field and media types"
+    },
+    "request_behavior": {
+      "customer_id": "positive safe integer path identifier",
+      "operation": "earn-or-redeem",
+      "mutually_exclusive_amount_fields": ["earn", "redeem"],
+      "both_amount_fields_forbidden": true,
+      "operation_type_and_reason_fields": "not evidenced and rejected"
+    },
+    "response_behavior": {
+      "documented_media_type": "application/hal+json",
+      "required_field": "bonus_points",
+      "integer_fields": ["bonus_points"],
+      "amount_semantics": "non-negative int64 bonus-point balance"
+    },
+    "feature_gate": {
+      "availability": "feature-gated",
+      "unavailable_statuses": [402, 403],
+      "mapping": "FEATURE_UNAVAILABLE"
+    },
+    "sensitivity": {
+      "level": "high",
+      "blast_radius": "customer",
+      "external_effect": "financial-record-change",
+      "confirmation": "always"
+    },
+    "mutation_safety": {
+      "retry": "never",
+      "dispatch_failure": "unknown-outcome",
+      "reconciliation": "required-before-retry-or-cleanup"
+    },
+    "composition": {
+      "consumer": "operation registry",
+      "registry": "composeCustomerBonusPointsRegistry",
+      "handlers": "createCustomerBonusPointsWorkflowHandlers",
+      "extractor": "customerBonusPointsMutationFieldExtractors",
+      "runtime": "runtime-composition"
+    }
+  },
+  "operations": {
+    "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/customers/{customer_id}/bonus_points\"]": {
+      "rawBody": false,
+      "requestBodySchema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "earn": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": ["earn"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "redeem": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": ["redeem"],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  }
+}

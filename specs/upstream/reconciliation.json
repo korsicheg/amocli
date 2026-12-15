@@ -1,0 +1,631 @@
+{
+  "schema_version": 1,
+  "inventory_id": "amocrm-operation-inventory",
+  "generated_at": "2026-09-15",
+  "target_product": "amocrm",
+  "official_kommo_openapi": {
+    "materialized_locally": false,
+    "catalog_url": "https://developers.kommo.com/.well-known/api-catalog",
+    "research_source": "amocrm-openapi-research",
+    "reported_documents": [
+      {
+        "id": "main-crm",
+        "url": "https://developers.kommo.com/openapi/kommo-api-references.json",
+        "paths": 91,
+        "operations": 145
+      },
+      {
+        "id": "chats",
+        "url": "https://developers.kommo.com/openapi/chats-api.json",
+        "paths": 8,
+        "operations": 8
+      },
+      {
+        "id": "files",
+        "url": "https://developers.kommo.com/openapi/files-api.json",
+        "paths": 6,
+        "operations": 8
+      },
+      {
+        "id": "kommo-ai",
+        "url": "https://developers.kommo.com/openapi/kommo-ai-api.json",
+        "paths": 4,
+        "operations": 4
+      },
+      {
+        "id": "api-domain",
+        "url": "https://developers.kommo.com/openapi/api-domain.json",
+        "paths_declared": 3,
+        "paths_active": 1,
+        "operations": 1
+      }
+    ],
+    "reported_total": {
+      "paths_declared": 112,
+      "operations": 166
+    },
+    "limitation": "Counts and family presence are copied from the checked-in research note at the pinned repository revision. The current amoCRM Files and entity-file behavior are captured together in the owned documentation snapshot below; this does not claim a materialized official Kommo JSON document."
+  },
+  "family_reconciliation": [
+    {
+      "family": "account",
+      "service": "crm",
+      "kommo_openapi_status": "reported-present",
+      "local_amocrm_evidence": ["[\"amocrm\",\"crm\",\"GET\",\"/api/v4/account\"]"],
+      "local_amocrm_evidence_kind": "secondary-schema-or-official-sdk",
+      "comparison": "candidate-overlap-not-path-reconciled",
+      "disposition": "included",
+      "availability": "documented",
+      "unresolved": true
+    },
+    {
+      "family": "leads",
+      "service": "crm",
+      "kommo_openapi_status": "reported-present",
+      "local_amocrm_evidence": [
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/leads\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/leads/{id}\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/leads\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/leads/{id}\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/leads\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/leads/complex\"]"
+      ],
+      "local_amocrm_evidence_kind": "secondary-schema-or-official-sdk",
+      "comparison": "candidate-overlap-not-path-reconciled",
+      "disposition": "included",
+      "availability": "documented",
+      "unresolved": true
+    },
+    {
+      "family": "unsorted",
+      "service": "crm",
+      "kommo_openapi_status": "reported-present",
+      "local_amocrm_evidence": [
+        "[\"amocrm\",\"crm\",\"DELETE\",\"/api/v4/leads/unsorted/{uid}/decline\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/leads/unsorted\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/leads/unsorted/summary\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/leads/unsorted/{category}\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/leads/unsorted/{uid}/accept\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/leads/unsorted/{uid}/link\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/leads/unsorted/forms\"]"
+      ],
+      "local_amocrm_evidence_kind": "secondary-schema-or-official-sdk",
+      "comparison": "candidate-overlap-not-path-reconciled",
+      "disposition": "included",
+      "availability": "documented",
+      "unresolved": true
+    },
+    {
+      "family": "pipelines-statuses",
+      "service": "crm",
+      "kommo_openapi_status": "reported-present",
+      "local_amocrm_evidence": [
+        "[\"amocrm\",\"crm\",\"DELETE\",\"/api/v4/leads/pipelines/{id}\"]",
+        "[\"amocrm\",\"crm\",\"DELETE\",\"/api/v4/leads/pipelines/{pipeline_id}/statuses/{id}\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/leads/pipelines\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/leads/pipelines/{id}\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/leads/pipelines/{pipeline_id}/statuses\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/leads/pipelines/{pipeline_id}/statuses/{id}\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/leads/pipelines\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/leads/pipelines/{id}\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/leads/pipelines/{pipeline_id}/statuses\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/leads/pipelines/{pipeline_id}/statuses/{id}\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/leads/pipelines\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/leads/pipelines/{pipeline_id}/statuses\"]"
+      ],
+      "local_amocrm_evidence_kind": "secondary-schema-or-official-sdk",
+      "comparison": "candidate-overlap-not-path-reconciled",
+      "disposition": "included",
+      "availability": "documented",
+      "unresolved": true
+    },
+    {
+      "family": "contacts",
+      "service": "crm",
+      "kommo_openapi_status": "reported-present",
+      "local_amocrm_evidence": [
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/contacts\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/contacts/{id}\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/contacts\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/contacts/{id}\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/contacts\"]"
+      ],
+      "local_amocrm_evidence_kind": "secondary-schema-or-official-sdk",
+      "comparison": "candidate-overlap-not-path-reconciled",
+      "disposition": "included",
+      "availability": "documented",
+      "unresolved": true
+    },
+    {
+      "family": "companies",
+      "service": "crm",
+      "kommo_openapi_status": "reported-present",
+      "local_amocrm_evidence": [
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/companies\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/companies/{id}\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/companies\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/companies/{id}\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/companies\"]"
+      ],
+      "local_amocrm_evidence_kind": "secondary-schema-or-official-sdk",
+      "comparison": "candidate-overlap-not-path-reconciled",
+      "disposition": "included",
+      "availability": "documented",
+      "unresolved": true
+    },
+    {
+      "family": "catalogs-products",
+      "service": "crm",
+      "kommo_openapi_status": "reported-present",
+      "local_amocrm_evidence": [
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/catalogs\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/catalogs/{catalog_id}/elements\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/catalogs/{catalog_id}/elements/{id}\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/catalogs/{id}\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/catalogs\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/catalogs/{catalog_id}/elements\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/catalogs/{catalog_id}/elements/{id}\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/catalogs/{id}\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/catalogs\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/catalogs/{catalog_id}/elements\"]"
+      ],
+      "local_amocrm_evidence_kind": "secondary-schema-or-official-sdk",
+      "comparison": "candidate-overlap-not-path-reconciled",
+      "disposition": "included",
+      "availability": "documented",
+      "unresolved": true
+    },
+    {
+      "family": "entity-links",
+      "service": "crm",
+      "kommo_openapi_status": "reported-present",
+      "local_amocrm_evidence": [
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/{entity_type}/{entity_id}/links\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/{entity_type}/links\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/contacts/chats\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/{entity_type}/{entity_id}/link\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/{entity_type}/{entity_id}/unlink\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/{entity_type}/link\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/{entity_type}/unlink\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/contacts/chats\"]"
+      ],
+      "local_amocrm_evidence_kind": "secondary-schema-or-official-sdk",
+      "comparison": "candidate-overlap-not-path-reconciled",
+      "disposition": "included",
+      "availability": "documented",
+      "unresolved": true
+    },
+    {
+      "family": "tasks",
+      "service": "crm",
+      "kommo_openapi_status": "reported-present",
+      "local_amocrm_evidence": [
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/tasks\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/tasks/{id}\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/tasks\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/tasks/{id}\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/tasks\"]"
+      ],
+      "local_amocrm_evidence_kind": "secondary-schema-or-official-sdk",
+      "comparison": "candidate-overlap-not-path-reconciled",
+      "disposition": "included",
+      "availability": "documented",
+      "unresolved": true
+    },
+    {
+      "family": "custom-fields",
+      "service": "crm",
+      "kommo_openapi_status": "reported-present",
+      "local_amocrm_evidence": [
+        "[\"amocrm\",\"crm\",\"DELETE\",\"/api/v4/{entity_type}/custom_fields/{id}\"]",
+        "[\"amocrm\",\"crm\",\"DELETE\",\"/api/v4/{entity_type}/custom_fields/groups/{id}\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/{entity_type}/custom_fields\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/{entity_type}/custom_fields/{id}\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/{entity_type}/custom_fields/groups\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/{entity_type}/custom_fields/groups/{id}\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/{entity_type}/custom_fields\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/{entity_type}/custom_fields/{id}\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/{entity_type}/custom_fields/groups/{id}\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/{entity_type}/custom_fields\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/{entity_type}/custom_fields/groups\"]"
+      ],
+      "local_amocrm_evidence_kind": "secondary-schema-or-official-sdk",
+      "comparison": "candidate-overlap-not-path-reconciled",
+      "disposition": "included",
+      "availability": "documented",
+      "unresolved": true
+    },
+    {
+      "family": "tags",
+      "service": "crm",
+      "kommo_openapi_status": "reported-present",
+      "local_amocrm_evidence": [
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/{entity_type}/tags\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/{entity_type}/tags\"]"
+      ],
+      "local_amocrm_evidence_kind": "secondary-schema-or-official-sdk",
+      "comparison": "candidate-overlap-not-path-reconciled",
+      "disposition": "included",
+      "availability": "documented",
+      "unresolved": true
+    },
+    {
+      "family": "events",
+      "service": "crm",
+      "kommo_openapi_status": "reported-present",
+      "local_amocrm_evidence": [
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/events\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/events/{id}\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/events/types\"]"
+      ],
+      "local_amocrm_evidence_kind": "secondary-schema-or-official-sdk",
+      "comparison": "candidate-overlap-not-path-reconciled",
+      "disposition": "included",
+      "availability": "documented",
+      "unresolved": true
+    },
+    {
+      "family": "notes",
+      "service": "crm",
+      "kommo_openapi_status": "reported-present",
+      "local_amocrm_evidence": [
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/{entity_type}/{entity_id}/notes\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/{entity_type}/{entity_id}/notes/{note_id}\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/{entity_type}/notes\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/{entity_type}/notes/{id}\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/{entity_type}/{entity_id}/notes\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/{entity_type}/{entity_id}/notes/{note_id}\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/{entity_type}/notes\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/{entity_type}/notes/{id}\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/{entity_type}/{entity_id}/notes\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/{entity_type}/notes\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/{entity_type}/notes/{id}/pin\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/{entity_type}/notes/{id}/unpin\"]"
+      ],
+      "local_amocrm_evidence_kind": "secondary-schema-or-official-sdk",
+      "comparison": "candidate-overlap-not-path-reconciled",
+      "disposition": "included",
+      "availability": "documented",
+      "unresolved": true
+    },
+    {
+      "family": "customers",
+      "service": "crm",
+      "kommo_openapi_status": "reported-absent",
+      "local_amocrm_evidence": [
+        "[\"amocrm\",\"crm\",\"DELETE\",\"/api/v4/customers/{customer_id}/transactions/{transaction_id}\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/customers\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/customers/{customer_id}/transactions\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/customers/{id}\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/customers/transactions\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/customers\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/customers/{id}\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/customers/mode\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/customers\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/customers/{customer_id}/bonus_points\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/customers/{customer_id}/transactions\"]"
+      ],
+      "local_amocrm_evidence_kind": "secondary-schema-or-official-sdk",
+      "comparison": "russian-local-evidence-with-kommo-gap",
+      "disposition": "included",
+      "availability": "feature-gated",
+      "unresolved": false
+    },
+    {
+      "family": "customer-statuses-segments",
+      "service": "crm",
+      "kommo_openapi_status": "reported-absent",
+      "local_amocrm_evidence": [
+        "[\"amocrm\",\"crm\",\"DELETE\",\"/api/v4/customers/segments/{id}\"]",
+        "[\"amocrm\",\"crm\",\"DELETE\",\"/api/v4/customers/statuses/{id}\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/customers/segments\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/customers/segments/{id}\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/customers/statuses\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/customers/statuses/{id}\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/customers/segments/{id}\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/customers/statuses/{id}\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/customers/segments\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/customers/statuses\"]"
+      ],
+      "local_amocrm_evidence_kind": "secondary-schema-or-official-sdk",
+      "comparison": "russian-local-evidence-with-kommo-gap",
+      "disposition": "included",
+      "availability": "feature-gated",
+      "unresolved": false
+    },
+    {
+      "family": "users-roles",
+      "service": "crm",
+      "kommo_openapi_status": "reported-present",
+      "local_amocrm_evidence": [
+        "[\"amocrm\",\"crm\",\"DELETE\",\"/api/v4/roles/{id}\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/roles\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/roles/{id}\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/users\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/users/{id}\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/roles/{id}\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/roles\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/users\"]"
+      ],
+      "local_amocrm_evidence_kind": "secondary-schema-or-official-sdk",
+      "comparison": "candidate-overlap-not-path-reconciled",
+      "disposition": "included",
+      "availability": "documented",
+      "unresolved": true
+    },
+    {
+      "family": "webhooks",
+      "service": "crm",
+      "kommo_openapi_status": "reported-present",
+      "local_amocrm_evidence": [
+        "[\"amocrm\",\"crm\",\"DELETE\",\"/api/v4/webhooks\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/webhooks\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/webhooks\"]"
+      ],
+      "local_amocrm_evidence_kind": "secondary-schema-or-official-sdk",
+      "comparison": "candidate-overlap-not-path-reconciled",
+      "disposition": "included",
+      "availability": "documented",
+      "unresolved": true
+    },
+    {
+      "family": "widgets",
+      "service": "crm",
+      "kommo_openapi_status": "reported-present",
+      "local_amocrm_evidence": [
+        "[\"amocrm\",\"crm\",\"DELETE\",\"/api/v4/widgets/{widget_code}\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/widgets\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/widgets/{widget_code}\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/widgets/{widget_code}\"]"
+      ],
+      "local_amocrm_evidence_kind": "secondary-schema-or-official-sdk",
+      "comparison": "candidate-overlap-not-path-reconciled",
+      "disposition": "included",
+      "availability": "documented",
+      "unresolved": true
+    },
+    {
+      "family": "calls",
+      "service": "crm",
+      "kommo_openapi_status": "reported-present",
+      "local_amocrm_evidence": ["[\"amocrm\",\"crm\",\"POST\",\"/api/v4/calls\"]"],
+      "local_amocrm_evidence_kind": "secondary-schema-or-official-sdk",
+      "comparison": "candidate-overlap-not-path-reconciled",
+      "disposition": "included",
+      "availability": "documented",
+      "unresolved": true
+    },
+    {
+      "family": "talks",
+      "service": "crm",
+      "kommo_openapi_status": "reported-present",
+      "local_amocrm_evidence": [
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/talks/{id}\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/talks/{id}/close\"]"
+      ],
+      "local_amocrm_evidence_kind": "secondary-schema-or-official-sdk",
+      "comparison": "candidate-overlap-not-path-reconciled",
+      "disposition": "included",
+      "availability": "documented",
+      "unresolved": true
+    },
+    {
+      "family": "entity-subscribers",
+      "service": "crm",
+      "kommo_openapi_status": "reported-absent",
+      "local_amocrm_evidence": [
+        "[\"amocrm\",\"crm\",\"ANY\",\"/api/v4/{entity_type}/{entity_id}/subscriptions\"]",
+        "[\"amocrm\",\"crm\",\"DELETE\",\"/api/v4/{entity_type}/{entity_id}/followers\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/{entity_type}/{entity_id}/followers\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/{entity_type}/{entity_id}/followers\"]"
+      ],
+      "local_amocrm_evidence_kind": "secondary-schema-or-official-sdk",
+      "comparison": "russian-local-evidence-with-kommo-gap",
+      "disposition": "deferred",
+      "availability": "unknown",
+      "unresolved": false
+    },
+    {
+      "family": "sources",
+      "service": "crm",
+      "kommo_openapi_status": "reported-present",
+      "local_amocrm_evidence": [
+        "[\"amocrm\",\"crm\",\"DELETE\",\"/api/v4/sources\"]",
+        "[\"amocrm\",\"crm\",\"DELETE\",\"/api/v4/sources/{id}\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/sources\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/sources/{id}\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/website_buttons\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/website_buttons/{source_id}\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/sources\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/sources/{id}\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/website_buttons/{source_id}\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/sources\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/website_buttons\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/website_buttons/{source_id}/online_chat\"]"
+      ],
+      "local_amocrm_evidence_kind": "secondary-schema-or-official-sdk",
+      "comparison": "candidate-overlap-not-path-reconciled",
+      "disposition": "included",
+      "availability": "documented",
+      "unresolved": true
+    },
+    {
+      "family": "salesbot",
+      "service": "crm",
+      "kommo_openapi_status": "reported-present",
+      "local_amocrm_evidence": [
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v2/salesbot/run\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/{bot_type}/{bot_id}/continue/{continue_id}\"]"
+      ],
+      "local_amocrm_evidence_kind": "secondary-schema-or-official-sdk",
+      "comparison": "candidate-overlap-not-path-reconciled",
+      "disposition": "included",
+      "availability": "documented",
+      "unresolved": true
+    },
+    {
+      "family": "chat-templates-messages",
+      "service": "crm",
+      "kommo_openapi_status": "reported-present",
+      "local_amocrm_evidence": [],
+      "local_amocrm_evidence_kind": "family-summary-only",
+      "comparison": "kommo-reported-without-local-russian-operation-row",
+      "disposition": "included",
+      "availability": "documented",
+      "unresolved": true
+    },
+    {
+      "family": "files",
+      "service": "files",
+      "kommo_openapi_status": "reported-present",
+      "local_amocrm_evidence": [
+        "[\"amocrm\",\"files\",\"DELETE\",\"/v1.0/files\"]",
+        "[\"amocrm\",\"files\",\"GET\",\"/v1.0/files\"]",
+        "[\"amocrm\",\"files\",\"GET\",\"/v1.0/files/{uuid}\"]",
+        "[\"amocrm\",\"files\",\"PATCH\",\"/v1.0/files/{uuid}\"]",
+        "[\"amocrm\",\"files\",\"POST\",\"/v1.0/sessions\"]"
+      ],
+      "local_amocrm_evidence_kind": "official-amo-crm-documentation-snapshot",
+      "comparison": "current-official-amo-crm-route-and-behavior-correction",
+      "disposition": "included",
+      "availability": "documented",
+      "unresolved": false
+    },
+    {
+      "family": "short-links",
+      "service": "crm",
+      "kommo_openapi_status": "reported-absent",
+      "local_amocrm_evidence": ["[\"amocrm\",\"crm\",\"POST\",\"/api/v4/short_links\"]"],
+      "local_amocrm_evidence_kind": "secondary-schema-or-official-sdk",
+      "comparison": "russian-local-evidence-with-kommo-gap",
+      "disposition": "included",
+      "availability": "documented",
+      "unresolved": false
+    },
+    {
+      "family": "loss-reasons",
+      "service": "crm",
+      "kommo_openapi_status": "reported-present",
+      "local_amocrm_evidence": [
+        "[\"amocrm\",\"crm\",\"DELETE\",\"/api/v4/leads/loss_reasons/{id}\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/leads/loss_reasons\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/leads/loss_reasons/{id}\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/leads/loss_reasons\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/leads/loss_reasons/{id}\"]",
+        "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/leads/loss_reasons\"]"
+      ],
+      "local_amocrm_evidence_kind": "secondary-schema-or-official-sdk",
+      "comparison": "candidate-overlap-not-path-reconciled",
+      "disposition": "included",
+      "availability": "documented",
+      "unresolved": true
+    },
+    {
+      "family": "ai-agents",
+      "service": "amma",
+      "kommo_openapi_status": "reported-absent",
+      "local_amocrm_evidence": [
+        "[\"amocrm\",\"amma\",\"DELETE\",\"/api/v4/amma/agents/{id}\"]",
+        "[\"amocrm\",\"amma\",\"GET\",\"/api/v4/amma/agents\"]",
+        "[\"amocrm\",\"amma\",\"GET\",\"/api/v4/amma/agents/{id}\"]",
+        "[\"amocrm\",\"amma\",\"PATCH\",\"/api/v4/amma/agents/{id}\"]",
+        "[\"amocrm\",\"amma\",\"POST\",\"/api/v4/amma/agents\"]"
+      ],
+      "local_amocrm_evidence_kind": "secondary-schema-or-official-sdk",
+      "comparison": "russian-local-evidence-with-kommo-gap",
+      "disposition": "included",
+      "availability": "feature-gated",
+      "unresolved": false
+    },
+    {
+      "family": "channel-chats",
+      "service": "chats",
+      "kommo_openapi_status": "reported-present-separate-document",
+      "local_amocrm_evidence": [],
+      "local_amocrm_evidence_kind": "family-summary-only",
+      "comparison": "separate-service",
+      "disposition": "deferred",
+      "availability": "documented",
+      "unresolved": true
+    },
+    {
+      "family": "oauth",
+      "service": "oauth",
+      "kommo_openapi_status": "not-reconciled",
+      "local_amocrm_evidence": [],
+      "local_amocrm_evidence_kind": "family-summary-only",
+      "comparison": "unresolved",
+      "disposition": "deferred",
+      "availability": "unknown",
+      "unresolved": true
+    },
+    {
+      "family": "currencies",
+      "service": "crm",
+      "kommo_openapi_status": "not-in-28-family-denominator",
+      "local_amocrm_evidence": ["[\"amocrm\",\"crm\",\"GET\",\"/api/v4/currencies\"]"],
+      "local_amocrm_evidence_kind": "secondary-schema-or-official-sdk",
+      "comparison": "russian-local-only",
+      "disposition": "included",
+      "availability": "documented",
+      "unresolved": false
+    },
+    {
+      "family": "entity-files",
+      "service": "crm",
+      "kommo_openapi_status": "not-in-28-family-denominator",
+      "local_amocrm_evidence": [
+        "[\"amocrm\",\"crm\",\"DELETE\",\"/api/v4/{entity_type}/{entity_id}/files\"]",
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/{entity_type}/{entity_id}/files\"]",
+        "[\"amocrm\",\"crm\",\"PUT\",\"/api/v4/{entity_type}/{entity_id}/files\"]"
+      ],
+      "local_amocrm_evidence_kind": "official-amo-crm-documentation-snapshot",
+      "comparison": "current-official-amo-crm-route-and-behavior-correction",
+      "disposition": "included",
+      "availability": "documented",
+      "unresolved": false
+    },
+    {
+      "family": "product-settings",
+      "service": "crm",
+      "kommo_openapi_status": "not-in-28-family-denominator",
+      "local_amocrm_evidence": [
+        "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/catalogs/products/settings\"]",
+        "[\"amocrm\",\"crm\",\"PATCH\",\"/api/v4/catalogs/products/settings\"]"
+      ],
+      "local_amocrm_evidence_kind": "secondary-schema-or-official-sdk",
+      "comparison": "russian-local-only",
+      "disposition": "included",
+      "availability": "documented",
+      "unresolved": false
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "official-snapshot-not-local",
+      "status": "open",
+      "statement": "Official Kommo OpenAPI documents are described by research but are not materialized locally; exact path-level reconciliation remains pending."
+    },
+    {
+      "id": "legacy-salesbot-route",
+      "status": "open",
+      "statement": "Hexlet includes /api/v2/salesbot/run while the research note identifies newer /api/v4 bot behavior; the legacy row is deferred."
+    },
+    {
+      "id": "entity-subscriptions-methods",
+      "status": "open",
+      "statement": "The official PHP SDK contains an entity subscription route pattern but intentionally rejects service actions; method coverage is unknown."
+    },
+    {
+      "id": "official-openapi-license",
+      "status": "open",
+      "statement": "Official Kommo OpenAPI info did not declare a reusable-content license in the research snapshot; only metadata and local MIT-derived extracts are retained."
+    },
+    {
+      "id": "runtime-verification",
+      "status": "open",
+      "statement": "This inventory records source evidence rather than runtime verification results."
+    }
+  ],
+  "research_source_revision": "8d30323e6f3ace88e28e5fc06c9526ed1e6f9626"
+}

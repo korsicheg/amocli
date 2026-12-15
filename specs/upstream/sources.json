@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-09-15",
+  "sources": {
+    "hexlet-amocrm-openapi": {
+      "kind": "community-openapi",
+      "authority": "secondary",
+      "local_path": "repository/specs/upstream/hexlet-openapi.yaml",
+      "source_url": "https://raw.githubusercontent.com/Hexlet/amocrm-api/5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3/tsp-output/schema/openapi.yaml",
+      "revision": "5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3",
+      "license": "MIT",
+      "materialized_locally": true,
+      "role": "exact route, method, operation-id and title extract",
+      "notes": "Full MIT-licensed public YAML, checksum pinned; hexlet-operation-snapshot.json is an exact-operation extract and src/registry/generated/registry.* is derived.",
+      "acquired_on": "2026-09-11"
+    },
+    "amocrm-official-php-sdk": {
+      "kind": "official-sdk",
+      "authority": "official",
+      "local_path": "https://github.com/amocrm/amocrm-api-php/tree/a0072fec651b84500c6767f98bbab6d1c8df9ce4",
+      "source_url": "https://github.com/amocrm/amocrm-api-php",
+      "revision": "a0072fec651b84500c6767f98bbab6d1c8df9ce4",
+      "license": "MIT",
+      "materialized_locally": false,
+      "role": "Russian API route and behavior corroboration",
+      "notes": "MIT-licensed official SDK used for corroboration; not vendored.",
+      "acquired_on": "2026-09-11"
+    },
+    "amocrm-openapi-research": {
+      "kind": "research-note",
+      "authority": "internal-research",
+      "local_path": "https://www.amocrm.ru/developers/content/crm_platform/api-reference",
+      "source_url": "https://developers.kommo.com/.well-known/api-catalog",
+      "revision": "8d30323e6f3ace88e28e5fc06c9526ed1e6f9626",
+      "license": "not-declared-by-upstream-openapi-info",
+      "materialized_locally": false,
+      "role": "reported official Kommo OpenAPI document counts and gaps",
+      "notes": "Historical secondary claim; original research note is not retained. Revalidate against the public source before relying on it.",
+      "acquired_on": "2026-09-08"
+    },
+    "amocrm-ru-research": {
+      "kind": "research-note",
+      "authority": "internal-research",
+      "local_path": "https://www.amocrm.ru/developers/content/crm_platform/api-reference",
+      "source_url": "https://www.amocrm.ru/developers/content/crm_platform/api-reference",
+      "revision": "8d30323e6f3ace88e28e5fc06c9526ed1e6f9626",
+      "license": "not-applicable",
+      "materialized_locally": false,
+      "role": "Russian documentation gap and supplemental API reference",
+      "notes": "Historical secondary claim; original research note is not retained. Revalidate against the public source before relying on it.",
+      "acquired_on": "2026-09-08"
+    },
+    "amocrm-ru-amma-research": {
+      "kind": "research-note",
+      "authority": "internal-research",
+      "local_path": "https://www.amocrm.ru/developers/content/crm_platform/api-reference",
+      "source_url": "https://www.amocrm.ru/developers/content/amma/amma-agents-api",
+      "revision": "8d30323e6f3ace88e28e5fc06c9526ed1e6f9626",
+      "license": "not-applicable",
+      "materialized_locally": false,
+      "role": "Russian Amma route and scope reference",
+      "notes": "Historical secondary claim; original research note is not retained. Revalidate against the public source before relying on it.",
+      "acquired_on": "2026-09-08"
+    },
+    "amocrm-ru-files-api": {
+      "kind": "official-documentation-snapshot",
+      "authority": "official amoCRM developer documentation",
+      "local_path": "repository/specs/overlays/files/official-source-snapshot.json",
+      "source_url": "https://www.amocrm.ru/developers/content/files/files-api",
+      "revision": "58bc90d82ca2232b983867f7219120029b050d45",
+      "license": "not-declared",
+      "materialized_locally": true,
+      "role": "current Files and entity-attachment routes, status, body and response semantics",
+      "notes": "Redacted combined documentation snapshot; no API responses, credentials or production data. The revision is a deterministic content hash, not a source-control revision.",
+      "acquired_on": "2026-09-15"
+    },
+    "community-implementations-research": {
+      "kind": "research-note",
+      "authority": "internal-research",
+      "local_path": "https://www.amocrm.ru/developers/content/crm_platform/api-reference",
+      "source_url": "https://www.amocrm.ru/developers/content/crm_platform/api-reference",
+      "revision": "8d30323e6f3ace88e28e5fc06c9526ed1e6f9626",
+      "license": "mixed-or-unverified",
+      "materialized_locally": false,
+      "role": "community implementation coverage comparison",
+      "notes": "Historical secondary claim; original research note is not retained. Revalidate against the public source before relying on it.",
+      "acquired_on": "2026-09-03"
+    },
+    "amocrm-ru-amma-reads-snapshot": {
+      "kind": "official-documentation-facts",
+      "authority": "official amoCRM developer documentation",
+      "local_path": "repository/specs/overlays/amma/reads/official-source-snapshot.json",
+      "source_url": "https://www.amocrm.ru/developers/content/amma/amma-agents-api",
+      "revision": "6d6173fcdef38302ca91e26f922379daff540908",
+      "license": "not-declared",
+      "materialized_locally": true,
+      "role": "Amma reads structured API facts and original summaries",
+      "notes": "Revision is SHA-1 of the local snapshot bytes, not an upstream revision; documentation reuse rights are unconfirmed.",
+      "acquired_on": "2026-09-14"
+    },
+    "amocrm-ru-amma-mutations-snapshot": {
+      "kind": "official-documentation-facts",
+      "authority": "official amoCRM developer documentation",
+      "local_path": "repository/specs/overlays/amma/mutations/official-source-snapshot.json",
+      "source_url": "https://www.amocrm.ru/developers/content/amma/amma-agents-api",
+      "revision": "0627ece823db142d54ce26a3b189847948d46c1b",
+      "license": "not-declared",
+      "materialized_locally": true,
+      "role": "Amma mutations structured API facts and original summaries",
+      "notes": "Revision is SHA-1 of the local snapshot bytes, not an upstream revision; documentation reuse rights are unconfirmed.",
+      "acquired_on": "2026-09-14"
+    }
+  }
+}
