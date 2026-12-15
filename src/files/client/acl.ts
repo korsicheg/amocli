@@ -139,7 +139,11 @@ function getfaclEntryKey(prefix: string, kind: string, name: string): string {
 }
 
 /** Parse complete POSIX ACL output; no `ls` mode marker is accepted as proof. */
-export function parseGetfaclProbeOutput(output: string, expectedPath: string): void {
+export function parseGetfaclProbeOutput(
+  output: string,
+  expectedPath: string,
+  checkDefaultWrite = true,
+): void {
   if (new TextEncoder().encode(output).byteLength > MAX_ACL_PROBE_OUTPUT_BYTES) {
     throw validationError('native ACL probe output exceeded its bound');
   }
@@ -194,7 +198,12 @@ export function parseGetfaclProbeOutput(output: string, expectedPath: string): v
     if (prefix === '' && kind === 'group' && name === '') hasGroup = true;
     if (prefix === '' && kind === 'other' && name === '') hasOther = true;
     const isOwningUser = kind === 'user' && name === '';
-    if (kind !== 'mask' && !isOwningUser && permissions[1] === 'w') {
+    if (
+      kind !== 'mask' &&
+      !isOwningUser &&
+      permissions[1] === 'w' &&
+      (prefix === '' || checkDefaultWrite)
+    ) {
       throw validationError('getfacl output granted non-owner write capability');
     }
   }
@@ -267,7 +276,11 @@ function executeAclProbe(
  * system probe cannot run (including Node's child-process permission model),
  * callers fail closed instead of falling back to mode bits.
  */
-export async function assertNoNonOwnerWriteAcl(path: string, label: string): Promise<void> {
+export async function assertNoNonOwnerWriteAcl(
+  path: string,
+  label: string,
+  checkDefaultWrite = true,
+): Promise<void> {
   if (
     typeof path !== 'string' ||
     path.length === 0 ||
@@ -303,7 +316,7 @@ export async function assertNoNonOwnerWriteAcl(path: string, label: string): Pro
   for (const binary of ['/usr/bin/getfacl', '/bin/getfacl']) {
     try {
       const result = await executeAclProbe(execFile, binary, ['-p', path], label);
-      parseGetfaclProbeOutput(result.stdout, path);
+      parseGetfaclProbeOutput(result.stdout, path, checkDefaultWrite);
       return;
     } catch (error) {
       if (

@@ -270,11 +270,28 @@ describe('Files service client loopback transport', () => {
         '/safe/root',
       ),
     ).toThrow(/non-owner write/u);
+    expect(() =>
+      parseGetfaclProbeOutput(
+        safeDefaultWithoutMask.replace('default:group::r-x', 'default:group::rwx'),
+        '/safe/root',
+        false,
+      ),
+    ).not.toThrow();
+    expect(() =>
+      parseGetfaclProbeOutput(
+        cleanGetfacl.replace('group::---', 'group::rwx'),
+        '/safe/root',
+        false,
+      ),
+    ).toThrow(/non-owner write/u);
     const namedDefaultWithoutMask = safeDefaultWithoutMask.replace(
       'default:group::r-x',
       'default:group::r-x\ndefault:group:staff:r-x',
     );
     expect(() => parseGetfaclProbeOutput(namedDefaultWithoutMask, '/safe/root')).toThrow(
+      /default mask/u,
+    );
+    expect(() => parseGetfaclProbeOutput(namedDefaultWithoutMask, '/safe/root', false)).toThrow(
       /default mask/u,
     );
     const namedDefaultWithMask = namedDefaultWithoutMask.replace(

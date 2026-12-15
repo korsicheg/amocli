@@ -118,7 +118,9 @@ async function assertTrustedAncestorChain(path: string): Promise<void> {
     ) {
       throw validationError(`untrusted ancestor directory: ${current}`);
     }
-    await assertNoNonOwnerWriteAcl(current, `ancestor ${current}`);
+    // Ancestor default ACLs affect newly created children, not the existing
+    // directory chain whose effective access ACLs are checked individually.
+    await assertNoNonOwnerWriteAcl(current, `ancestor ${current}`, current === path);
     const parent = dirname(current);
     if (parent === current) return;
     current = parent;
