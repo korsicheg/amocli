@@ -58,7 +58,12 @@ complete -c amocli -n '__fish_seen_subcommand_from ${group}; and __fish_seen_sub
  complete -c amocli -n '__fish_seen_subcommand_from ${group}; and __fish_seen_subcommand_from update' -a '${routeFlags(group, 'update')}'
  complete -c amocli -n '__fish_seen_subcommand_from ${group}; and __fish_seen_subcommand_from update-batch' -a '${routeFlags(group, 'update-batch')}'`,
   ).join('\n');
-  const fishDirectories = Object.entries({ ...DIRECTORY_ROUTES, ...GENERIC_RESOURCE_ROUTES })
+  const completionGroups = {
+    ...DIRECTORY_ROUTES,
+    ...GENERIC_RESOURCE_ROUTES,
+    notes: RESOURCE_ROUTES['notes']!,
+  };
+  const fishDirectories = Object.entries(completionGroups)
     .map(
       ([group, actions]) =>
         `complete -c amocli -n '__fish_seen_subcommand_from ${group}; and not __fish_seen_subcommand_from ${Object.keys(actions).join(' ')}' -a '${Object.keys(actions).join(' ')} --help'\n${Object.entries(
@@ -86,8 +91,6 @@ complete -c amocli -n '__fish_seen_subcommand_from leads; and __fish_seen_subcom
 complete -c amocli -n '__fish_seen_subcommand_from leads; and __fish_seen_subcommand_from create create-complex' -a '${write}'
 complete -c amocli -n '__fish_seen_subcommand_from leads; and __fish_seen_subcommand_from update' -a '${update}'
 complete -c amocli -n '__fish_seen_subcommand_from leads; and __fish_seen_subcommand_from update-batch' -a '${batch}'
-complete -c amocli -n '__fish_seen_subcommand_from notes; and not __fish_seen_subcommand_from add' -a 'add --help'
-complete -c amocli -n '__fish_seen_subcommand_from notes; and __fish_seen_subcommand_from add' -a '${routeFlags('notes', 'add')}'
 ${fishDirectories}
 complete -c amocli -n '__fish_seen_subcommand_from tasks; and not __fish_seen_subcommand_from ${Object.keys(TASK_ROUTES).join(' ')}' -a '${Object.keys(TASK_ROUTES).join(' ')} --help'
 complete -c amocli -n '__fish_seen_subcommand_from tasks; and __fish_seen_subcommand_from list' -a '${taskList}'
@@ -108,7 +111,7 @@ complete -c amocli -n '__fish_seen_subcommand_from operations; and __fish_seen_s
 complete -c amocli -n '__fish_seen_subcommand_from completion' -a 'bash zsh fish --help'
 `;
   }
-  const directoryCases = Object.entries({ ...DIRECTORY_ROUTES, ...GENERIC_RESOURCE_ROUTES })
+  const directoryCases = Object.entries(completionGroups)
     .map(
       ([group, actions]) =>
         `    ${group})\n      case "$sub" in\n        '') candidates='${Object.keys(actions).join(' ')} --help' ;;\n${Object.entries(
@@ -142,12 +145,6 @@ complete -c amocli -n '__fish_seen_subcommand_from completion' -a 'bash zsh fish
         create|create-complex) candidates='${write}' ;;
         update) candidates='${update}' ;;
         update-batch) candidates='${batch}' ;;
-        *) candidates='--help' ;;
-      esac ;;
-    notes)
-      case "$sub" in
-        '') candidates='add --help' ;;
-        add) candidates='${routeFlags('notes', 'add')}' ;;
         *) candidates='--help' ;;
       esac ;;
 ${directoryCases}

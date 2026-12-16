@@ -907,8 +907,7 @@ function parseCommand(args: readonly string[], registry: Registry): CliResult | 
     return parseGlobalOptions(args);
   }
   const command = args[0]!;
-  if (command === 'notes') {
-    if (args[1] !== 'add') return unknownPath('notes command', args[1] ?? '', ['add']);
+  if (command === 'notes' && args[1] === 'add') {
     const parsed = parseOptionTokens(
       args.slice(2),
       new Set(['--dry-run', '--confirm']),
@@ -1118,11 +1117,11 @@ function contextHelp(path: readonly string[], registry: Registry): CliResult {
       stdout: `Usage: amocli ops ${subcommand}${subcommand === 'search' ? ' <query>' : ''} [--query <query>] [--family <family>] [--dispatchable] [--page <n>]\nPages contain 50 operations.\n`,
     };
   }
-  if (command === 'notes') {
+  if (command === 'notes' && (subcommand === undefined || subcommand === 'add')) {
     if (subcommand === undefined)
       return {
         exitCode: 0,
-        stdout: `Usage: amocli notes <add>\n${(PUBLIC_COMMANDS.find((item) => item.name === 'notes')?.children ?? []).map((item) => `  ${item.name}  ${item.summary}`).join('\n')}\n`,
+        stdout: `Usage: amocli notes <${Object.keys(RESOURCE_ROUTES['notes'] ?? {}).join('|')}>\n${(PUBLIC_COMMANDS.find((item) => item.name === 'notes')?.children ?? []).map((item) => `  ${item.name}  ${item.summary}`).join('\n')}\n`,
       };
     if (subcommand !== 'add') return unknownPath('notes command', subcommand, ['add']);
     if (operationId !== undefined) return failure('Unexpected arguments');
