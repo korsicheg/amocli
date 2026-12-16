@@ -4,11 +4,14 @@ import { COMMAND_ALIASES } from './catalog.js';
 import { RESOURCE_ROUTES } from './routes.js';
 
 /** Return the missing effective operations without treating shortcuts as primary routes. */
-export function routeCoverage(registry: Registry): { covered: string[]; missing: string[] } {
+export function routeCoverage(
+  registry: Registry,
+  routes: typeof RESOURCE_ROUTES = RESOURCE_ROUTES,
+): { covered: string[]; missing: string[] } {
   const targets = new Map<string, string>();
   const seenPaths = new Set<string>();
   const aliases = new Map(COMMAND_ALIASES);
-  for (const [group, actions] of Object.entries(RESOURCE_ROUTES)) {
+  for (const [group, actions] of Object.entries(routes)) {
     for (const [action, target] of Object.entries(actions)) {
       if (target !== `${group}.${action}`) continue;
       const path = `${group} ${action}`;
