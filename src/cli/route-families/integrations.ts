@@ -1,0 +1,23 @@
+export const INTEGRATION_ROUTES = [
+  ['webhooks', 'list', '["amocrm","crm","GET","/api/v4/webhooks"]'],
+  ['webhooks', 'subscribe', '["amocrm","crm","POST","/api/v4/webhooks"]'],
+  ['webhooks', 'unsubscribe', '["amocrm","crm","DELETE","/api/v4/webhooks"]'],
+  ['widgets', 'list', '["amocrm","crm","GET","/api/v4/widgets"]'],
+  ['widgets', 'get', '["amocrm","crm","GET","/api/v4/widgets/{widget_code}"]'],
+  ['widgets', 'install', '["amocrm","crm","POST","/api/v4/widgets/{widget_code}"]'],
+  ['widgets', 'uninstall', '["amocrm","crm","DELETE","/api/v4/widgets/{widget_code}"]'],
+  ['ai-agents', 'list', '["amocrm","amma","GET","/api/v4/amma/agents"]'],
+  ['ai-agents', 'get', '["amocrm","amma","GET","/api/v4/amma/agents/{id}"]'],
+  ['ai-agents', 'create', '["amocrm","amma","POST","/api/v4/amma/agents"]'],
+  ['ai-agents', 'update', '["amocrm","amma","PATCH","/api/v4/amma/agents/{id}"]'],
+  ['ai-agents', 'delete', '["amocrm","amma","DELETE","/api/v4/amma/agents/{id}"]'],
+  ['talks', 'get', '["amocrm","crm","GET","/api/v4/talks/{id}"]'],
+  ['talks', 'close', '["amocrm","crm","POST","/api/v4/talks/{id}/close"]'],
+  ['calls', 'create', '["amocrm","crm","POST","/api/v4/calls"]'],
+  ['short-links', 'create', '["amocrm","crm","POST","/api/v4/short_links"]'],
+  [
+    'salesbot',
+    'continue',
+    '["amocrm","crm","POST","/api/v4/{bot_type}/{bot_id}/continue/{continue_id}"]',
+  ],
+] as const;
