@@ -265,6 +265,7 @@ export function publicLeafHelp(
   else if (group === 'leads' && ['move', 'assign'].includes(action))
     example = `123 ${action === 'move' ? '--status' : '--user'} 456 --confirm`;
   else if (write) example = '--input args.json --confirm';
+  else if (generic) example = '--input args.json';
   else if ((group === 'ops' || group === 'operations') && action === 'search') example = 'leads';
   const examples: { invocation?: string; input?: unknown }[] =
     ['call', 'schema'].includes(group) ||
