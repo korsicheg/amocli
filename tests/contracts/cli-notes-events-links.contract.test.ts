@@ -1,3 +1,4 @@
+import { activityInputFor } from './fixtures/activityInputFor.js';
 import { describe, expect, it } from 'vitest';
 import { runCli } from '../../src/cli/command.js';
 import { ACTIVITY_LINK_ROUTES } from '../../src/cli/route-families/activity-links.js';
@@ -9,42 +10,6 @@ import { validateJsonValue } from '../../src/registry/validator.js';
 import { routeCoverage } from '../../src/cli/route-coverage.js';
 
 const registry = composeOperationRegistry(generatedRegistry);
-
-function inputFor(group: string, action: string): Record<string, unknown> {
-  if (group === 'events') return action === 'get' ? { id: 'event-123' } : {};
-  if (group === 'contact-chats')
-    return action === 'link'
-      ? { body: [{ contact_id: 123, chat_id: '12345678-1234-1234-1234-123456789abc' }] }
-      : {};
-  const input: Record<string, unknown> = { entity_type: 'leads' };
-  if (action.endsWith('-for-entity')) input['entity_id'] = 123;
-  if (group === 'notes') {
-    if (['get', 'update', 'pin', 'unpin'].includes(action)) input['id'] = 456;
-    if (['get-for-entity', 'update-for-entity'].includes(action)) input['note_id'] = 456;
-    if (action.startsWith('create'))
-      input['body'] = [
-        {
-          ...(action === 'create' ? { entity_id: 123 } : {}),
-          note_type: 'common',
-          params: { text: 'Synthetic note' },
-        },
-      ];
-    if (action.startsWith('update-batch')) input['body'] = [{ id: 456 }];
-    if (action === 'update' || action === 'update-for-entity')
-      input['body'] = { note_type: 'common', params: { text: 'Synthetic note' } };
-  } else {
-    if (action === 'list') input['filter'] = { entity_id: [123] };
-    if (action.startsWith('link') || action.startsWith('unlink'))
-      input['body'] = [
-        {
-          ...(action.endsWith('-for-entity') ? {} : { entity_id: 123 }),
-          to_entity_id: 456,
-          to_entity_type: 'contacts',
-        },
-      ];
-  }
-  return input;
-}
 
 describe('notes, events and links routes', () => {
   it('discovers notes operations alongside the existing add shortcut', () => {
@@ -58,7 +23,7 @@ describe('notes, events and links routes', () => {
     const coverage = routeCoverage(registry);
     expect(ACTIVITY_LINK_ROUTES).toHaveLength(23);
     for (const [group, action, id] of ACTIVITY_LINK_ROUTES) {
-      const input = inputFor(group, action);
+      const input = activityInputFor(group, action);
       expect(
         validateJsonValue(input, registry.operations[id]!.request.inputSchema),
         `${group} ${action}`,
@@ -134,7 +99,8 @@ describe('notes, events and links routes', () => {
         });
       },
     };
-    const readFile = () => Promise.resolve(JSON.stringify(inputFor('notes', 'create-for-entity')));
+    const readFile = () =>
+      Promise.resolve(JSON.stringify(activityInputFor('notes', 'create-for-entity')));
     const base = ['notes', 'create-for-entity', '--input', 'synthetic.json'];
     expect((await runCli([...base, '--dry-run'], { executor, readFile })).exitCode).toBe(0);
     expect((await runCli(base, { executor, readFile })).exitCode).toBe(1);

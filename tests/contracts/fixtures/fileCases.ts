@@ -1,0 +1,46 @@
+const uuid = '550e8400-e29b-41d4-a716-446655440000';
+export const fileCases = [
+  ['files', 'list', 'files', 'GET', '/v1.0/files', { page: 2, filter: { uuid } }],
+  ['files', 'get', 'files', 'GET', '/v1.0/files/{uuid}', { uuid }],
+  [
+    'files',
+    'create-session',
+    'files',
+    'POST',
+    '/v1.0/sessions',
+    { source_path: '/synthetic/example.txt' },
+  ],
+  [
+    'files',
+    'update',
+    'files',
+    'PATCH',
+    '/v1.0/files/{uuid}',
+    { uuid, body: { name: 'example.txt' } },
+  ],
+  ['files', 'delete', 'files', 'DELETE', '/v1.0/files', { body: [{ uuid }] }],
+  [
+    'entity-files',
+    'list',
+    'crm',
+    'GET',
+    '/api/v4/{entity_type}/{entity_id}/files',
+    { entity_type: 'leads', entity_id: 123 },
+  ],
+  [
+    'entity-files',
+    'link',
+    'crm',
+    'PUT',
+    '/api/v4/{entity_type}/{entity_id}/files',
+    { entity_type: 'contacts', entity_id: 456, body: [{ file_uuid: uuid }] },
+  ],
+  [
+    'entity-files',
+    'unlink',
+    'crm',
+    'DELETE',
+    '/api/v4/{entity_type}/{entity_id}/files',
+    { entity_type: 'companies', entity_id: 789, body: [{ file_uuid: uuid }] },
+  ],
+] as const;

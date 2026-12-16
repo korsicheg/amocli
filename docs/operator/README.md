@@ -20,10 +20,10 @@ Set `AMOCRM_STATE_DIR` to an absolute, owner-controlled directory if you need to
 These commands do not call the API:
 
 ```sh
-amocli operations list
-amocli operations search customers
-amocli operations describe '["amocrm","crm","GET","/api/v4/account"]'
-amocli schema '["amocrm","crm","GET","/api/v4/account"]'
+amocli --help
+amocli customers --help
+amocli leads update --help --json
+amocli status
 ```
 
 The [operation catalog](operations.md) lists availability, security classification, and whether an operation can be called. Descriptors and deferred operations can appear in the catalog without accepting calls.
@@ -35,17 +35,19 @@ In MCP, use `operations_search` and `operations_describe` to explore the catalog
 The CLI accepts one executor arguments object. Put an HTTP body under `body`; path and query parameters remain top-level arguments:
 
 ```sh
-printf '%s\n' '{}' | amocli call '["amocrm","crm","GET","/api/v4/account"]' --stdin
+printf '%s\n' '{}' | amocli account get --stdin
 ```
 
 The equivalent MCP call is `operation_call` with `operationId` and an `arguments` object. `dryRun` and `confirmationProvided` are explicit input flags; credentials, host, method, auth, risk, effect, or caller authorization data are not accepted as call arguments.
 
-The only valid CLI call controls are:
+Common CLI controls include:
 
 - `--stdin` or `--input <owner-controlled-file>`: supply JSON arguments.
 - `--dry-run`: validate and authorize without dispatching upstream.
 - `--confirm`: provide explicit confirmation required by the immutable server-side classification.
-- `--human`: opt into human-readable output; deterministic JSON is the default.
+- `--table` or `--plain`: select a supported readable output format. JSON is the default.
+
+Existing scripts can keep using the legacy commands and `--human`; see the [migration reference](../cli-migration.md).
 
 ## 4. Dry-run and server-side confirmation classification
 
@@ -55,10 +57,10 @@ Use two phases for every write:
 
 ```sh
 printf '%s\n' '{"body":[{"name":"review-only"}]}' \
-  | amocli call '["amocrm","crm","POST","/api/v4/leads"]' --stdin --dry-run
+  | amocli leads create --stdin --dry-run
 
 printf '%s\n' '{"body":[{"name":"approved-fixture"}]}' \
-  | amocli call '["amocrm","crm","POST","/api/v4/leads"]' --stdin --confirm
+  | amocli leads create --stdin --confirm
 ```
 
 The first command never dispatches. The second command is safe only after the canonical registry operation is available, its argument schema validates, and the immutable server-side classification is satisfied. `--confirm` is an explicit caller acknowledgement; it does not supply or override effect, risk, external-effect, account, host, or authorization data. Reads do not need `--confirm`.

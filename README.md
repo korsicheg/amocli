@@ -14,15 +14,14 @@ See [Contributing](CONTRIBUTING.md) to build from source or [shell completion](d
 
 ## CLI
 
-Explore the operation catalog without an account or API token:
+Explore commands without an account or API token:
 
 ```sh
 amocli --help
-amocli ops list --family leads --dispatchable
+amocli leads --help
 amocli leads get --help
-amocli schema leads.update --example
-amocli operations search customers
-amocli operations describe '["amocrm","crm","GET","/api/v4/account"]'
+amocli customers --help --json
+amocli leads update --help --json
 ```
 
 For API requests, set `AMOCRM_ACCOUNT_ID` and `AMOCRM_SUBDOMAIN` and configure one credential source, preferably `AMOCRM_TOKEN_FILE`. See the [operator guide](docs/operator/README.md#1-setup-and-environment) for setup. Then read your account details:
@@ -31,7 +30,7 @@ For API requests, set `AMOCRM_ACCOUNT_ID` and `AMOCRM_SUBDOMAIN` and configure o
 amocli account get
 ```
 
-Use `--dry-run` to validate a planned write without sending it. A write requires explicit confirmation. See the [operation catalog](docs/operator/operations.md) for available operations and their constraints.
+Use `--dry-run` to validate a planned write without sending it. A write requires explicit confirmation. See the [operator guide](docs/operator/README.md) and [legacy migration reference](docs/cli-migration.md).
 
 ## MCP
 

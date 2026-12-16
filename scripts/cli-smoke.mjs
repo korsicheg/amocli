@@ -30,11 +30,7 @@ const bashScript = (
   await execFileAsync(process.execPath, ['dist/cli/main.js', 'completion', 'bash'])
 ).stdout;
 const bashCases = [
-  ['amocli call lea', 2, 'leads.get'],
-  ['amocli operations search --', 3, '--query'],
-  ['amocli operations ""', 2, 'describe'],
-  ['amocli ops se', 2, 'search'],
-  ['amocli ops list --', 3, '--dispatchable'],
+  ['amocli lea', 1, 'leads'],
   ['amocli leads g', 2, 'get'],
   ['amocli leads get 123 --', 4, '--with'],
 ];
@@ -46,8 +42,7 @@ for (const [words, index, expected] of bashCases) {
   if (result === undefined) break;
   const candidates = result.stdout.split('\n');
   assert.ok(candidates.includes(expected), `Bash completion missing ${expected} for ${words}`);
-  if (words === 'amocli operations search --')
-    assert.ok(!candidates.includes('--confirm'), 'Bash search completion suggested --confirm');
+  assert.ok(!candidates.includes('--human'), 'Bash suggested legacy --human');
 }
 
 for (const shell of ['zsh', 'fish']) {

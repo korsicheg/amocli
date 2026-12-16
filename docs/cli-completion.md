@@ -7,6 +7,5 @@ Completion is generated offline from the public command catalog. Load it in the 
 - Fish: `amocli completion fish | source`
 
 Place the corresponding command in your shell startup file to enable it in future sessions.
-Completion includes operation aliases and options relevant to the command; it does not inspect
-credentials or account data. `amocli status` and `amocli version` are offline aliases for
-`--status` and `--version`.
+Completion includes resource commands and their options; it does not inspect credentials or account data.
+Use `amocli status` and `amocli version` to inspect the local runtime and version offline.

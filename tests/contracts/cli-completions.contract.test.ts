@@ -9,9 +9,10 @@ describe('offline terminal conveniences', () => {
     for (const shell of ['bash', 'zsh', 'fish']) {
       const result = await runCli(['completion', shell], { runtimeFactory });
       expect(result.exitCode).toBe(0);
-      expect(result.stdout).toContain('leads.get');
+      expect(result.stdout).toContain('leads');
       expect(result.stdout).toContain('--confirm');
-      expect(result.stdout).toContain('operations');
+      expect(result.stdout).not.toContain('operations');
+      expect(result.stdout).not.toContain('--human');
       expect(result.stdout).not.toContain('access_token');
     }
     const invalid = await runCli(['completion', 'powershell'], { runtimeFactory });

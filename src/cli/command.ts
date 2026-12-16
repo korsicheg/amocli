@@ -47,7 +47,8 @@ import {
   schemaOptions,
   schemaOptionHelp,
 } from './arguments.js';
-import { PUBLIC_COMMANDS, RESOURCE_ROUTES } from './routes.js';
+import { discoveryCommands, PUBLIC_COMMANDS, RESOURCE_ROUTES } from './routes.js';
+import { hasCompleteRouteCoverage } from './route-coverage.js';
 import { publicLeafHelp, renderResourceHelp, resourceFlags } from './public-help.js';
 import { relatedCollection, responseRecord } from './related-response.js';
 import { GENERIC_ALIASES } from './generic-routes.js';
@@ -127,6 +128,17 @@ Exit codes:
   70 Internal adapter failure
   130 Cancelled by SIGINT
 `;
+
+function visibleHelp(registry: Registry): string {
+  if (!hasCompleteRouteCoverage(registry)) return HELP_TEXT;
+  return HELP_TEXT.replace(
+    / {2}ops list[^\n]*\n(?: {2}ops search[^\n]*\n)?\s+\[--family[^\n]*\n(?: {2}operations[^\n]*\n)* {2}schema[^\n]*\n {2}call[^\n]*\n/,
+    '',
+  )
+    .replace(/^ {2}--human[^\n]*\n/m, '')
+    .replace(/^ {2}--status\s+Show offline runtime status\n/m, '')
+    .replace('Call options:', 'Input and output options:');
+}
 
 const GLOBAL_OPTIONS = new Map([
   ['--help', '--help'],
@@ -1043,17 +1055,11 @@ function parseCommand(args: readonly string[], registry: Registry): CliResult | 
     return unknownPath('operations command', subcommand, ['list', 'search', 'describe', 'schema']);
   }
   if (args.some((arg) => GLOBAL_OPTIONS.has(arg))) return parseGlobalOptions(args);
-  return unknownPath('command', command, [
-    ...Object.keys(RESOURCE_ROUTES),
-    'ops',
-    'operations',
-    'notes',
-    'schema',
-    'call',
-    'completion',
-    'status',
-    'version',
-  ]);
+  return unknownPath(
+    'command',
+    command,
+    discoveryCommands(hasCompleteRouteCoverage(registry)).map(({ name }) => name),
+  );
 }
 
 function editDistance(a: string, b: string): number {
@@ -1457,7 +1463,7 @@ function discoveryResult(command: ParsedCommand, registry: Registry): CliResult 
         }),
       };
     }
-    return { exitCode: CLI_EXIT_CODES.SUCCESS, stdout: HELP_TEXT };
+    return { exitCode: CLI_EXIT_CODES.SUCCESS, stdout: visibleHelp(registry) };
   } catch (error) {
     if (error instanceof CliOutputLimitError) return outputLimitFailure();
     return internalFailure();
@@ -2406,7 +2412,11 @@ function runOffline(command: ParsedCommand | CliResult, registry: Registry): Cli
   if (command.kind === 'help')
     return {
       exitCode: CLI_EXIT_CODES.SUCCESS,
-      stdout: `${HELP_TEXT}\nResources and utilities:\n${PUBLIC_COMMANDS.map(({ name, summary }) => `  ${name}  ${summary}`).join('\n')}\n`,
+      stdout: `${visibleHelp(registry)}\nResources and utilities:\n${discoveryCommands(
+        hasCompleteRouteCoverage(registry),
+      )
+        .map(({ name, summary }) => `  ${name}  ${summary}`)
+        .join('\n')}\n`,
     };
   if (command.kind === 'version')
     return { exitCode: CLI_EXIT_CODES.SUCCESS, stdout: `${formatVersion()}\n` };
@@ -2445,7 +2455,9 @@ function jsonHelp(args: readonly string[], registry: Registry): CliResult | unde
     return undefined;
   if (path.some((part) => part.length > 2048) || path.length > 16)
     return jsonResult(failure('Help path exceeds the safe size limit'), true);
-  let candidates = PUBLIC_COMMANDS;
+  let candidates = path.length
+    ? PUBLIC_COMMANDS
+    : discoveryCommands(hasCompleteRouteCoverage(registry));
   let descriptor: (typeof PUBLIC_COMMANDS)[number] | undefined;
   for (const token of path) {
     descriptor = candidates.find((item) => item.name === token);

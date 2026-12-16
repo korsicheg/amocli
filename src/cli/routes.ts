@@ -150,3 +150,11 @@ export const PUBLIC_COMMANDS: readonly PublicCommandDescriptor[] = [
     kind: 'utility' as const,
   })),
 ];
+
+const LEGACY_DISCOVERY = new Set(['ops', 'operations', 'schema', 'call']);
+
+export function discoveryCommands(complete: boolean): readonly PublicCommandDescriptor[] {
+  return complete
+    ? PUBLIC_COMMANDS.filter(({ name }) => !LEGACY_DISCOVERY.has(name))
+    : PUBLIC_COMMANDS;
+}

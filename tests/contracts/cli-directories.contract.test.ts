@@ -95,7 +95,7 @@ describe('account directories', () => {
     for (const shell of ['bash', 'zsh', 'fish']) {
       const completion = runCli(['completion', shell]).stdout!;
       expect(completion).toContain('statuses');
-      expect(completion).toContain('fields.list');
+      expect(completion).toContain('fields');
       expect(completion).toContain('--pipeline-id');
     }
   });

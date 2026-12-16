@@ -6,6 +6,24 @@ import { OperationIdSchema } from '../../src/contracts/index.js';
 const id = OperationIdSchema.parse('["amocrm","crm","GET","/api/v4/leads"]');
 
 describe('record output', () => {
+  it('retains explicit legacy human output and canonical and short-name equivalence', async () => {
+    const executor = {
+      execute: async () => ({
+        version: 1 as const,
+        operationId: id,
+        outcome: 'success' as const,
+        value: {},
+      }),
+    };
+    const short = await runCli(['call', 'leads.list', '--human'], { executor });
+    const canonical = await runCli(['call', id, '--human'], { executor });
+    expect(short).toEqual(canonical);
+    expect(short.exitCode).toBe(0);
+    expect(short.stderr).toBeUndefined();
+    expect(short.stdout).toBe(
+      `${id}: success\n${JSON.stringify({ operationId: id, outcome: 'success', value: {}, version: 1 }, null, 2)}\n`,
+    );
+  });
   it('projects only the requested collection when other embedded relations precede it', async () => {
     const executor = {
       execute: async () => ({

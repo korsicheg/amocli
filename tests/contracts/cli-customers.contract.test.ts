@@ -1,3 +1,4 @@
+import { customerSamples } from './fixtures/customerSamples.js';
 import { describe, expect, it } from 'vitest';
 import { runCli } from '../../src/cli/command.js';
 import { OperationIdSchema } from '../../src/contracts/index.js';
@@ -11,36 +12,6 @@ import { composeCustomerTransactionsWrite } from '../../src/operations/customers
 
 describe('customer routes', () => {
   it('covers both families and preserves complete input and execution policy for every route', async () => {
-    const inputs: Record<string, unknown> = {
-      'customers.list': { filter: { id: [12] }, page: 2 },
-      'customers.get': { id: 12, with: 'contacts' },
-      'customers.create': { body: [{ name: 'Example', _embedded: { segments: [{ id: 33 }] } }] },
-      'customers.update': {
-        id: 12,
-        body: { custom_fields_values: [{ field_id: 8, values: [{ value: 'sample' }] }] },
-      },
-      'customers.update-batch': { body: [{ id: 12, name: 'Example' }] },
-      'customers.list-transactions': { filter: { id: [44] }, page: 2 },
-      'customers.list-customer-transactions': { customer_id: 12, filter: { id: [44] }, limit: 10 },
-      'customers.create-transactions': {
-        customer_id: 12,
-        accrue_bonus: true,
-        body: [{ price: 500, comment: 'Example' }],
-      },
-      'customers.delete-transaction': { customer_id: 12, transaction_id: 44 },
-      'customers.adjust-bonus-points': { customer_id: 12, body: { earn: 10 } },
-      'customers.set-mode': { body: { is_enabled: true, mode: 'segments' } },
-      'customer-statuses.list': {},
-      'customer-statuses.get': { id: 8 },
-      'customer-statuses.create': { body: [{ name: 'Example', sort: 10 }] },
-      'customer-statuses.update': { id: 8, body: { name: 'Updated' } },
-      'customer-statuses.delete': { id: 8 },
-      'customer-segments.list': {},
-      'customer-segments.get': { id: 9 },
-      'customer-segments.create': { body: [{ name: 'Example' }] },
-      'customer-segments.update': { id: 9, body: { name: 'Updated' } },
-      'customer-segments.delete': { id: 9 },
-    };
     const report = routeCoverage(composeOperationRegistry(generatedRegistry));
     expect(CUSTOMER_ROUTES).toHaveLength(21);
     for (const [group, action, id] of CUSTOMER_ROUTES) {
@@ -58,7 +29,7 @@ describe('customer routes', () => {
           });
         },
       };
-      const readFile = () => Promise.resolve(JSON.stringify(inputs[key]));
+      const readFile = () => Promise.resolve(JSON.stringify(customerSamples[key]));
       const route = await runCli([group, action, '--input', 'synthetic.json', '--confirm'], {
         executor,
         readFile,
@@ -72,7 +43,7 @@ describe('customer routes', () => {
       expect(calls[0], key).toEqual(calls[1]);
       expect(calls[0], key).toMatchObject({
         operationId: id,
-        arguments: inputs[key],
+        arguments: customerSamples[key],
         confirmationProvided: true,
       });
     }

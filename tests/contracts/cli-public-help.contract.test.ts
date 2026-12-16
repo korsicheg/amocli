@@ -8,11 +8,20 @@ describe('public JSON help', () => {
       commands: { name: string }[];
     };
     for (const command of jsonRoot.commands) expect(root).toContain(command.name);
+    for (const hidden of ['ops', 'operations', 'schema', 'call']) {
+      expect(jsonRoot.commands.map(({ name }) => name)).not.toContain(hidden);
+      expect(root).not.toMatch(new RegExp(`^  ${hidden}\\b`, 'm'));
+      expect(runCli([hidden, '--help']).exitCode).toBe(0);
+      expect(runCli([hidden, '--help', '--json']).exitCode).toBe(0);
+    }
+    expect(root).not.toContain('--human');
+    expect(root).not.toMatch(/^ {2}--status\s/m);
     const human = runCli(['leads', 'list', '--help']).stdout ?? '';
     const json = JSON.parse(runCli(['leads', 'list', '--help', '--json']).stdout ?? '') as {
       options: { name: string }[];
     };
     expect(human).not.toContain('["amocrm"');
+    expect(human).not.toContain('--human');
     for (const option of json.options) expect(human).toContain(option.name);
     for (const shell of ['bash', 'zsh', 'fish']) {
       const completion = runCli(['completion', shell]).stdout ?? '';

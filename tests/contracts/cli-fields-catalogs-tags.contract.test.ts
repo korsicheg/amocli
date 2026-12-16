@@ -1,3 +1,4 @@
+import { fieldsInputFor } from './fixtures/fieldsInputFor.js';
 import { describe, expect, it } from 'vitest';
 import { runCli } from '../../src/cli/command.js';
 import { OperationIdSchema } from '../../src/contracts/index.js';
@@ -22,24 +23,7 @@ describe('fields, catalogs and tags routes', () => {
   it('routes complete synthetic inputs identically to canonical calls', async () => {
     const registry = composeOperationRegistry(generatedRegistry);
     for (const [group, action, id] of FIELDS_CATALOGS_TAGS_ROUTES) {
-      const input: Record<string, unknown> = {};
-      if (['fields', 'field-groups', 'tags'].includes(group)) input['entity_type'] = 'leads';
-      if (group === 'catalog-elements') input['catalog_id'] = 456;
-      if (['get', 'update', 'delete'].includes(action)) input['id'] = 123;
-      if (action === 'create') input['body'] = [{ name: 'Synthetic' }];
-      if (action === 'update') input['body'] = { name: 'Synthetic' };
-      if (action === 'update-batch') input['body'] = [{ id: 123, name: 'Synthetic' }];
-      if (group === 'fields' && action === 'create')
-        input['body'] = [
-          { name: 'Synthetic', type: 'multiselect', enums: [{ value: 'A', sort: 1 }] },
-        ];
-      if (group === 'catalog-elements' && action === 'create')
-        input['body'] = [
-          {
-            name: 'Synthetic',
-            custom_fields_values: [{ field_id: 8, values: [{ value: false }] }],
-          },
-        ];
+      const input = fieldsInputFor(group, action);
       expect(
         validateJsonValue(input, registry.operations[id]!.request.inputSchema),
         `${group} ${action}`,

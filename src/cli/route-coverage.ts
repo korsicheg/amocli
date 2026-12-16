@@ -34,8 +34,21 @@ export function routeCoverage(
     )
     .map(({ metadata }) => metadata.id)
     .sort();
+  const effectiveSet = new Set<string>(effective);
+  for (const [id, path] of targets) {
+    if (!effectiveSet.has(id)) throw new Error(`Unexpected route target: ${path} -> ${id}`);
+  }
   return {
     covered: effective.filter((id) => targets.has(id)),
     missing: effective.filter((id) => !targets.has(id)),
   };
+}
+
+/** Fail open for legacy discovery when a route is missing or inconsistent. */
+export function hasCompleteRouteCoverage(registry: Registry): boolean {
+  try {
+    return routeCoverage(registry).missing.length === 0;
+  } catch {
+    return false;
+  }
 }

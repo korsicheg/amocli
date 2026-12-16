@@ -6,7 +6,7 @@ import { executorError } from '../../src/executor/index.js';
 describe('JSON parse diagnostics', () => {
   it('suggests a unique command typo without dispatch', async () => {
     let calls = 0;
-    const result = await runCli(['operatons', '--json'], {
+    const result = await runCli(['leadss', '--json'], {
       runtimeFactory: () => {
         calls += 1;
         throw new Error('unexpected');
@@ -16,9 +16,11 @@ describe('JSON parse diagnostics', () => {
     expect(result.stdout).toBeUndefined();
     expect(JSON.parse(result.stderr!)).toMatchObject({
       code: 'UNKNOWN_COMMAND',
-      suggestion: 'operations',
+      suggestion: 'leads',
     });
     expect(calls).toBe(0);
+    const legacy = runCli(['operatons', '--json']);
+    expect(JSON.parse(legacy.stderr!)).not.toHaveProperty('suggestion', 'operations');
   });
 
   it('identifies an invalid option value without revealing it', async () => {
