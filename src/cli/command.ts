@@ -47,7 +47,7 @@ import {
   schemaOptions,
   schemaOptionHelp,
 } from './arguments.js';
-import { RESOURCE_ROUTES } from './routes.js';
+import { PUBLIC_COMMANDS, RESOURCE_ROUTES } from './routes.js';
 import { relatedCollection, responseRecord } from './related-response.js';
 
 export const CLI_EXIT_CODES = Object.freeze({
@@ -2383,6 +2383,116 @@ function jsonResult(result: CliResult, json: boolean): CliResult {
   return { exitCode: CLI_EXIT_CODES.USAGE, stderr: `${JSON.stringify(diagnostic)}\n` };
 }
 
+function jsonHelp(args: readonly string[], registry: Registry): CliResult | undefined {
+  if (!args.includes('--json') || !args.some((arg) => arg === '--help' || arg === '-h'))
+    return undefined;
+  const parsed = jsonArguments(args);
+  if (parsed.error) return jsonResult(parsed.error, true);
+  const command = parseCommand(parsed.args, registry);
+  if ('exitCode' in command) return jsonResult(command, true);
+  if (command.kind !== 'help' && command.kind !== 'context-help') return undefined;
+  const path = command.kind === 'help' ? [] : command.path;
+  if (path.some((part) => part.length > 2048) || path.length > 16)
+    return jsonResult(failure('Help path exceeds the safe size limit'), true);
+  let candidates = PUBLIC_COMMANDS;
+  let descriptor: (typeof PUBLIC_COMMANDS)[number] | undefined;
+  for (const token of path) {
+    descriptor = candidates.find((item) => item.name === token);
+    if (!descriptor)
+      return jsonResult(
+        unknownPath(
+          'command',
+          token,
+          candidates.map((item) => item.name),
+        ),
+        true,
+      );
+    candidates = descriptor.children ?? [];
+  }
+  const kind = descriptor?.kind ?? 'root';
+  const [group, action] = path;
+  const target = group && action ? RESOURCE_ROUTES[group]?.[action] : undefined;
+  const composite =
+    group === 'leads' && ['show', 'contacts', 'tasks', 'notes', 'timeline'].includes(action ?? '');
+  const special =
+    composite ||
+    (group === 'leads' && ['move', 'assign'].includes(action ?? '')) ||
+    (group === 'tasks' && action === 'complete') ||
+    group === 'notes';
+  const human = path.length ? contextHelp(path, registry) : undefined;
+  if (human && human.exitCode !== 0) return jsonResult(human, true);
+  const flags = [...new Set(human?.stdout?.match(/--[a-z][a-z-]*/g) ?? [])];
+  const properties = inputProperties(registry, target);
+  const positionals =
+    group &&
+    action &&
+    (action === 'get' ||
+      action === 'update' ||
+      composite ||
+      action === 'complete' ||
+      action === 'move' ||
+      action === 'assign')
+      ? [
+          {
+            name: 'id',
+            type: 'integer',
+            minimum: 1,
+            required: true,
+            conflicts: ['--id', '--input', '--stdin'],
+          },
+        ]
+      : action === 'search'
+        ? [{ name: 'query', type: 'string', required: true, conflicts: ['--query'] }]
+        : [];
+  const options = flags.map((name) => {
+    const schema = properties[name.slice(2).replaceAll('-', '_')];
+    const shape = typeof schema === 'object' && schema !== null ? schema : {};
+    return {
+      name,
+      type: typeof shape.type === 'string' ? shape.type : 'string',
+      required:
+        (group === 'tasks' && action === 'complete' && name === '--result') ||
+        (group === 'notes' && ['--lead', '--text'].includes(name)) ||
+        (group === 'leads' &&
+          ((action === 'move' && name === '--status') ||
+            (action === 'assign' && name === '--user'))),
+      ...(typeof shape.minimum === 'number' ? { minimum: shape.minimum } : {}),
+      ...(typeof shape.maximum === 'number' ? { maximum: shape.maximum } : {}),
+    };
+  });
+  const write = [
+    'create',
+    'create-complex',
+    'update',
+    'update-batch',
+    'move',
+    'assign',
+    'complete',
+    'add',
+  ].includes(action ?? '');
+  const document = {
+    version: 1,
+    path,
+    summary: descriptor?.summary ?? 'Discover amoCRM commands',
+    kind,
+    ...(kind === 'root' || kind === 'group'
+      ? { commands: candidates.map(({ name, summary }) => ({ name, summary })) }
+      : {
+          arguments: positionals,
+          options,
+          inputSources: target && !special ? ['--input', '--stdin'] : [],
+          examples: [],
+          effects: [
+            {
+              type: composite ? 'composite-read' : write ? 'write' : 'read',
+              confirmationRequired: write,
+            },
+          ],
+        }),
+  };
+  return { exitCode: 0, stdout: boundedJson(document) };
+}
+
 function jsonArguments(args: readonly string[]): {
   args: readonly string[];
   json: boolean;
@@ -2442,6 +2552,8 @@ export async function runCliAsync(
   const output = jsonArguments(args);
   if (output.error) return jsonResult(output.error, output.json);
   const registry = discoveryRegistry(options.registry ?? generatedRegistry);
+  const help = jsonHelp(args, registry);
+  if (help) return help;
   const parsed = parseCommand(output.args, registry);
   if ('exitCode' in parsed) return jsonResult(parsed, output.json);
   if (parsed.kind === 'lead-summary' || parsed.kind === 'lead-preview') {
@@ -2465,6 +2577,8 @@ export function runCli(
   options?: CliOptions,
 ): CliResult | Promise<CliResult> {
   if (options === undefined) {
+    const help = jsonHelp(args, COMPOSED_GENERATED_REGISTRY);
+    if (help) return help;
     const output = jsonArguments(args);
     if (output.error) return jsonResult(output.error, output.json);
     return jsonResult(

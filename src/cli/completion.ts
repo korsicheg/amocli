@@ -4,7 +4,7 @@ import { TASK_ROUTES } from './tasks.js';
 import { PEOPLE_RESOURCES } from './people.js';
 import type { Registry } from '../registry/types.js';
 import { inputProperties, safePageSize, schemaOptions } from './arguments.js';
-import { RESOURCE_ROUTES } from './routes.js';
+import { PUBLIC_COMMANDS, RESOURCE_ROUTES } from './routes.js';
 
 export type CompletionShell = 'bash' | 'zsh' | 'fish';
 export const COMPLETION_SHELLS = ['bash', 'zsh', 'fish'] as const;
@@ -14,7 +14,7 @@ export function generateCompletion(shell: CompletionShell, registry: Registry): 
   const aliases = COMMAND_ALIASES.map(([name]) => name).join(' ');
   const leadActions = Object.keys(RESOURCE_ROUTES['leads']!).join(' ');
   const peopleActions = Object.keys(RESOURCE_ROUTES['contacts']!).join(' ');
-  const commands = `operations ops leads notes tasks ${PEOPLE_RESOURCES.join(' ')} ${Object.keys(DIRECTORY_ROUTES).join(' ')} schema call completion status version`;
+  const commands = PUBLIC_COMMANDS.map(({ name }) => name).join(' ');
   const root = `${commands} --help --version --status`;
   const ops = '--query --family --dispatchable --page --help';
   const operations = 'list search describe schema --help';

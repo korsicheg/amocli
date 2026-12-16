@@ -23,3 +23,65 @@ export const RESOURCE_ROUTES: Readonly<Record<string, Readonly<Record<string, st
   tasks: TASK_ROUTES,
   ...PEOPLE_ROUTES,
 };
+
+/** Public command tree; operation targets remain internal routing keys. */
+export interface PublicCommandDescriptor {
+  readonly name: string;
+  readonly summary: string;
+  readonly kind: 'group' | 'action' | 'utility';
+  readonly children?: readonly PublicCommandDescriptor[];
+}
+
+const actionSummary = (name: string, group: string): string => {
+  const verbs: Record<string, string> = {
+    get: 'Fetch one',
+    list: 'List',
+    search: 'Search',
+    create: 'Create',
+    'create-complex': 'Create with related records',
+    update: 'Update one',
+    'update-batch': 'Update multiple',
+    complete: 'Complete',
+    add: 'Add',
+    show: 'Show related details for',
+    contacts: 'Read contacts for',
+    tasks: 'Read tasks for',
+    notes: 'Read notes for',
+    timeline: 'Read timeline for',
+    move: 'Move',
+    assign: 'Assign',
+  };
+  return `${verbs[name] ?? name} ${group}`;
+};
+
+export const PUBLIC_COMMANDS: readonly PublicCommandDescriptor[] = [
+  ...Object.entries(RESOURCE_ROUTES).map(([name, actions]) => ({
+    name,
+    summary: `Manage ${name}`,
+    kind: 'group' as const,
+    children: Object.keys(actions).map((action) => ({
+      name: action,
+      summary: actionSummary(action, name),
+      kind: 'action' as const,
+    })),
+  })),
+  {
+    name: 'notes',
+    summary: 'Manage notes',
+    kind: 'group',
+    children: [{ name: 'add', summary: 'Add a note to a lead', kind: 'action' }],
+  },
+  ...(['ops', 'operations'] as const).map((name) => ({
+    name,
+    summary: `Discover ${name}`,
+    kind: 'group' as const,
+    children: (name === 'ops' ? ['list', 'search'] : ['list', 'search', 'describe', 'schema']).map(
+      (action) => ({ name: action, summary: `${action} operations`, kind: 'action' as const }),
+    ),
+  })),
+  ...['schema', 'call', 'completion', 'status', 'version'].map((name) => ({
+    name,
+    summary: `${name} utility`,
+    kind: 'utility' as const,
+  })),
+];
