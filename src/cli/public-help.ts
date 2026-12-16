@@ -2,6 +2,8 @@ import type { JsonSchema, Registry } from '../registry/types.js';
 import { inputProperties, safePageSize, schemaOptions } from './arguments.js';
 import { DIRECTORY_SELECTORS, directoryOptions } from './directories.js';
 import type { PublicCommandDescriptor } from './routes.js';
+import { resolveCommandName } from './catalog.js';
+import { exampleFor } from './schema-views.js';
 
 export interface PublicInput {
   readonly name: string;
@@ -18,8 +20,11 @@ export interface PublicLeafHelp {
   readonly arguments: readonly PublicInput[];
   readonly options: readonly PublicInput[];
   readonly inputSources: readonly string[];
-  readonly examples: readonly { readonly invocation: string }[];
+  readonly examples: readonly { readonly invocation?: string; readonly input?: unknown }[];
   readonly effects: readonly { readonly type: string; readonly confirmationRequired: boolean }[];
+  readonly effectScope:
+    'single' | 'batch' | 'composite' | 'multiple' | 'operation-dependent' | 'offline';
+  readonly exampleUnavailable?: string;
 }
 
 const completeSources = ['--input', '--stdin'];
@@ -134,7 +139,7 @@ export function publicLeafHelp(
       ...(name === 'id' || name.endsWith('_id') ? { type: 'integer', minimum: 1 } : {}),
       conflicts: [`--${name.replaceAll('_', '-')}`, ...(hasComplete ? completeSources : [])],
       ...(name === 'query'
-        ? { requiredUnless: ['--query'] }
+        ? { requiredUnless: ['--query', ...(hasComplete ? completeSources : [])] }
         : hasComplete
           ? { requiredUnless: completeSources }
           : {}),
@@ -252,16 +257,40 @@ export function publicLeafHelp(
     example = `123 ${action === 'move' ? '--status' : '--user'} 456 --confirm`;
   else if (write) example = '--input args.json --confirm';
   else if ((group === 'ops' || group === 'operations') && action === 'search') example = 'leads';
-  const examples =
+  const examples: { invocation?: string; input?: unknown }[] =
     ['call', 'schema'].includes(group) ||
     (group === 'operations' && ['describe', 'schema'].includes(action))
       ? []
       : [{ invocation: `amocli ${path.join(' ')}${example ? ` ${example}` : ''}` }];
+  if (group === 'leads' && ['create', 'update'].includes(action) && target) {
+    const operation = registry.operations[resolveCommandName(target)];
+    const input = operation && exampleFor(operation);
+    if (input !== undefined) examples.push({ input });
+  }
   return {
     arguments: args,
     options,
     inputSources: hasComplete || group === 'call' ? completeSources : [],
     examples,
+    ...(group === 'leads' &&
+    ['create', 'update'].includes(action) &&
+    !examples.some((item) => item.input !== undefined)
+      ? {
+          exampleUnavailable:
+            'A schema-valid synthetic input could not be constructed; inspect the operation schema for required fields.',
+        }
+      : {}),
+    effectScope: composite
+      ? 'composite'
+      : ['create', 'create-complex', 'update-batch'].includes(action)
+        ? 'batch'
+        : ['list', 'search'].includes(action) && target
+          ? 'multiple'
+          : target || group === 'notes'
+            ? 'single'
+            : group === 'call'
+              ? 'operation-dependent'
+              : 'offline',
     effects: [
       {
         type: composite
@@ -298,5 +327,6 @@ export function renderResourceHelp(
     .join('\n');
   const example = help.examples[0]?.invocation;
   const composite = help.effects[0]?.type === 'composite-read';
-  return `Usage: amocli ${path.join(' ')}${argumentsText ? ` ${argumentsText}` : ''} [options]\n${descriptor.summary}\n${descriptor.target ? `Short name: ${descriptor.target}\n` : ''}${example ? `Example: ${example}\n` : ''}Options:\n${options}\n${help.inputSources.length ? 'Complete input: --input <file>, --input -, or --stdin; cannot be combined with argument flags.\n' : ''}${help.effects[0]?.confirmationRequired ? 'Writes require --confirm; --dry-run validates without dispatch.\n' : ''}${composite ? 'Reads related resources; each page is limited to 32 records.\n' : ''}${group === 'leads' && ['move', 'assign'].includes(action ?? '') ? '--preview reads without writing; a concurrent change may invalidate the comparison.\n' : ''}${help.options.some((option) => option.name === '--all') ? '--all uses at most 100 pages and cannot be combined with --page, complete input or --dry-run. --max-items requires --all.\n' : ''}`;
+  const inputExample = help.examples.find((item) => item.input !== undefined)?.input;
+  return `Usage: amocli ${path.join(' ')}${argumentsText ? ` ${argumentsText}` : ''} [options]\n${descriptor.summary}\nEffect scope: ${help.effectScope}\n${descriptor.target ? `Short name: ${descriptor.target}\n` : ''}${example ? `Example: ${example}\n` : ''}${inputExample === undefined ? '' : `Example complete input: ${JSON.stringify(inputExample)}\n`}${help.exampleUnavailable ? `${help.exampleUnavailable}\n` : ''}Options:\n${options}\n${help.inputSources.length ? 'Complete input: --input <file>, --input -, or --stdin; cannot be combined with argument flags.\n' : ''}${help.effects[0]?.confirmationRequired ? 'Writes require --confirm; --dry-run validates without dispatch.\n' : ''}${composite ? 'Reads related resources; each page is limited to 32 records.\n' : ''}${group === 'leads' && ['move', 'assign'].includes(action ?? '') ? '--preview reads without writing; a concurrent change may invalidate the comparison.\n' : ''}${help.options.some((option) => option.name === '--all') ? '--all uses at most 100 pages and cannot be combined with --page, complete input or --dry-run. --max-items requires --all.\n' : ''}`;
 }

@@ -615,7 +615,13 @@ function parseCall(
     return failure('Unexpected arguments');
   if (positionalQuery !== undefined && parsed.values.has('--query'))
     return failure('Search query was provided more than once');
-  if (search && !positionalQuery && !parsed.values.get('--query'))
+  if (
+    search &&
+    !positionalQuery &&
+    !parsed.values.get('--query') &&
+    !parsed.flags.has('--stdin') &&
+    !parsed.values.has('--input')
+  )
     return failure('Search query is required');
   const namedId = parsed.values.get('--id');
   if (isWrite && !isUpdate && (positionalId !== undefined || namedId !== undefined))
