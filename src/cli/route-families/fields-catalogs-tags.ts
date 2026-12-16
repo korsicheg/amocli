@@ -1,0 +1,55 @@
+export const FIELDS_CATALOGS_TAGS_ROUTES = [
+  ['fields', 'create', '["amocrm","crm","POST","/api/v4/{entity_type}/custom_fields"]'],
+  ['fields', 'update-batch', '["amocrm","crm","PATCH","/api/v4/{entity_type}/custom_fields"]'],
+  ['fields', 'update', '["amocrm","crm","PATCH","/api/v4/{entity_type}/custom_fields/{id}"]'],
+  ['fields', 'delete', '["amocrm","crm","DELETE","/api/v4/{entity_type}/custom_fields/{id}"]'],
+  ['field-groups', 'list', '["amocrm","crm","GET","/api/v4/{entity_type}/custom_fields/groups"]'],
+  [
+    'field-groups',
+    'get',
+    '["amocrm","crm","GET","/api/v4/{entity_type}/custom_fields/groups/{id}"]',
+  ],
+  [
+    'field-groups',
+    'create',
+    '["amocrm","crm","POST","/api/v4/{entity_type}/custom_fields/groups"]',
+  ],
+  [
+    'field-groups',
+    'update',
+    '["amocrm","crm","PATCH","/api/v4/{entity_type}/custom_fields/groups/{id}"]',
+  ],
+  [
+    'field-groups',
+    'delete',
+    '["amocrm","crm","DELETE","/api/v4/{entity_type}/custom_fields/groups/{id}"]',
+  ],
+  ['tags', 'list', '["amocrm","crm","GET","/api/v4/{entity_type}/tags"]'],
+  ['tags', 'create', '["amocrm","crm","POST","/api/v4/{entity_type}/tags"]'],
+  ['catalogs', 'list', '["amocrm","crm","GET","/api/v4/catalogs"]'],
+  ['catalogs', 'get', '["amocrm","crm","GET","/api/v4/catalogs/{id}"]'],
+  ['catalogs', 'create', '["amocrm","crm","POST","/api/v4/catalogs"]'],
+  ['catalogs', 'update-batch', '["amocrm","crm","PATCH","/api/v4/catalogs"]'],
+  ['catalogs', 'update', '["amocrm","crm","PATCH","/api/v4/catalogs/{id}"]'],
+  ['catalog-elements', 'list', '["amocrm","crm","GET","/api/v4/catalogs/{catalog_id}/elements"]'],
+  [
+    'catalog-elements',
+    'get',
+    '["amocrm","crm","GET","/api/v4/catalogs/{catalog_id}/elements/{id}"]',
+  ],
+  [
+    'catalog-elements',
+    'create',
+    '["amocrm","crm","POST","/api/v4/catalogs/{catalog_id}/elements"]',
+  ],
+  [
+    'catalog-elements',
+    'update-batch',
+    '["amocrm","crm","PATCH","/api/v4/catalogs/{catalog_id}/elements"]',
+  ],
+  [
+    'catalog-elements',
+    'update',
+    '["amocrm","crm","PATCH","/api/v4/catalogs/{catalog_id}/elements/{id}"]',
+  ],
+] as const;

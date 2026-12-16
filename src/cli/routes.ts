@@ -65,6 +65,7 @@ const actionSummary = (name: string, group: string): string => {
     'update-batch': 'Update multiple',
     complete: 'Complete',
     add: 'Add',
+    delete: 'Delete',
     show: 'Show related details for',
     contacts: 'Read contacts for',
     tasks: 'Read tasks for',
