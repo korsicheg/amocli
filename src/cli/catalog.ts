@@ -2,6 +2,7 @@ import type { Registry } from '../registry/types.js';
 import { DIRECTORY_ALIASES } from './directories.js';
 import { TASK_ALIASES } from './tasks.js';
 import { PEOPLE_ALIASES } from './people.js';
+import { GENERIC_ALIASES } from './generic-routes.js';
 
 export type CommandAlias = readonly [name: string, operationId: string];
 
@@ -16,6 +17,7 @@ export const LEAD_ALIASES: readonly CommandAlias[] = [
 ];
 
 export const COMMAND_ALIASES = [
+  ...GENERIC_ALIASES,
   ...LEAD_ALIASES,
   ...PEOPLE_ALIASES,
   ...DIRECTORY_ALIASES,

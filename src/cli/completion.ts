@@ -5,6 +5,7 @@ import { PEOPLE_RESOURCES } from './people.js';
 import type { Registry } from '../registry/types.js';
 import { PUBLIC_COMMANDS, RESOURCE_ROUTES } from './routes.js';
 import { publicLeafHelp } from './public-help.js';
+import { GENERIC_RESOURCE_ROUTES } from './generic-routes.js';
 
 export type CompletionShell = 'bash' | 'zsh' | 'fish';
 export const COMPLETION_SHELLS = ['bash', 'zsh', 'fish'] as const;
@@ -57,7 +58,7 @@ complete -c amocli -n '__fish_seen_subcommand_from ${group}; and __fish_seen_sub
  complete -c amocli -n '__fish_seen_subcommand_from ${group}; and __fish_seen_subcommand_from update' -a '${routeFlags(group, 'update')}'
  complete -c amocli -n '__fish_seen_subcommand_from ${group}; and __fish_seen_subcommand_from update-batch' -a '${routeFlags(group, 'update-batch')}'`,
   ).join('\n');
-  const fishDirectories = Object.entries(DIRECTORY_ROUTES)
+  const fishDirectories = Object.entries({ ...DIRECTORY_ROUTES, ...GENERIC_RESOURCE_ROUTES })
     .map(
       ([group, actions]) =>
         `complete -c amocli -n '__fish_seen_subcommand_from ${group}; and not __fish_seen_subcommand_from ${Object.keys(actions).join(' ')}' -a '${Object.keys(actions).join(' ')} --help'\n${Object.entries(
@@ -107,7 +108,7 @@ complete -c amocli -n '__fish_seen_subcommand_from operations; and __fish_seen_s
 complete -c amocli -n '__fish_seen_subcommand_from completion' -a 'bash zsh fish --help'
 `;
   }
-  const directoryCases = Object.entries(DIRECTORY_ROUTES)
+  const directoryCases = Object.entries({ ...DIRECTORY_ROUTES, ...GENERIC_RESOURCE_ROUTES })
     .map(
       ([group, actions]) =>
         `    ${group})\n      case "$sub" in\n        '') candidates='${Object.keys(actions).join(' ')} --help' ;;\n${Object.entries(

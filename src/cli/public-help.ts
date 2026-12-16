@@ -2,6 +2,7 @@ import type { JsonSchema, Registry } from '../registry/types.js';
 import { inputProperties, safePageSize, schemaOptions } from './arguments.js';
 import { DIRECTORY_SELECTORS, directoryOptions } from './directories.js';
 import type { PublicCommandDescriptor } from './routes.js';
+import { GENERIC_ALIASES } from './generic-routes.js';
 
 export interface PublicInput {
   readonly name: string;
@@ -63,6 +64,7 @@ export function resourceFlags(
     return { values: ['--result'], flags: ['--dry-run', '--confirm'] };
   const flags = ['--stdin', '--dry-run', '--confirm', '--human'];
   let values = ['--input'];
+  if (GENERIC_ALIASES.some(([name]) => name === target)) return { values, flags };
   if (DIRECTORY_SELECTORS[target]) values = [...values, ...directoryOptions(target, registry)];
   else if (action === 'get') values = [...values, ...supports(['--id', '--with'])];
   else if (action === 'list' || action === 'search') {

@@ -1,8 +1,9 @@
 import { DIRECTORY_ROUTES } from './directories.js';
 import { TASK_ROUTES } from './tasks.js';
 import { PEOPLE_ROUTES } from './people.js';
+import { GENERIC_RESOURCE_ROUTES } from './generic-routes.js';
 
-export const RESOURCE_ROUTES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+const existingRoutes: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   leads: {
     get: 'leads.get',
     list: 'leads.list',
@@ -23,6 +24,20 @@ export const RESOURCE_ROUTES: Readonly<Record<string, Readonly<Record<string, st
   tasks: TASK_ROUTES,
   ...PEOPLE_ROUTES,
 };
+
+export const RESOURCE_ROUTES: Readonly<Record<string, Readonly<Record<string, string>>>> =
+  Object.entries(GENERIC_RESOURCE_ROUTES).reduce<Record<string, Readonly<Record<string, string>>>>(
+    (routes, [group, actions]) => {
+      const current = routes[group] ?? {};
+      for (const action of Object.keys(actions)) {
+        if (Object.hasOwn(current, action))
+          throw new Error(`Route already assigned: ${group} ${action}`);
+      }
+      routes[group] = { ...current, ...actions };
+      return routes;
+    },
+    { ...existingRoutes },
+  );
 
 /** Public command tree; operation targets remain internal routing keys. */
 export interface PublicCommandDescriptor {

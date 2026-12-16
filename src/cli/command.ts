@@ -50,6 +50,7 @@ import {
 import { PUBLIC_COMMANDS, RESOURCE_ROUTES } from './routes.js';
 import { publicLeafHelp, renderResourceHelp, resourceFlags } from './public-help.js';
 import { relatedCollection, responseRecord } from './related-response.js';
+import { GENERIC_ALIASES } from './generic-routes.js';
 
 export const CLI_EXIT_CODES = Object.freeze({
   SUCCESS: 0,
@@ -92,7 +93,7 @@ Commands:
   contacts, companies                     Find and edit contacts and companies
   leads move|assign <id>                  Change a lead's stage or owner
   notes add --lead <id> --text <text>      Add a common note to a lead
-  account, users, pipelines, statuses, fields  Browse account and reference data
+  account, users, pipelines, statuses, fields, currencies  Browse account and reference data
   completion <bash|zsh|fish>              Generate shell completions
   status                                  Show offline runtime status
   version                                 Show version
@@ -602,6 +603,12 @@ function parseCall(
   }
   const parsed = parseOptionTokens(args, flags, values);
   if ('exitCode' in parsed) return parsed;
+  if (
+    resourceOperation !== undefined &&
+    GENERIC_ALIASES.some(([name]) => name === resourceOperation) &&
+    parsed.positionals.length
+  )
+    return failure('Unexpected arguments');
   if (search && !Object.hasOwn(properties, 'query'))
     return failure('Search is not supported by this operation');
   const operationId = resourceOperation ?? requireOnePositional(parsed, 'Operation ID');
