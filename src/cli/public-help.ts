@@ -26,6 +26,7 @@ export interface PublicLeafHelp {
   readonly effectScope:
     'single' | 'batch' | 'composite' | 'multiple' | 'operation-dependent' | 'offline';
   readonly exampleUnavailable?: string;
+  readonly prerequisite?: string;
 }
 
 const completeSources = ['--input', '--stdin'];
@@ -106,6 +107,9 @@ export function publicLeafHelp(
 ): PublicLeafHelp {
   const [group = '', action = ''] = path;
   const target = descriptor.target;
+  const generic = !!target && GENERIC_ALIASES.some(([name]) => name === target);
+  const customer = ['customers', 'customer-statuses', 'customer-segments'].includes(group);
+  const operation = target ? registry.operations[resolveCommandName(target)] : undefined;
   const properties = inputProperties(registry, target);
   const composite =
     group === 'leads' && ['show', 'contacts', 'tasks', 'notes', 'timeline'].includes(action);
@@ -114,18 +118,21 @@ export function publicLeafHelp(
     (group === 'leads' && ['move', 'assign'].includes(action)) ||
     (group === 'tasks' && action === 'complete') ||
     group === 'notes';
-  const write = [
-    'create',
-    'create-complex',
-    'update',
-    'update-batch',
-    'move',
-    'assign',
-    'complete',
-    'add',
-  ].includes(action);
-  const selectors =
-    target && DIRECTORY_SELECTORS[target]
+  const write = customer
+    ? operation?.metadata.risk.effect !== 'read'
+    : [
+        'create',
+        'create-complex',
+        'update',
+        'update-batch',
+        'move',
+        'assign',
+        'complete',
+        'add',
+      ].includes(action);
+  const selectors = generic
+    ? []
+    : target && DIRECTORY_SELECTORS[target]
       ? DIRECTORY_SELECTORS[target]
       : action === 'search'
         ? ['query']
@@ -258,15 +265,22 @@ export function publicLeafHelp(
   else if (group === 'leads' && ['move', 'assign'].includes(action))
     example = `123 ${action === 'move' ? '--status' : '--user'} 456 --confirm`;
   else if (write) example = '--input args.json --confirm';
+  else if (generic)
+    example = `--input args.json${operation?.metadata.risk.confirmation === 'always' ? ' --confirm' : ''}`;
   else if ((group === 'ops' || group === 'operations') && action === 'search') example = 'leads';
   const examples: { invocation?: string; input?: unknown }[] =
     ['call', 'schema'].includes(group) ||
     (group === 'operations' && ['describe', 'schema'].includes(action))
       ? []
       : [{ invocation: `amocli ${path.join(' ')}${example ? ` ${example}` : ''}` }];
-  if (group === 'leads' && ['create', 'update'].includes(action) && target) {
-    const operation = registry.operations[resolveCommandName(target)];
-    const input = operation && exampleFor(operation);
+  if (
+    ((group === 'leads' && ['create', 'update'].includes(action)) || (customer && write)) &&
+    target
+  ) {
+    const input =
+      group === 'customers' && action === 'create-transactions'
+        ? { customer_id: 123, body: [{ price: 500 }] }
+        : operation && exampleFor(operation);
     if (input !== undefined) examples.push({ input });
   }
   return {
@@ -274,6 +288,12 @@ export function publicLeafHelp(
     options,
     inputSources: hasComplete || group === 'call' ? completeSources : [],
     examples,
+    ...(customer
+      ? {
+          prerequisite:
+            'Customer features and account permissions are required; availability does not imply authorization.',
+        }
+      : {}),
     ...(group === 'leads' &&
     ['create', 'update'].includes(action) &&
     !examples.some((item) => item.input !== undefined)
@@ -304,7 +324,9 @@ export function publicLeafHelp(
               : group === 'call'
                 ? 'operation-dependent'
                 : 'offline',
-        confirmationRequired: write,
+        confirmationRequired: customer
+          ? write || operation?.metadata.risk.confirmation === 'always'
+          : write,
       },
     ],
   };
@@ -330,5 +352,5 @@ export function renderResourceHelp(
   const example = help.examples[0]?.invocation;
   const composite = help.effects[0]?.type === 'composite-read';
   const inputExample = help.examples.find((item) => item.input !== undefined)?.input;
-  return `Usage: amocli ${path.join(' ')}${argumentsText ? ` ${argumentsText}` : ''} [options]\n${descriptor.summary}\nEffect scope: ${help.effectScope}\n${descriptor.target ? `Short name: ${descriptor.target}\n` : ''}${example ? `Example: ${example}\n` : ''}${inputExample === undefined ? '' : `Example complete input: ${JSON.stringify(inputExample)}\n`}${help.exampleUnavailable ? `${help.exampleUnavailable}\n` : ''}Options:\n${options}\n${help.inputSources.length ? 'Complete input: --input <file>, --input -, or --stdin; cannot be combined with argument flags.\n' : ''}${help.effects[0]?.confirmationRequired ? 'Writes require --confirm; --dry-run validates without dispatch.\n' : ''}${composite ? 'Reads related resources; each page is limited to 32 records.\n' : ''}${group === 'leads' && ['move', 'assign'].includes(action ?? '') ? '--preview reads without writing; a concurrent change may invalidate the comparison.\n' : ''}${help.options.some((option) => option.name === '--all') ? '--all uses at most 100 pages and cannot be combined with --page, complete input or --dry-run. --max-items requires --all.\n' : ''}`;
+  return `Usage: amocli ${path.join(' ')}${argumentsText ? ` ${argumentsText}` : ''} [options]\n${descriptor.summary}\nEffect scope: ${help.effectScope}\n${help.prerequisite ? `${help.prerequisite}\n` : ''}${descriptor.target ? `Short name: ${descriptor.target}\n` : ''}${example ? `Example: ${example}\n` : ''}${inputExample === undefined ? '' : `Example complete input: ${JSON.stringify(inputExample)}\n`}${help.exampleUnavailable ? `${help.exampleUnavailable}\n` : ''}Options:\n${options}\n${help.inputSources.length ? 'Complete input: --input <file>, --input -, or --stdin; cannot be combined with argument flags.\n' : ''}${help.effects[0]?.confirmationRequired ? 'Protected operations require --confirm; --dry-run validates without dispatch.\n' : ''}${composite ? 'Reads related resources; each page is limited to 32 records.\n' : ''}${group === 'leads' && ['move', 'assign'].includes(action ?? '') ? '--preview reads without writing; a concurrent change may invalidate the comparison.\n' : ''}${help.options.some((option) => option.name === '--all') ? '--all uses at most 100 pages and cannot be combined with --page, complete input or --dry-run. --max-items requires --all.\n' : ''}`;
 }

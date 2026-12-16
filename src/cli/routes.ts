@@ -50,6 +50,17 @@ export interface PublicCommandDescriptor {
 }
 
 const actionSummary = (name: string, group: string): string => {
+  if (group === 'customers') {
+    const descriptions: Record<string, string> = {
+      'list-transactions': 'List transactions across the account',
+      'list-customer-transactions': 'List transactions for one customer',
+      'create-transactions': 'Create transactions for one customer',
+      'delete-transaction': 'Delete one customer transaction',
+      'adjust-bonus-points': 'Earn or redeem customer bonus points',
+      'set-mode': 'Enable or switch customer mode',
+    };
+    if (descriptions[name]) return descriptions[name];
+  }
   const verbs: Record<string, string> = {
     get: 'Fetch one',
     list: 'List',
@@ -67,6 +78,7 @@ const actionSummary = (name: string, group: string): string => {
     timeline: 'Read timeline for',
     move: 'Move',
     assign: 'Assign',
+    delete: 'Delete one',
   };
   return `${verbs[name] ?? name} ${group}`;
 };
