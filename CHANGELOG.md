@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Use resource commands for all 160 callable operations, including customers, transactions, files, webhooks and roles.
+- Explore commands offline with `amocli --help --json`. Add `--help --json` to a resource or action to inspect its inputs, examples and confirmation requirements.
+- Pass complete arguments through `--input` or `--stdin` without repeating record IDs on the command line.
+- Help and shell completions now focus on resource commands. Existing `operations`, `ops`, `schema` and `call` invocations still work. See the [migration guide](https://github.com/mxl/amocli/blob/v0.3.0/docs/cli-migration.md).
+
 ## 0.2.0
 
 - Use resource commands for deals, contacts, companies, tasks and account data. Existing scripts can keep using canonical operation IDs.
