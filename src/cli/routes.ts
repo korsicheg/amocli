@@ -30,6 +30,8 @@ export interface PublicCommandDescriptor {
   readonly summary: string;
   readonly kind: 'group' | 'action' | 'utility';
   readonly children?: readonly PublicCommandDescriptor[];
+  /** Internal dispatch target, never serialized into public help. */
+  readonly target?: string;
 }
 
 const actionSummary = (name: string, group: string): string => {
@@ -59,10 +61,11 @@ export const PUBLIC_COMMANDS: readonly PublicCommandDescriptor[] = [
     name,
     summary: `Manage ${name}`,
     kind: 'group' as const,
-    children: Object.keys(actions).map((action) => ({
+    children: Object.entries(actions).map(([action, target]) => ({
       name: action,
       summary: actionSummary(action, name),
       kind: 'action' as const,
+      target,
     })),
   })),
   {

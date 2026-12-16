@@ -1,10 +1,10 @@
 import { COMMAND_ALIASES } from './catalog.js';
-import { DIRECTORY_ROUTES, directoryOptions } from './directories.js';
+import { DIRECTORY_ROUTES } from './directories.js';
 import { TASK_ROUTES } from './tasks.js';
 import { PEOPLE_RESOURCES } from './people.js';
 import type { Registry } from '../registry/types.js';
-import { inputProperties, safePageSize, schemaOptions } from './arguments.js';
 import { PUBLIC_COMMANDS, RESOURCE_ROUTES } from './routes.js';
+import { publicLeafHelp } from './public-help.js';
 
 export type CompletionShell = 'bash' | 'zsh' | 'fish';
 export const COMPLETION_SHELLS = ['bash', 'zsh', 'fish'] as const;
@@ -12,6 +12,16 @@ export const COMPLETION_SHELLS = ['bash', 'zsh', 'fish'] as const;
 // Only publicly accepted commands and flags belong here; aliases come from the catalog.
 export function generateCompletion(shell: CompletionShell, registry: Registry): string {
   const aliases = COMMAND_ALIASES.map(([name]) => name).join(' ');
+  const routeFlags = (group: string, action: string) => {
+    const descriptor = PUBLIC_COMMANDS.find((item) => item.name === group)?.children?.find(
+      (item) => item.name === action,
+    );
+    return descriptor
+      ? publicLeafHelp([group, action], descriptor, registry)
+          .options.map((option) => option.name)
+          .join(' ')
+      : '--help';
+  };
   const leadActions = Object.keys(RESOURCE_ROUTES['leads']!).join(' ');
   const peopleActions = Object.keys(RESOURCE_ROUTES['contacts']!).join(' ');
   const commands = PUBLIC_COMMANDS.map(({ name }) => name).join(' ');
@@ -21,31 +31,31 @@ export function generateCompletion(shell: CompletionShell, registry: Registry): 
   const flags =
     '--input --stdin --dry-run --confirm --human --json --table --plain --fields --no-color --help';
   const call = `${aliases} ${flags}`;
-  const get = `${schemaOptions(registry, 'leads.get', ['--id', '--with']).join(' ')} ${flags}`;
+  const get = routeFlags('leads', 'get');
   const listFlags = (name: string, shortcuts: boolean) => {
-    const properties = inputProperties(registry, name);
-    return `${schemaOptions(registry, name, ['--query', '--page', '--limit', '--with', '--filter', '--order']).join(' ')}${shortcuts && Object.hasOwn(properties, 'filter') ? ' --pipeline --status --responsible' : ''}${Object.hasOwn(properties, 'page') && safePageSize(properties['limit']) !== undefined ? ' --all --max-items' : ''} ${flags}`;
+    void shortcuts;
+    const group = name.split('.')[0]!;
+    return routeFlags(group, 'list');
   };
   const list = listFlags('leads.list', true);
-  const write = `--body --name --price ${flags}`;
-  const update = `--id ${write}`;
-  const batch = `--body ${flags}`;
-  const taskList = `${schemaOptions(registry, 'tasks.list', ['--page', '--limit', '--filter', '--order']).join(' ')} ${flags}`;
-  const taskGet = `--id ${flags}`;
-  const taskUpdate = `--id --body ${flags}`;
-  const move = '--status --preview --dry-run --confirm --help';
-  const assign = '--user --preview --dry-run --confirm --help';
+  const write = routeFlags('leads', 'create');
+  const update = routeFlags('leads', 'update');
+  const batch = routeFlags('leads', 'update-batch');
+  const taskList = routeFlags('tasks', 'list');
+  const taskGet = routeFlags('tasks', 'get');
+  const taskUpdate = routeFlags('tasks', 'update');
+  const move = routeFlags('leads', 'move');
+  const assign = routeFlags('leads', 'assign');
   const describe = `${aliases} --help`;
-  const peopleWrite = `--body --name ${flags}`;
   const fishPeople = PEOPLE_RESOURCES.map(
     (
       group,
     ) => `complete -c amocli -n '__fish_seen_subcommand_from ${group}; and not __fish_seen_subcommand_from ${peopleActions}' -a '${peopleActions} --help'
-complete -c amocli -n '__fish_seen_subcommand_from ${group}; and __fish_seen_subcommand_from get' -a '${get}'
+ complete -c amocli -n '__fish_seen_subcommand_from ${group}; and __fish_seen_subcommand_from get' -a '${routeFlags(group, 'get')}'
 complete -c amocli -n '__fish_seen_subcommand_from ${group}; and __fish_seen_subcommand_from list search' -a '${listFlags(`${group}.list`, false)}'
-complete -c amocli -n '__fish_seen_subcommand_from ${group}; and __fish_seen_subcommand_from create' -a '${peopleWrite}'
-complete -c amocli -n '__fish_seen_subcommand_from ${group}; and __fish_seen_subcommand_from update' -a '--id ${peopleWrite}'
-complete -c amocli -n '__fish_seen_subcommand_from ${group}; and __fish_seen_subcommand_from update-batch' -a '${batch}'`,
+ complete -c amocli -n '__fish_seen_subcommand_from ${group}; and __fish_seen_subcommand_from create' -a '${routeFlags(group, 'create')}'
+ complete -c amocli -n '__fish_seen_subcommand_from ${group}; and __fish_seen_subcommand_from update' -a '${routeFlags(group, 'update')}'
+ complete -c amocli -n '__fish_seen_subcommand_from ${group}; and __fish_seen_subcommand_from update-batch' -a '${routeFlags(group, 'update-batch')}'`,
   ).join('\n');
   const fishDirectories = Object.entries(DIRECTORY_ROUTES)
     .map(
@@ -54,8 +64,8 @@ complete -c amocli -n '__fish_seen_subcommand_from ${group}; and __fish_seen_sub
           actions,
         )
           .map(
-            ([action, alias]) =>
-              `complete -c amocli -n '__fish_seen_subcommand_from ${group}; and __fish_seen_subcommand_from ${action}' -a '${directoryOptions(alias, registry).join(' ')} ${flags}'`,
+            ([action]) =>
+              `complete -c amocli -n '__fish_seen_subcommand_from ${group}; and __fish_seen_subcommand_from ${action}' -a '${routeFlags(group, action)}'`,
           )
           .join('\n')}`,
     )
@@ -67,7 +77,7 @@ complete -c amocli -n 'not __fish_seen_subcommand_from ${commands}' -a '${root}'
 complete -c amocli -n '__fish_seen_subcommand_from ops; and not __fish_seen_subcommand_from list search' -a 'list search --help'
 complete -c amocli -n '__fish_seen_subcommand_from ops; and __fish_seen_subcommand_from list search' -a '${ops}'
 complete -c amocli -n '__fish_seen_subcommand_from leads; and not __fish_seen_subcommand_from ${leadActions}' -a '${leadActions} --help'
-complete -c amocli -n '__fish_seen_subcommand_from leads; and __fish_seen_subcommand_from show contacts tasks notes timeline' -a '--help'
+complete -c amocli -n '__fish_seen_subcommand_from leads; and __fish_seen_subcommand_from show contacts tasks notes timeline' -a '${routeFlags('leads', 'show')}'
 complete -c amocli -n '__fish_seen_subcommand_from leads; and __fish_seen_subcommand_from move' -a '${move}'
 complete -c amocli -n '__fish_seen_subcommand_from leads; and __fish_seen_subcommand_from assign' -a '${assign}'
 complete -c amocli -n '__fish_seen_subcommand_from leads; and __fish_seen_subcommand_from get' -a '${get}'
@@ -76,14 +86,14 @@ complete -c amocli -n '__fish_seen_subcommand_from leads; and __fish_seen_subcom
 complete -c amocli -n '__fish_seen_subcommand_from leads; and __fish_seen_subcommand_from update' -a '${update}'
 complete -c amocli -n '__fish_seen_subcommand_from leads; and __fish_seen_subcommand_from update-batch' -a '${batch}'
 complete -c amocli -n '__fish_seen_subcommand_from notes; and not __fish_seen_subcommand_from add' -a 'add --help'
-complete -c amocli -n '__fish_seen_subcommand_from notes; and __fish_seen_subcommand_from add' -a '--lead --text --dry-run --confirm --help'
+complete -c amocli -n '__fish_seen_subcommand_from notes; and __fish_seen_subcommand_from add' -a '${routeFlags('notes', 'add')}'
 ${fishDirectories}
 complete -c amocli -n '__fish_seen_subcommand_from tasks; and not __fish_seen_subcommand_from ${Object.keys(TASK_ROUTES).join(' ')}' -a '${Object.keys(TASK_ROUTES).join(' ')} --help'
 complete -c amocli -n '__fish_seen_subcommand_from tasks; and __fish_seen_subcommand_from list' -a '${taskList}'
 complete -c amocli -n '__fish_seen_subcommand_from tasks; and __fish_seen_subcommand_from get' -a '${taskGet}'
-complete -c amocli -n '__fish_seen_subcommand_from tasks; and __fish_seen_subcommand_from create update-batch' -a '${batch}'
+complete -c amocli -n '__fish_seen_subcommand_from tasks; and __fish_seen_subcommand_from create update-batch' -a '${routeFlags('tasks', 'create')}'
  complete -c amocli -n '__fish_seen_subcommand_from tasks; and __fish_seen_subcommand_from update' -a '${taskUpdate}'
-complete -c amocli -n '__fish_seen_subcommand_from tasks; and __fish_seen_subcommand_from complete' -a '--result --dry-run --confirm --help'
+complete -c amocli -n '__fish_seen_subcommand_from tasks; and __fish_seen_subcommand_from complete' -a '${routeFlags('tasks', 'complete')}'
 ${fishPeople}
 complete -c amocli -n '__fish_seen_subcommand_from operations; and not __fish_seen_subcommand_from list search describe schema' -a '${operations}'
 complete -c amocli -n '__fish_seen_subcommand_from call' -a '${call}'
@@ -103,10 +113,7 @@ complete -c amocli -n '__fish_seen_subcommand_from completion' -a 'bash zsh fish
         `    ${group})\n      case "$sub" in\n        '') candidates='${Object.keys(actions).join(' ')} --help' ;;\n${Object.entries(
           actions,
         )
-          .map(
-            ([action, alias]) =>
-              `        ${action}) candidates='${directoryOptions(alias, registry).join(' ')} ${flags}' ;;`,
-          )
+          .map(([action]) => `        ${action}) candidates='${routeFlags(group, action)}' ;;`)
           .join('\n')}\n        *) candidates='--help' ;;\n      esac ;;`,
     )
     .join('\n');
@@ -126,7 +133,7 @@ complete -c amocli -n '__fish_seen_subcommand_from completion' -a 'bash zsh fish
     leads)
       case "$sub" in
         '') candidates='${leadActions} --help' ;;
-        show|contacts|tasks|notes|timeline) candidates='--help' ;;
+        show|contacts|tasks|notes|timeline) candidates='${routeFlags('leads', 'show')}' ;;
         move) candidates='${move}' ;;
         assign) candidates='${assign}' ;;
         get) candidates='${get}' ;;
@@ -139,7 +146,7 @@ complete -c amocli -n '__fish_seen_subcommand_from completion' -a 'bash zsh fish
     notes)
       case "$sub" in
         '') candidates='add --help' ;;
-        add) candidates='--lead --text --dry-run --confirm --help' ;;
+        add) candidates='${routeFlags('notes', 'add')}' ;;
         *) candidates='--help' ;;
       esac ;;
 ${directoryCases}
@@ -148,9 +155,9 @@ ${directoryCases}
         '') candidates='${Object.keys(TASK_ROUTES).join(' ')} --help' ;;
         list) candidates='${taskList}' ;;
         get) candidates='${taskGet}' ;;
-        create|update-batch) candidates='${batch}' ;;
+        create|update-batch) candidates='${routeFlags('tasks', 'create')}' ;;
         update) candidates='${taskUpdate}' ;;
-        complete) candidates='--result --dry-run --confirm --help' ;;
+        complete) candidates='${routeFlags('tasks', 'complete')}' ;;
         *) candidates='--help' ;;
       esac ;;
     call) case "$sub" in leads.list) candidates='${list}' ;; leads.get) candidates='${get}' ;; tasks.list) candidates='${taskList}' ;; tasks.get) candidates='${taskGet}' ;; tasks.update) candidates='${taskUpdate}' ;; tasks.create|tasks.update-batch) candidates='${batch}' ;; *) candidates='${call}' ;; esac ;;
@@ -158,11 +165,11 @@ ${PEOPLE_RESOURCES.map(
   (group) => `    ${group})
       case "$sub" in
         '') candidates='${peopleActions} --help' ;;
-        get) candidates='${get}' ;;
+        get) candidates='${routeFlags(group, 'get')}' ;;
         list|search) candidates='${listFlags(`${group}.list`, false)}' ;;
-        create) candidates='${peopleWrite}' ;;
-        update) candidates='--id ${peopleWrite}' ;;
-        update-batch) candidates='${batch}' ;;
+        create) candidates='${routeFlags(group, 'create')}' ;;
+        update) candidates='${routeFlags(group, 'update')}' ;;
+        update-batch) candidates='${routeFlags(group, 'update-batch')}' ;;
         *) candidates='--help' ;;
       esac ;;`,
 ).join('\n')}

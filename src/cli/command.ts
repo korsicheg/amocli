@@ -48,6 +48,7 @@ import {
   schemaOptionHelp,
 } from './arguments.js';
 import { PUBLIC_COMMANDS, RESOURCE_ROUTES } from './routes.js';
+import { publicLeafHelp, renderResourceHelp, resourceFlags } from './public-help.js';
 import { relatedCollection, responseRecord } from './related-response.js';
 
 export const CLI_EXIT_CODES = Object.freeze({
@@ -560,7 +561,7 @@ function parseCall(
     safePageSize(properties['limit']) !== undefined;
   const supported = (flags: readonly string[]) =>
     schemaOptions(registry, operationName ?? '', flags);
-  const values = supportsGet
+  let values = supportsGet
     ? new Set([...CALL_VALUES, ...supported([...GET_VALUES])])
     : supportsList
       ? new Set(
@@ -590,11 +591,16 @@ function parseCall(
                 ],
           )
         : CALL_VALUES;
-  const parsed = parseOptionTokens(
-    args,
-    canPaginate ? new Set([...CALL_FLAGS, '--all']) : CALL_FLAGS,
-    values,
-  );
+  let flags = canPaginate ? new Set([...CALL_FLAGS, '--all']) : CALL_FLAGS;
+  if (resourceOperation !== undefined) {
+    const [group, action] = resourceOperation.split('.');
+    if (group && action) {
+      const shared = resourceFlags(group, search ? 'search' : action, resourceOperation, registry);
+      values = new Set(shared.values);
+      flags = new Set(shared.flags);
+    }
+  }
+  const parsed = parseOptionTokens(args, flags, values);
   if ('exitCode' in parsed) return parsed;
   if (search && !Object.hasOwn(properties, 'query'))
     return failure('Search is not supported by this operation');
@@ -794,9 +800,11 @@ function parseDirectoryCall(
   registry: Registry,
 ): CliResult | ParsedCommand {
   const selectors = DIRECTORY_SELECTORS[alias]!;
-  const allowed = new Set([...CALL_VALUES, ...directoryOptions(alias, registry)]);
+  const [group, action] = alias.split('.');
+  const shared = resourceFlags(group!, action!, alias, registry);
+  const allowed = new Set(shared.values);
   const properties = inputProperties(registry, alias);
-  const parsed = parseOptionTokens(args, CALL_FLAGS, allowed);
+  const parsed = parseOptionTokens(args, new Set(shared.flags), allowed);
   if ('exitCode' in parsed) return parsed;
   const positionals = resource ? parsed.positionals : parsed.positionals.slice(1);
   if (
@@ -911,7 +919,9 @@ function parseCommand(args: readonly string[], registry: Registry): CliResult | 
   if (routes !== undefined) {
     const action = args[1];
     if (action === undefined) return failure(`${command} command is required`);
-    const operation = routes[action];
+    const operation = PUBLIC_COMMANDS.find((item) => item.name === command)?.children?.find(
+      (item) => item.name === action,
+    )?.target;
     if (operation === undefined)
       return unknownPath(`${command} command`, action, Object.keys(routes));
     if (
@@ -1069,6 +1079,21 @@ function contextHelp(path: readonly string[], registry: Registry): CliResult {
   if (path.some((part) => part.length > 2048) || path.length > 16)
     return failure('Help path exceeds the safe size limit');
   const [command, subcommand, operationId, ...extra] = path;
+  if (command && subcommand && PUBLIC_COMMANDS.find((item) => item.name === command)?.children) {
+    const descriptor = PUBLIC_COMMANDS.find((item) => item.name === command)?.children?.find(
+      (item) => item.name === subcommand,
+    );
+    if (
+      descriptor &&
+      (descriptor.target || command === 'notes') &&
+      operationId === undefined &&
+      extra.length === 0
+    )
+      return {
+        exitCode: 0,
+        stdout: renderResourceHelp([command, subcommand], descriptor, registry),
+      };
+  }
   if (command === 'ops') {
     if (subcommand === undefined)
       return { exitCode: 0, stdout: 'Usage: amocli ops <list|search>\n' };
@@ -1081,7 +1106,11 @@ function contextHelp(path: readonly string[], registry: Registry): CliResult {
     };
   }
   if (command === 'notes') {
-    if (subcommand === undefined) return { exitCode: 0, stdout: 'Usage: amocli notes <add>\n' };
+    if (subcommand === undefined)
+      return {
+        exitCode: 0,
+        stdout: `Usage: amocli notes <add>\n${(PUBLIC_COMMANDS.find((item) => item.name === 'notes')?.children ?? []).map((item) => `  ${item.name}  ${item.summary}`).join('\n')}\n`,
+      };
     if (subcommand !== 'add') return unknownPath('notes command', subcommand, ['add']);
     if (operationId !== undefined) return failure('Unexpected arguments');
     return {
@@ -1095,7 +1124,7 @@ function contextHelp(path: readonly string[], registry: Registry): CliResult {
     if (subcommand === undefined)
       return {
         exitCode: 0,
-        stdout: `Usage: amocli ${command} <${Object.keys(routes).join('|')}>\n`,
+        stdout: `Usage: amocli ${command} <${Object.keys(routes).join('|')}>\n${(PUBLIC_COMMANDS.find((item) => item.name === command)?.children ?? []).map((item) => `  ${item.name}  ${item.summary}`).join('\n')}\n`,
       };
     const operation = routes[subcommand];
     if (operation === undefined)
@@ -1211,7 +1240,8 @@ function operationHelp(command: string, id: string | undefined, registry: Regist
       schema.properties !== null
         ? Object.keys(schema.properties).filter((name) => GET_VALUES.has(`--${name}`))
         : [];
-    details = `\nOperation: ${operation.metadata.id.slice(0, 1024)}\n${alias ? `Short name: ${alias.slice(0, 128)}\n` : ''}${(operation.metadata.title ?? '').slice(0, 1024)}\nRequired executor inputs: ${required.slice(0, 2048)}\n${properties
+    const legacy = command === 'call' || command === 'schema' || command.startsWith('operations ');
+    details = `\n${legacy ? `Operation: ${operation.metadata.id.slice(0, 1024)}\n` : ''}${alias ? `Short name: ${alias.slice(0, 128)}\n` : ''}${(operation.metadata.title ?? '').slice(0, 1024)}\nRequired ${legacy ? 'executor ' : ''}inputs: ${required.slice(0, 2048)}\n${properties
       .map((name) => `  --${name}`)
       .join('\n')
       .slice(0, 2048)}\n`;
@@ -2361,7 +2391,11 @@ function runOffline(command: ParsedCommand | CliResult, registry: Registry): Cli
     const operation = operationValidation(command, registry);
     if ('exitCode' in operation) return operation;
   }
-  if (command.kind === 'help') return { exitCode: CLI_EXIT_CODES.SUCCESS, stdout: HELP_TEXT };
+  if (command.kind === 'help')
+    return {
+      exitCode: CLI_EXIT_CODES.SUCCESS,
+      stdout: `${HELP_TEXT}\nResources and utilities:\n${PUBLIC_COMMANDS.map(({ name, summary }) => `  ${name}  ${summary}`).join('\n')}\n`,
+    };
   if (command.kind === 'version')
     return { exitCode: CLI_EXIT_CODES.SUCCESS, stdout: `${formatVersion()}\n` };
   if (command.kind === 'status')
@@ -2392,6 +2426,11 @@ function jsonHelp(args: readonly string[], registry: Registry): CliResult | unde
   if ('exitCode' in command) return jsonResult(command, true);
   if (command.kind !== 'help' && command.kind !== 'context-help') return undefined;
   const path = command.kind === 'help' ? [] : command.path;
+  if (
+    (['call', 'schema'].includes(path[0] ?? '') && path.length > 1) ||
+    (path[0] === 'operations' && ['describe', 'schema'].includes(path[1] ?? '') && path.length > 2)
+  )
+    return undefined;
   if (path.some((part) => part.length > 2048) || path.length > 16)
     return jsonResult(failure('Help path exceeds the safe size limit'), true);
   let candidates = PUBLIC_COMMANDS;
@@ -2410,66 +2449,6 @@ function jsonHelp(args: readonly string[], registry: Registry): CliResult | unde
     candidates = descriptor.children ?? [];
   }
   const kind = descriptor?.kind ?? 'root';
-  const [group, action] = path;
-  const target = group && action ? RESOURCE_ROUTES[group]?.[action] : undefined;
-  const composite =
-    group === 'leads' && ['show', 'contacts', 'tasks', 'notes', 'timeline'].includes(action ?? '');
-  const special =
-    composite ||
-    (group === 'leads' && ['move', 'assign'].includes(action ?? '')) ||
-    (group === 'tasks' && action === 'complete') ||
-    group === 'notes';
-  const human = path.length ? contextHelp(path, registry) : undefined;
-  if (human && human.exitCode !== 0) return jsonResult(human, true);
-  const flags = [...new Set(human?.stdout?.match(/--[a-z][a-z-]*/g) ?? [])];
-  const properties = inputProperties(registry, target);
-  const positionals =
-    group &&
-    action &&
-    (action === 'get' ||
-      action === 'update' ||
-      composite ||
-      action === 'complete' ||
-      action === 'move' ||
-      action === 'assign')
-      ? [
-          {
-            name: 'id',
-            type: 'integer',
-            minimum: 1,
-            required: true,
-            conflicts: ['--id', '--input', '--stdin'],
-          },
-        ]
-      : action === 'search'
-        ? [{ name: 'query', type: 'string', required: true, conflicts: ['--query'] }]
-        : [];
-  const options = flags.map((name) => {
-    const schema = properties[name.slice(2).replaceAll('-', '_')];
-    const shape = typeof schema === 'object' && schema !== null ? schema : {};
-    return {
-      name,
-      type: typeof shape.type === 'string' ? shape.type : 'string',
-      required:
-        (group === 'tasks' && action === 'complete' && name === '--result') ||
-        (group === 'notes' && ['--lead', '--text'].includes(name)) ||
-        (group === 'leads' &&
-          ((action === 'move' && name === '--status') ||
-            (action === 'assign' && name === '--user'))),
-      ...(typeof shape.minimum === 'number' ? { minimum: shape.minimum } : {}),
-      ...(typeof shape.maximum === 'number' ? { maximum: shape.maximum } : {}),
-    };
-  });
-  const write = [
-    'create',
-    'create-complex',
-    'update',
-    'update-batch',
-    'move',
-    'assign',
-    'complete',
-    'add',
-  ].includes(action ?? '');
   const document = {
     version: 1,
     path,
@@ -2477,18 +2456,7 @@ function jsonHelp(args: readonly string[], registry: Registry): CliResult | unde
     kind,
     ...(kind === 'root' || kind === 'group'
       ? { commands: candidates.map(({ name, summary }) => ({ name, summary })) }
-      : {
-          arguments: positionals,
-          options,
-          inputSources: target && !special ? ['--input', '--stdin'] : [],
-          examples: [],
-          effects: [
-            {
-              type: composite ? 'composite-read' : write ? 'write' : 'read',
-              confirmationRequired: write,
-            },
-          ],
-        }),
+      : publicLeafHelp(path, descriptor!, registry)),
   };
   return { exitCode: 0, stdout: boundedJson(document) };
 }

@@ -1,0 +1,302 @@
+import type { JsonSchema, Registry } from '../registry/types.js';
+import { inputProperties, safePageSize, schemaOptions } from './arguments.js';
+import { DIRECTORY_SELECTORS, directoryOptions } from './directories.js';
+import type { PublicCommandDescriptor } from './routes.js';
+
+export interface PublicInput {
+  readonly name: string;
+  readonly type: string;
+  readonly required: boolean;
+  readonly minimum?: number;
+  readonly maximum?: number;
+  readonly enum?: readonly unknown[];
+  readonly conflicts?: readonly string[];
+  readonly requires?: readonly string[];
+  readonly requiredUnless?: readonly string[];
+}
+export interface PublicLeafHelp {
+  readonly arguments: readonly PublicInput[];
+  readonly options: readonly PublicInput[];
+  readonly inputSources: readonly string[];
+  readonly examples: readonly { readonly invocation: string }[];
+  readonly effects: readonly { readonly type: string; readonly confirmationRequired: boolean }[];
+}
+
+const completeSources = ['--input', '--stdin'];
+const outputModes = ['--json', '--table', '--plain'];
+
+function field(
+  name: string,
+  schema: JsonSchema | undefined,
+  extra: Partial<PublicInput> = {},
+): PublicInput {
+  const shape = typeof schema === 'object' && schema !== null ? schema : {};
+  return {
+    name,
+    type: typeof shape.type === 'string' ? shape.type : 'string',
+    required: false,
+    ...(typeof shape.minimum === 'number' ? { minimum: shape.minimum } : {}),
+    ...(typeof shape.maximum === 'number' ? { maximum: shape.maximum } : {}),
+    ...(Array.isArray(shape.enum) ? { enum: shape.enum } : {}),
+    ...extra,
+  };
+}
+
+/** Flags accepted by a resource route, shared with parsing and completion. */
+export function resourceFlags(
+  group: string,
+  action: string,
+  target: string,
+  registry: Registry,
+): { values: string[]; flags: string[] } {
+  const properties = inputProperties(registry, target);
+  const supports = (names: string[]) => schemaOptions(registry, target, names);
+  const composite =
+    group === 'leads' && ['show', 'contacts', 'tasks', 'notes', 'timeline'].includes(action);
+  if (composite) return { values: [], flags: [] };
+  if (group === 'leads' && ['move', 'assign'].includes(action))
+    return {
+      values: [action === 'move' ? '--status' : '--user'],
+      flags: ['--preview', '--dry-run', '--confirm'],
+    };
+  if (group === 'tasks' && action === 'complete')
+    return { values: ['--result'], flags: ['--dry-run', '--confirm'] };
+  const flags = ['--stdin', '--dry-run', '--confirm', '--human'];
+  let values = ['--input'];
+  if (DIRECTORY_SELECTORS[target]) values = [...values, ...directoryOptions(target, registry)];
+  else if (action === 'get') values = [...values, ...supports(['--id', '--with'])];
+  else if (action === 'list' || action === 'search') {
+    values = [
+      ...values,
+      ...supports(
+        group === 'tasks'
+          ? ['--page', '--limit', '--filter', '--order']
+          : ['--query', '--page', '--limit', '--with', '--filter', '--order'],
+      ),
+    ];
+    if (group === 'leads' && Object.hasOwn(properties, 'filter'))
+      values.push('--pipeline', '--status', '--responsible');
+    if (
+      group !== 'tasks' &&
+      Object.hasOwn(properties, 'page') &&
+      safePageSize(properties['limit']) !== undefined
+    ) {
+      flags.push('--all');
+      values.push('--max-items');
+    }
+  } else {
+    values = [...values, ...supports(['--body', ...(action === 'update' ? ['--id'] : [])])];
+    if (group !== 'tasks' && action !== 'update-batch' && Object.hasOwn(properties, 'body'))
+      values.push('--name', ...(group === 'leads' ? ['--price'] : []));
+  }
+  return { values, flags };
+}
+
+export function publicLeafHelp(
+  path: readonly string[],
+  descriptor: PublicCommandDescriptor,
+  registry: Registry,
+): PublicLeafHelp {
+  const [group = '', action = ''] = path;
+  const target = descriptor.target;
+  const properties = inputProperties(registry, target);
+  const composite =
+    group === 'leads' && ['show', 'contacts', 'tasks', 'notes', 'timeline'].includes(action);
+  const special =
+    composite ||
+    (group === 'leads' && ['move', 'assign'].includes(action)) ||
+    (group === 'tasks' && action === 'complete') ||
+    group === 'notes';
+  const write = [
+    'create',
+    'create-complex',
+    'update',
+    'update-batch',
+    'move',
+    'assign',
+    'complete',
+    'add',
+  ].includes(action);
+  const selectors =
+    target && DIRECTORY_SELECTORS[target]
+      ? DIRECTORY_SELECTORS[target]
+      : action === 'search'
+        ? ['query']
+        : ['get', 'update'].includes(action) ||
+            composite ||
+            ['move', 'assign', 'complete'].includes(action)
+          ? ['id']
+          : [];
+  const hasComplete = !!target && !special;
+  const args = selectors.map((name) =>
+    field(name, properties[name], {
+      required: true,
+      ...(name === 'id' || name.endsWith('_id') ? { type: 'integer', minimum: 1 } : {}),
+      conflicts: [`--${name.replaceAll('_', '-')}`, ...(hasComplete ? completeSources : [])],
+      ...(name === 'query'
+        ? { requiredUnless: ['--query'] }
+        : hasComplete
+          ? { requiredUnless: completeSources }
+          : {}),
+    }),
+  );
+  let spec = target
+    ? resourceFlags(group, action, target, registry)
+    : { values: [] as string[], flags: [] as string[] };
+  if (group === 'notes') spec = { values: ['--lead', '--text'], flags: ['--dry-run', '--confirm'] };
+  if (group === 'ops')
+    spec = { values: ['--query', '--family', '--page'], flags: ['--dispatchable'] };
+  if (group === 'operations' && action === 'search') spec = { values: ['--query'], flags: [] };
+  if ((group === 'operations' && ['schema', 'describe'].includes(action)) || group === 'schema')
+    spec = { values: [], flags: ['--required', '--input-only', '--example'] };
+  if (group === 'call')
+    spec = { values: ['--input'], flags: ['--stdin', '--dry-run', '--confirm', '--human'] };
+  if ((group === 'ops' || group === 'operations') && action === 'search')
+    args.push(
+      field('query', undefined, {
+        required: true,
+        conflicts: ['--query'],
+        requiredUnless: ['--query'],
+      }),
+    );
+  if (
+    (group === 'operations' && ['schema', 'describe'].includes(action)) ||
+    group === 'schema' ||
+    group === 'call'
+  )
+    args.push(field('operation-id', undefined, { required: true }));
+  if (group === 'completion')
+    args.push(field('shell', undefined, { required: true, enum: ['bash', 'zsh', 'fish'] }));
+  const options = [...spec.values, ...spec.flags].map((name) => {
+    const key = name.slice(2).replaceAll('-', '_');
+    const isFlag = spec.flags.includes(name);
+    const conflicts =
+      name === '--input'
+        ? ['--stdin', ...spec.values.filter((value) => value !== '--input'), ...selectors]
+        : name === '--stdin'
+          ? ['--input', ...spec.values.filter((value) => value !== '--input'), ...selectors]
+          : name === '--all'
+            ? ['--page', '--input', '--stdin', '--dry-run']
+            : name === '--body'
+              ? [
+                  ...['--name', '--price'].filter((flag) => spec.values.includes(flag)),
+                  ...(hasComplete ? completeSources : []),
+                ]
+              : name === '--preview'
+                ? ['--dry-run', '--confirm']
+                : name === '--human'
+                  ? outputModes
+                  : hasComplete && name !== '--input' && !isFlag
+                    ? [
+                        ...completeSources,
+                        ...(['--name', '--price'].includes(name) ? ['--body'] : []),
+                        ...(selectors.includes(key) ? [key] : []),
+                      ]
+                    : [];
+    return field(name, properties[key], {
+      ...(isFlag ? { type: 'boolean' } : {}),
+      ...(['--lead', '--status', '--user', '--pipeline', '--responsible', '--max-items'].includes(
+        name,
+      )
+        ? { type: 'integer', minimum: 1, maximum: Number.MAX_SAFE_INTEGER }
+        : {}),
+      ...(group === 'ops' && name === '--page'
+        ? { type: 'integer', minimum: 1, maximum: Math.floor(Number.MAX_SAFE_INTEGER / 50) + 1 }
+        : {}),
+      ...(name === '--price'
+        ? { type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER }
+        : {}),
+      required:
+        (group === 'notes' && ['--lead', '--text'].includes(name)) ||
+        (group === 'tasks' && action === 'complete' && name === '--result') ||
+        (group === 'leads' &&
+          ((action === 'move' && name === '--status') ||
+            (action === 'assign' && name === '--user'))),
+      ...(conflicts.length ? { conflicts } : {}),
+      ...(name === '--max-items'
+        ? { requires: ['--all'] }
+        : name === '--status' && action === 'list'
+          ? { requires: ['--pipeline'] }
+          : {}),
+    });
+  });
+  const projection =
+    target &&
+    /^(leads|contacts|companies|tasks|users|pipelines|statuses|fields)\.(list|get)$/.test(target) &&
+    !special;
+  options.push(
+    field('--help', undefined, { type: 'boolean' }),
+    field('--json', undefined, { type: 'boolean', conflicts: ['--table', '--plain', '--human'] }),
+  );
+  if (projection)
+    options.push(
+      ...['--table', '--plain'].map((name) =>
+        field(name, undefined, {
+          type: 'boolean',
+          conflicts: [...outputModes.filter((other) => other !== name), '--human'],
+        }),
+      ),
+      field('--fields', undefined),
+    );
+  if ((target && !special) || group === 'call')
+    options.push(field('--no-color', undefined, { type: 'boolean' }));
+  let example =
+    group === 'completion'
+      ? 'bash'
+      : selectors
+          .map((name) => (name === 'entity_type' ? 'leads' : name === 'query' ? 'example' : '123'))
+          .join(' ');
+  if (group === 'notes') example = '--lead 123 --text "Example" --confirm';
+  else if (group === 'tasks' && action === 'complete') example = '123 --result "Done" --confirm';
+  else if (group === 'leads' && ['move', 'assign'].includes(action))
+    example = `123 ${action === 'move' ? '--status' : '--user'} 456 --confirm`;
+  else if (write) example = '--input args.json --confirm';
+  else if ((group === 'ops' || group === 'operations') && action === 'search') example = 'leads';
+  const examples =
+    ['call', 'schema'].includes(group) ||
+    (group === 'operations' && ['describe', 'schema'].includes(action))
+      ? []
+      : [{ invocation: `amocli ${path.join(' ')}${example ? ` ${example}` : ''}` }];
+  return {
+    arguments: args,
+    options,
+    inputSources: hasComplete || group === 'call' ? completeSources : [],
+    examples,
+    effects: [
+      {
+        type: composite
+          ? 'composite-read'
+          : write
+            ? 'write'
+            : target
+              ? 'read'
+              : group === 'call'
+                ? 'operation-dependent'
+                : 'offline',
+        confirmationRequired: write,
+      },
+    ],
+  };
+}
+
+export function renderResourceHelp(
+  path: readonly string[],
+  descriptor: PublicCommandDescriptor,
+  registry: Registry,
+): string {
+  const help = publicLeafHelp(path, descriptor, registry);
+  const [group, action] = path;
+  const argumentsText = help.arguments.map((argument) => `<${argument.name}>`).join(' ');
+  const options = help.options
+    .map((option) => {
+      const bounds =
+        option.minimum !== undefined && option.maximum !== undefined
+          ? `${option.minimum}-${option.maximum}`
+          : option.type;
+      return `  ${option.name}${option.type === 'boolean' ? '' : ` <${bounds}>`}${option.required ? ' (required)' : ''}`;
+    })
+    .join('\n');
+  const example = help.examples[0]?.invocation;
+  const composite = help.effects[0]?.type === 'composite-read';
+  return `Usage: amocli ${path.join(' ')}${argumentsText ? ` ${argumentsText}` : ''} [options]\n${descriptor.summary}\n${descriptor.target ? `Short name: ${descriptor.target}\n` : ''}${example ? `Example: ${example}\n` : ''}Options:\n${options}\n${help.inputSources.length ? 'Complete input: --input <file>, --input -, or --stdin; cannot be combined with argument flags.\n' : ''}${help.effects[0]?.confirmationRequired ? 'Writes require --confirm; --dry-run validates without dispatch.\n' : ''}${composite ? 'Reads related resources; each page is limited to 32 records.\n' : ''}${group === 'leads' && ['move', 'assign'].includes(action ?? '') ? '--preview reads without writing; a concurrent change may invalidate the comparison.\n' : ''}${help.options.some((option) => option.name === '--all') ? '--all uses at most 100 pages and cannot be combined with --page, complete input or --dry-run. --max-items requires --all.\n' : ''}`;
+}
