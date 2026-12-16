@@ -5,6 +5,7 @@ import { generatedRegistry } from '../../src/registry/index.js';
 import { RESOURCE_ROUTES } from '../../src/cli/routes.js';
 import { COMMAND_ALIASES } from '../../src/cli/catalog.js';
 import { runCli } from '../../src/cli/command.js';
+import { recordingExecutor } from './fixtures/recording-executor.js';
 import { OperationIdSchema } from '../../src/contracts/index.js';
 import { validateJsonValue } from '../../src/registry/validator.js';
 import { ADMINISTRATION_ROUTES } from '../../src/cli/route-families/administration.js';
@@ -34,6 +35,9 @@ it('records route and canonical calls found through the public help tree', async
     const path = queue.shift()!;
     const help = JSON.parse(runCli([...path, '--help', '--json']).stdout ?? '') as {
       commands?: { name: string }[];
+      completeInputSelectors?: { name: string; required: boolean }[];
+      examples?: { input?: unknown }[];
+      exampleUnavailable?: string;
     };
     if (help.commands) {
       for (const command of help.commands) queue.push([...path, command.name]);
@@ -46,18 +50,23 @@ it('records route and canonical calls found through the public help tree', async
     expect(id, `unmapped route ${path.join(' ')}`).toBeDefined();
     if (!id) throw new Error(`Unmapped route: ${path.join(' ')}`);
     expect(effective, `unexpected target ${path.join(' ')}`).toContain(id);
-    const calls: unknown[] = [];
-    const executor = {
-      execute: (request: unknown) => {
-        calls.push(request);
-        return Promise.resolve({
-          version: 1 as const,
-          operationId: OperationIdSchema.parse(id),
-          outcome: 'success' as const,
-          value: {},
-        });
-      },
-    };
+    const schema = registry.operations[id]!.request.inputSchema;
+    if (typeof schema === 'object' && schema.properties && typeof schema.properties === 'object') {
+      expect(
+        help.completeInputSelectors?.map(({ name }) => name),
+        path.join(' '),
+      ).toEqual(Object.keys(schema.properties));
+      for (const field of help.completeInputSelectors ?? []) {
+        expect(field.required, `${path.join(' ')} ${field.name}`).toBe(
+          Array.isArray(schema.required) && schema.required.includes(field.name),
+        );
+      }
+    }
+    const synthetic = help.examples?.find((item) => item.input !== undefined)?.input;
+    if (synthetic !== undefined)
+      expect(validateJsonValue(synthetic, schema).success, path.join(' ')).toBe(true);
+    else expect(help.exampleUnavailable, path.join(' ')).toBeTruthy();
+    const { calls, executor } = recordingExecutor();
     const key = `${group}.${action}`;
     const member = (routes: readonly (readonly string[])[]) =>
       routes.some(([g, a]) => g === group && a === action);

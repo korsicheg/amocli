@@ -112,7 +112,16 @@ const actionSummary = (name: string, group: string): string => {
     close: 'Close',
     continue: 'Continue',
   };
-  return `${verbs[name] ?? name} ${group}${group === 'ai-agents' ? ' (requires the AI agents account feature and access)' : ''}`;
+  const singular =
+    (
+      { leads: 'lead', contacts: 'contact', companies: 'company', tasks: 'task' } as Record<
+        string,
+        string
+      >
+    )[group] ?? group;
+  const subject = ['get', 'update'].includes(name) ? singular : group;
+  if (name === 'create-complex') return `Create ${group} with related records`;
+  return `${verbs[name] ?? name} ${subject}${group === 'ai-agents' ? ' (requires the AI agents account feature and access)' : ''}`;
 };
 
 const groupSummary = (name: string): string => {
@@ -157,4 +166,13 @@ export function discoveryCommands(complete: boolean): readonly PublicCommandDesc
   return complete
     ? PUBLIC_COMMANDS.filter(({ name }) => !LEGACY_DISCOVERY.has(name))
     : PUBLIC_COMMANDS;
+}
+
+export function findPublicDescriptor(
+  group: string,
+  action: string,
+): PublicCommandDescriptor | undefined {
+  return PUBLIC_COMMANDS.find((item) => item.name === group)?.children?.find(
+    (item) => item.name === action,
+  );
 }

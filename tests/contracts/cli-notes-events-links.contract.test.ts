@@ -1,6 +1,7 @@
 import { activityInputFor } from './fixtures/activityInputFor.js';
 import { describe, expect, it } from 'vitest';
 import { runCli } from '../../src/cli/command.js';
+import { classifyConfirmation } from '../../src/confirmation/index.js';
 import { ACTIVITY_LINK_ROUTES } from '../../src/cli/route-families/activity-links.js';
 import { errorResult, ERROR_CODES, OperationIdSchema } from '../../src/contracts/index.js';
 import { executorError } from '../../src/executor/index.js';
@@ -63,10 +64,11 @@ describe('notes, events and links routes', () => {
         effects: { type: string; confirmationRequired: boolean }[];
       };
       expect(help.inputSources).toContain('--input');
-      const isWrite = registry.operations[id]!.metadata.method !== 'GET';
+      const operation = registry.operations[id]!;
+      const isWrite = operation.metadata.risk.effect !== 'read';
       expect(help.effects[0]).toMatchObject({
         type: isWrite ? 'write' : 'read',
-        confirmationRequired: isWrite,
+        confirmationRequired: classifyConfirmation(operation).required,
       });
     }
   });

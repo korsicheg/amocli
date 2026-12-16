@@ -123,6 +123,7 @@ describe('public JSON help', () => {
       expect(first.stderr ?? '').toBe('');
       expect(second).toEqual(first);
       expect(Buffer.byteLength(first.stdout ?? '')).toBeLessThan(65536);
+      expect(first.stdout, path.join(' ')).not.toContain('--human');
       const help = JSON.parse(first.stdout ?? '') as Help;
       expect(help.path).toEqual(path);
       if (help.commands)
@@ -133,6 +134,13 @@ describe('public JSON help', () => {
       else
         for (const key of ['arguments', 'options', 'inputSources', 'examples', 'effects'] as const)
           expect(Array.isArray(help[key]), `${path.join(' ')} ${key}`).toBe(true);
+    }
+  });
+  it('does not suggest hidden commands for unknown help paths', () => {
+    for (const flags of [['--help'], ['--help', '--json']]) {
+      const result = runCli(['schem', ...flags]);
+      expect(result.exitCode).toBe(2);
+      expect(result.stderr).not.toMatch(/Did you mean.*\b(schema|ops|operations|call)\b/i);
     }
   });
   it('discovers the root offline in either flag order', async () => {

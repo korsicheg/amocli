@@ -5,10 +5,11 @@ import { UNSORTED_SOURCES_ROUTES } from '../../src/cli/route-families/unsorted-s
 import { generatedRegistry } from '../../src/registry/index.js';
 import { composeOperationRegistry } from '../../src/operations/index.js';
 import { validateJsonValue } from '../../src/registry/validator.js';
-import { OperationIdSchema } from '../../src/contracts/index.js';
+import { recordingExecutor } from './fixtures/recording-executor.js';
 import { routeCoverage } from '../../src/cli/route-coverage.js';
 import { createSingleAccountConfig } from '../../src/account/index.js';
 import { createOperationExecutor } from '../../src/executor/index.js';
+import { classifyConfirmation } from '../../src/confirmation/index.js';
 
 it('matches canonical calls for every effective family operation using complete synthetic input', async () => {
   const registry = composeOperationRegistry(generatedRegistry);
@@ -30,18 +31,7 @@ it('matches canonical calls for every effective family operation using complete 
       validateJsonValue(input, registry.operations[id]!.request.inputSchema),
       name,
     ).toMatchObject({ success: true });
-    const calls: unknown[] = [];
-    const executor = {
-      execute: (request: unknown) => {
-        calls.push(request);
-        return Promise.resolve({
-          version: 1 as const,
-          operationId: OperationIdSchema.parse(id),
-          outcome: 'success' as const,
-          value: {},
-        });
-      },
-    };
+    const { calls, executor } = recordingExecutor();
     const readFile = () => Promise.resolve(JSON.stringify(input));
     const route = await runCli([group, action, '--input', 'synthetic.json', '--confirm'], {
       executor,
@@ -55,7 +45,7 @@ it('matches canonical calls for every effective family operation using complete 
     expect(route.exitCode, name).toBe(0);
     expect(calls[0], name).toMatchObject({ operationId: id, arguments: input });
     expect(calls[0], name).toEqual(calls[1]);
-    if (!id.includes('"GET"')) {
+    if (classifyConfirmation(registry.operations[id]!).required) {
       const dryRoute = await runCli([group, action, '--input', 'synthetic.json', '--dry-run'], {
         executor,
         readFile,

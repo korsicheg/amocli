@@ -73,7 +73,11 @@ describe('fields, catalogs and tags routes', () => {
       arguments: unknown[];
     };
     expect(help.arguments).toEqual([]);
-    expect(help.completeInputSelectors.map(({ name }) => name)).toEqual(['catalog_id', 'id']);
+    expect(help.completeInputSelectors.map(({ name }) => name)).toEqual([
+      'catalog_id',
+      'id',
+      'with',
+    ]);
     expect(runCli(['field-groups', 'list', '--help']).stdout).toContain('entity_type');
     expect(runCli(['catalog-elements', 'get', '--help']).stdout).toContain('catalog_id');
     for (const shell of ['bash', 'zsh', 'fish']) {

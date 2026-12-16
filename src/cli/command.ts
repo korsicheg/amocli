@@ -47,7 +47,12 @@ import {
   schemaOptions,
   schemaOptionHelp,
 } from './arguments.js';
-import { discoveryCommands, PUBLIC_COMMANDS, RESOURCE_ROUTES } from './routes.js';
+import {
+  discoveryCommands,
+  findPublicDescriptor,
+  PUBLIC_COMMANDS,
+  RESOURCE_ROUTES,
+} from './routes.js';
 import { hasCompleteRouteCoverage } from './route-coverage.js';
 import { publicLeafHelp, renderResourceHelp, resourceFlags } from './public-help.js';
 import { relatedCollection, responseRecord } from './related-response.js';
@@ -131,13 +136,11 @@ Exit codes:
 
 function visibleHelp(registry: Registry): string {
   if (!hasCompleteRouteCoverage(registry)) return HELP_TEXT;
-  return HELP_TEXT.replace(
-    / {2}ops list[^\n]*\n(?: {2}ops search[^\n]*\n)?\s+\[--family[^\n]*\n(?: {2}operations[^\n]*\n)* {2}schema[^\n]*\n {2}call[^\n]*\n/,
-    '',
-  )
-    .replace(/^ {2}--human[^\n]*\n/m, '')
-    .replace(/^ {2}--status\s+Show offline runtime status\n/m, '')
-    .replace('Call options:', 'Input and output options:');
+  return `Usage: amocli <command> [options]\n\nCommands:\n${discoveryCommands(true)
+    .map(({ name, summary }) => `  ${name}  ${summary}`)
+    .join(
+      '\n',
+    )}\n\nOptions:\n  -h, --help  Show help\n  -v, --version  Show version\n\nDefault output is deterministic JSON. Use --dry-run to review writes before confirmation.\n`;
 }
 
 const GLOBAL_OPTIONS = new Map([
@@ -200,6 +203,7 @@ type ParsedCommand =
       readonly dryRun: boolean;
       readonly confirmationProvided: boolean;
       readonly human: boolean;
+      readonly search?: boolean;
       readonly pagination?: { readonly maxItems?: number; readonly collection: string };
     };
 
@@ -682,7 +686,7 @@ function parseCall(
     normalized = {};
     const query = positionalQuery ?? parsed.values.get('--query');
     if (query !== undefined) {
-      if (!query) return failure('Search query cannot be empty');
+      if (!query.trim()) return failure('Search query cannot be empty');
       normalized['query'] = query;
     }
     for (const name of ['page', 'limit'] as const) {
@@ -802,6 +806,7 @@ function parseCall(
     operationId,
     input,
     ...(normalized === undefined ? {} : { arguments: normalized }),
+    ...(search ? { search: true } : {}),
     dryRun: parsed.flags.has('--dry-run'),
     confirmationProvided: parsed.flags.has('--confirm'),
     human: parsed.flags.has('--human'),
@@ -943,9 +948,7 @@ function parseCommand(args: readonly string[], registry: Registry): CliResult | 
   if (routes !== undefined) {
     const action = args[1];
     if (action === undefined) return failure(`${command} command is required`);
-    const operation = PUBLIC_COMMANDS.find((item) => item.name === command)?.children?.find(
-      (item) => item.name === action,
-    )?.target;
+    const operation = findPublicDescriptor(command, action)?.target;
     if (operation === undefined)
       return unknownPath(`${command} command`, action, Object.keys(routes));
     if (
@@ -1098,9 +1101,7 @@ function contextHelp(path: readonly string[], registry: Registry): CliResult {
     return failure('Help path exceeds the safe size limit');
   const [command, subcommand, operationId, ...extra] = path;
   if (command && subcommand && PUBLIC_COMMANDS.find((item) => item.name === command)?.children) {
-    const descriptor = PUBLIC_COMMANDS.find((item) => item.name === command)?.children?.find(
-      (item) => item.name === subcommand,
-    );
+    const descriptor = findPublicDescriptor(command, subcommand);
     if (
       descriptor &&
       (descriptor.target || command === 'notes') &&
@@ -1211,13 +1212,11 @@ function contextHelp(path: readonly string[], registry: Registry): CliResult {
       return failure(`Unexpected arguments: ${path.slice(2).join(' ')}`);
     return operationHelp(command, subcommand, registry);
   }
-  return unknownPath('command', command ?? '', [
-    ...Object.keys(RESOURCE_ROUTES),
-    'ops',
-    'operations',
-    'schema',
-    'call',
-  ]);
+  return unknownPath(
+    'command',
+    command ?? '',
+    discoveryCommands(hasCompleteRouteCoverage(registry)).map(({ name }) => name),
+  );
 }
 
 function operationHelp(command: string, id: string | undefined, registry: Registry): CliResult {
@@ -2108,6 +2107,15 @@ async function runCall(
     const signal = control.signal;
     ensureNotAborted(signal);
     const input = command.arguments ?? (await readInput(command.input, options, signal));
+    if (
+      command.search &&
+      (input === null ||
+        typeof input !== 'object' ||
+        Array.isArray(input) ||
+        typeof (input as Record<string, unknown>)['query'] !== 'string' ||
+        !(input as Record<string, string>)['query']?.trim())
+    )
+      return failure('Search query is required');
     ensureNotAborted(signal);
     const runtime = await createExecutor(options, registry, signal);
     const executor = runtime.executor;
@@ -2412,11 +2420,7 @@ function runOffline(command: ParsedCommand | CliResult, registry: Registry): Cli
   if (command.kind === 'help')
     return {
       exitCode: CLI_EXIT_CODES.SUCCESS,
-      stdout: `${visibleHelp(registry)}\nResources and utilities:\n${discoveryCommands(
-        hasCompleteRouteCoverage(registry),
-      )
-        .map(({ name, summary }) => `  ${name}  ${summary}`)
-        .join('\n')}\n`,
+      stdout: visibleHelp(registry),
     };
   if (command.kind === 'version')
     return { exitCode: CLI_EXIT_CODES.SUCCESS, stdout: `${formatVersion()}\n` };

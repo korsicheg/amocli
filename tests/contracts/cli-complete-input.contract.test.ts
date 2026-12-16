@@ -30,6 +30,29 @@ it('accepts a complete search object like the canonical list call', async () => 
   expect(calls[1]).toEqual(calls[0]);
 });
 
+it.each(['leads', 'contacts', 'companies'])(
+  'rejects invalid complete %s search queries before dispatch',
+  async (group) => {
+    for (const input of [{}, { query: '' }, { query: '   ' }, { query: 42 }, { query: null }]) {
+      let dispatched = false;
+      const result = await runCli([group, 'search', '--stdin'], {
+        executor: {
+          execute: () => {
+            dispatched = true;
+            throw new Error('unexpected dispatch');
+          },
+        },
+        stdin: (async function* () {
+          await Promise.resolve();
+          yield JSON.stringify(input);
+        })(),
+      });
+      expect(result.exitCode, JSON.stringify(input)).toBe(2);
+      expect(dispatched).toBe(false);
+    }
+  },
+);
+
 it('routes every named operation with schema-valid complete arguments like its canonical call', async () => {
   const registry = composeOperationRegistry(generatedRegistry);
   const genericNames = new Set<string>(GENERIC_ALIASES.map(([name]) => name));
@@ -138,6 +161,28 @@ it('distinguishes single, batch and composite effects in help', () => {
   expect(help('get').effectScope).toBe('single');
   expect(help('update-batch').effectScope).toBe('batch');
   expect(help('show').effectScope).toBe('composite');
+});
+
+it('describes complete inputs and alternatives without exposing hidden output modes', () => {
+  const help = (group: string, action: string) =>
+    JSON.parse(runCli([group, action, '--help', '--json']).stdout ?? '') as {
+      completeInputSelectors: unknown[];
+      arguments: { requiredUnless: string[] }[];
+      effectScope: string;
+    };
+  expect(help('files', 'get').completeInputSelectors).toEqual(
+    expect.arrayContaining([expect.objectContaining({ name: 'uuid', required: true })]),
+  );
+  expect(help('notes', 'update-batch-for-entity').completeInputSelectors).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ name: 'entity_id', required: true }),
+      expect.objectContaining({ name: 'body', required: true }),
+    ]),
+  );
+  expect(help('leads', 'get').arguments[0]?.requiredUnless).toContain('--id');
+  expect(JSON.stringify(help('leads', 'get'))).not.toContain('--human');
+  expect(help('notes', 'update-batch-for-entity').effectScope).toBe('batch');
+  expect(help('sources', 'delete-batch').effectScope).toBe('batch');
 });
 
 it.each(['create', 'update'])(

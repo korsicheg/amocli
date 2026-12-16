@@ -18,6 +18,12 @@ export interface PublicInput {
   readonly conflicts?: readonly string[];
   readonly requires?: readonly string[];
   readonly requiredUnless?: readonly string[];
+  readonly minLength?: number;
+  readonly maxLength?: number;
+  readonly minItems?: number;
+  readonly maxItems?: number;
+  readonly properties?: readonly PublicInput[];
+  readonly items?: PublicInput;
 }
 export interface PublicLeafHelp {
   readonly arguments: readonly PublicInput[];
@@ -39,6 +45,7 @@ function field(
   name: string,
   schema: JsonSchema | undefined,
   extra: Partial<PublicInput> = {},
+  depth = 0,
 ): PublicInput {
   const shape = typeof schema === 'object' && schema !== null ? schema : {};
   return {
@@ -48,6 +55,33 @@ function field(
     ...(typeof shape.minimum === 'number' ? { minimum: shape.minimum } : {}),
     ...(typeof shape.maximum === 'number' ? { maximum: shape.maximum } : {}),
     ...(Array.isArray(shape.enum) ? { enum: shape.enum } : {}),
+    ...Object.fromEntries(
+      ['minLength', 'maxLength', 'minItems', 'maxItems']
+        .filter((key) => typeof shape[key] === 'number')
+        .map((key) => [key, shape[key]]),
+    ),
+    ...(depth < 2 &&
+    shape.properties &&
+    typeof shape.properties === 'object' &&
+    !Array.isArray(shape.properties)
+      ? {
+          properties: Object.entries(shape.properties as Record<string, JsonSchema>).map(
+            ([key, child]) =>
+              field(
+                key,
+                child,
+                { required: Array.isArray(shape.required) && shape.required.includes(key) },
+                depth + 1,
+              ),
+          ),
+        }
+      : {}),
+    ...(depth < 2 &&
+    shape.items &&
+    (typeof shape.items === 'object' || typeof shape.items === 'boolean') &&
+    !Array.isArray(shape.items)
+      ? { items: field('item', shape.items as JsonSchema, {}, depth + 1) }
+      : {}),
     ...extra,
   };
 }
@@ -131,7 +165,7 @@ export function publicLeafHelp(
     (group === 'tasks' && action === 'complete') ||
     (group === 'notes' && action === 'add');
   const write =
-    generic && operation
+    operation && !special
       ? operation.metadata.risk.effect !== 'read'
       : [
           'create',
@@ -163,15 +197,18 @@ export function publicLeafHelp(
       ...(name === 'query'
         ? { requiredUnless: ['--query', ...(hasComplete ? completeSources : [])] }
         : hasComplete
-          ? { requiredUnless: completeSources }
+          ? {
+              requiredUnless: [
+                ...(name === 'id' && ['get', 'update'].includes(action) ? ['--id'] : []),
+                ...completeSources,
+              ],
+            }
           : {}),
     }),
   );
   let spec = target
     ? resourceFlags(group, action, target, registry)
     : { values: [] as string[], flags: [] as string[] };
-  if (group === 'notes' && action === 'add')
-    spec = { values: ['--lead', '--text'], flags: ['--dry-run', '--confirm'] };
   if (group === 'ops')
     spec = { values: ['--query', '--family', '--page'], flags: ['--dispatchable'] };
   if (group === 'operations' && action === 'search') spec = { values: ['--query'], flags: [] };
@@ -256,14 +293,24 @@ export function publicLeafHelp(
     !special;
   options.push(
     field('--help', undefined, { type: 'boolean' }),
-    field('--json', undefined, { type: 'boolean', conflicts: ['--table', '--plain', '--human'] }),
+    field('--json', undefined, {
+      type: 'boolean',
+      conflicts: [
+        '--table',
+        '--plain',
+        ...(!hasCompleteRouteCoverage(registry) || group === 'call' ? ['--human'] : []),
+      ],
+    }),
   );
   if (projection)
     options.push(
       ...['--table', '--plain'].map((name) =>
         field(name, undefined, {
           type: 'boolean',
-          conflicts: [...outputModes.filter((other) => other !== name), '--human'],
+          conflicts: [
+            ...outputModes.filter((other) => other !== name),
+            ...(!hasCompleteRouteCoverage(registry) ? ['--human'] : []),
+          ],
         }),
       ),
       field('--fields', undefined),
@@ -276,38 +323,35 @@ export function publicLeafHelp(
       : selectors
           .map((name) => (name === 'entity_type' ? 'leads' : name === 'query' ? 'example' : '123'))
           .join(' ');
-  if (group === 'notes' && action === 'add') example = '--lead 123 --text "Example" --confirm';
-  else if (group === 'tasks' && action === 'complete') example = '123 --result "Done" --confirm';
+  if (group === 'notes' && action === 'add') example = '--lead 123 --text "Example" --dry-run';
+  else if (group === 'tasks' && action === 'complete') example = '123 --result "Done" --dry-run';
   else if (group === 'leads' && ['move', 'assign'].includes(action))
-    example = `123 ${action === 'move' ? '--status' : '--user'} 456 --confirm`;
-  else if (write) example = '--input args.json --confirm';
+    example = `123 ${action === 'move' ? '--status' : '--user'} 456 --dry-run`;
+  else if (write) example = '--input args.json --dry-run';
   else if (generic)
-    example = `--input args.json${operation?.metadata.risk.confirmation === 'always' ? ' --confirm' : ''}`;
+    example = `--input args.json${operation && classifyConfirmation(operation).required ? ' --dry-run' : ''}`;
   else if ((group === 'ops' || group === 'operations') && action === 'search') example = 'leads';
   const examples: { invocation?: string; input?: unknown }[] =
     ['call', 'schema'].includes(group) ||
     (group === 'operations' && ['describe', 'schema'].includes(action))
       ? []
       : [{ invocation: `amocli ${path.join(' ')}${example ? ` ${example}` : ''}` }];
-  if (
-    ((group === 'leads' && ['create', 'update'].includes(action)) || (customer && write)) &&
-    target
-  ) {
+  if (operation && hasComplete) {
     const input =
-      group === 'customers' && action === 'create-transactions'
-        ? { customer_id: 123, body: [{ price: 500 }] }
-        : operation && exampleFor(operation);
+      action === 'search'
+        ? { query: 'example' }
+        : group === 'customers' && action === 'create-transactions'
+          ? { customer_id: 123, body: [{ price: 500 }] }
+          : operation && exampleFor(operation);
     if (input !== undefined) examples.push({ input });
   }
   return {
     arguments: args,
-    ...(generic
+    ...(hasComplete
       ? {
-          completeInputSelectors: ['entity_type', 'catalog_id', 'id']
-            .filter((name) => Object.hasOwn(properties, name))
-            .map((name) =>
-              field(name, properties[name], { required: requiredInputs.includes(name) }),
-            ),
+          completeInputSelectors: Object.keys(properties).map((name) =>
+            field(name, properties[name], { required: requiredInputs.includes(name) }),
+          ),
         }
       : {}),
     options,
@@ -319,17 +363,19 @@ export function publicLeafHelp(
             'Customer features and account permissions are required; availability does not imply authorization.',
         }
       : {}),
-    ...(group === 'leads' &&
-    ['create', 'update'].includes(action) &&
-    !examples.some((item) => item.input !== undefined)
+    ...(operation && hasComplete && !examples.some((item) => item.input !== undefined)
       ? {
           exampleUnavailable:
-            'A schema-valid synthetic input could not be constructed; inspect the operation schema for required fields.',
+            'A schema-valid synthetic input could not be constructed from the registered schema; required fields or account prerequisites need review.',
         }
       : {}),
     effectScope: composite
       ? 'composite'
-      : ['create', 'create-complex', 'update-batch'].includes(action)
+      : ['create', 'create-complex'].includes(action) ||
+          action.includes('batch') ||
+          (typeof properties['body'] === 'object' &&
+            properties['body'] !== null &&
+            properties['body'].type === 'array')
         ? 'batch'
         : ['list', 'search'].includes(action) && target
           ? 'multiple'
@@ -349,8 +395,7 @@ export function publicLeafHelp(
               : group === 'call'
                 ? 'operation-dependent'
                 : 'offline',
-        confirmationRequired:
-          generic && operation ? classifyConfirmation(operation).required : write,
+        confirmationRequired: operation ? classifyConfirmation(operation).required : write,
       },
     ],
   };
@@ -376,5 +421,5 @@ export function renderResourceHelp(
   const example = help.examples[0]?.invocation;
   const composite = help.effects[0]?.type === 'composite-read';
   const inputExample = help.examples.find((item) => item.input !== undefined)?.input;
-  return `Usage: amocli ${path.join(' ')}${argumentsText ? ` ${argumentsText}` : ''} [options]\n${descriptor.summary}\nEffect scope: ${help.effectScope}\n${help.prerequisite ? `${help.prerequisite}\n` : ''}${descriptor.target ? `Short name: ${descriptor.target}\n` : ''}${example ? `Example: ${example}\n` : ''}${inputExample === undefined ? '' : `Example complete input: ${JSON.stringify(inputExample)}\n`}${help.exampleUnavailable ? `${help.exampleUnavailable}\n` : ''}${help.completeInputSelectors?.length ? `Complete input selectors: ${help.completeInputSelectors.map((item) => item.name).join(', ')}\n` : ''}Options:\n${options}\n${help.inputSources.length ? 'Complete input: --input <file>, --input -, or --stdin; cannot be combined with argument flags.\n' : ''}${help.effects[0]?.confirmationRequired ? 'Protected operations require --confirm; --dry-run validates without dispatch.\n' : ''}${composite ? 'Reads related resources; each page is limited to 32 records.\n' : ''}${group === 'leads' && ['move', 'assign'].includes(action ?? '') ? '--preview reads without writing; a concurrent change may invalidate the comparison.\n' : ''}${help.options.some((option) => option.name === '--all') ? '--all uses at most 100 pages and cannot be combined with --page, complete input or --dry-run. --max-items requires --all.\n' : ''}`;
+  return `Usage: amocli ${path.join(' ')}${argumentsText ? ` ${argumentsText}` : ''} [options]\n${descriptor.summary}\nEffect scope: ${help.effectScope}\n${help.prerequisite ? `${help.prerequisite}\n` : ''}${example ? `Example: ${example}\n` : ''}${inputExample === undefined ? '' : `Example complete input: ${JSON.stringify(inputExample)}\n`}${help.exampleUnavailable ? `${help.exampleUnavailable}\n` : ''}${help.completeInputSelectors?.length ? `Complete input fields: ${help.completeInputSelectors.map((item) => `${item.name}${item.required ? ' (required)' : ''}`).join(', ')}\n` : ''}Options:\n${options}\n${help.inputSources.length ? 'Complete input: --input <file>, --input -, or --stdin; cannot be combined with argument flags.\n' : ''}${help.effects[0]?.confirmationRequired ? 'Protected operations require --confirm; --dry-run validates without dispatch.\n' : ''}${composite ? 'Reads related resources; each page is limited to 32 records.\n' : ''}${group === 'leads' && ['move', 'assign'].includes(action ?? '') ? '--preview reads without writing; a concurrent change may invalidate the comparison.\n' : ''}${help.options.some((option) => option.name === '--all') ? '--all uses at most 100 pages and cannot be combined with --page, complete input or --dry-run. --max-items requires --all.\n' : ''}`;
 }

@@ -100,7 +100,7 @@ describe('notes add', () => {
     expect(help.exitCode).toBe(0);
     for (const word of ['--lead', '--text', '--dry-run', '--confirm'])
       expect(help.stdout).toContain(word);
-    expect(runCli(['--help']).stdout).toContain('notes add');
+    expect(runCli(['notes', '--help']).stdout).toContain('add');
     for (const shell of ['bash', 'zsh', 'fish']) {
       const completion = runCli(['completion', shell]).stdout!;
       for (const word of ['notes', 'add', '--lead', '--text']) expect(completion).toContain(word);

@@ -81,7 +81,7 @@ describe.each(['contacts', 'companies'])('%s commands', (resource) => {
   });
   it('documents and completes applicable options', () => {
     const help = runCli([resource, 'update', '--help']);
-    expect(help.stdout).toContain(`${resource}.update`);
+    expect(help.stdout).not.toContain(`${resource}.update`);
     expect(help.stdout).toContain('--body');
     expect(help.stdout).not.toContain('--price');
     for (const shell of ['bash', 'zsh', 'fish'])

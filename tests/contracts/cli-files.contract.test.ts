@@ -6,6 +6,7 @@ import { executorError } from '../../src/executor/index.js';
 import { composeOperationRegistry } from '../../src/operations/index.js';
 import { generatedRegistry } from '../../src/registry/index.js';
 import { validateJsonValue } from '../../src/registry/validator.js';
+import { classifyConfirmation } from '../../src/confirmation/index.js';
 
 describe('file and entity attachment routes', () => {
   it('distinguishes file operations from entity attachments in discovery', () => {
@@ -42,7 +43,8 @@ describe('file and entity attachment routes', () => {
         await Promise.resolve();
         yield JSON.stringify(input);
       };
-      const policy = method === 'GET' ? [] : ['--confirm'];
+      const operation = registry.operations[id]!;
+      const policy = classifyConfirmation(operation).required ? ['--confirm'] : [];
       const route = await runCli([group, action, '--stdin', ...policy], {
         executor,
         stdin: stdin(),
@@ -61,8 +63,8 @@ describe('file and entity attachment routes', () => {
         summary: string;
       };
       expect(help.effects[0]).toMatchObject({
-        type: method === 'GET' ? 'read' : 'write',
-        confirmationRequired: method !== 'GET',
+        type: operation.metadata.risk.effect === 'read' ? 'read' : 'write',
+        confirmationRequired: classifyConfirmation(operation).required,
       });
       expect(help.arguments).toEqual([]);
       expect(help.summary).toContain('JSON arguments, not file content');
@@ -113,7 +115,13 @@ describe('file and entity attachment routes', () => {
         });
       },
     };
-    for (const [group, action, , , , input] of fileCases.filter((item) => item[3] !== 'GET')) {
+    const registry = composeOperationRegistry(generatedRegistry);
+    for (const [group, action, , , , input] of fileCases.filter(
+      (item) =>
+        classifyConfirmation(
+          registry.operations[JSON.stringify(['amocrm', item[2], item[3], item[4]])]!,
+        ).required,
+    )) {
       const readFile = () => Promise.resolve(JSON.stringify(input));
       const args = [group, action, '--input', 'args.json'];
       expect((await runCli(args, { executor, readFile })).exitCode).toBe(1);

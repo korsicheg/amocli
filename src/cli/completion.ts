@@ -3,7 +3,7 @@ import { DIRECTORY_ROUTES } from './directories.js';
 import { TASK_ROUTES } from './tasks.js';
 import { PEOPLE_RESOURCES } from './people.js';
 import type { Registry } from '../registry/types.js';
-import { discoveryCommands, PUBLIC_COMMANDS, RESOURCE_ROUTES } from './routes.js';
+import { discoveryCommands, findPublicDescriptor, RESOURCE_ROUTES } from './routes.js';
 import { hasCompleteRouteCoverage } from './route-coverage.js';
 import { publicLeafHelp } from './public-help.js';
 import { GENERIC_RESOURCE_ROUTES } from './generic-routes.js';
@@ -16,9 +16,7 @@ export function generateCompletion(shell: CompletionShell, registry: Registry): 
   const aliases = COMMAND_ALIASES.map(([name]) => name).join(' ');
   const complete = hasCompleteRouteCoverage(registry);
   const routeFlags = (group: string, action: string) => {
-    const descriptor = PUBLIC_COMMANDS.find((item) => item.name === group)?.children?.find(
-      (item) => item.name === action,
-    );
+    const descriptor = findPublicDescriptor(group, action);
     return descriptor
       ? publicLeafHelp([group, action], descriptor, registry)
           .options.map((option) => option.name)
@@ -37,12 +35,11 @@ export function generateCompletion(shell: CompletionShell, registry: Registry): 
     '--input --stdin --dry-run --confirm --human --json --table --plain --fields --no-color --help';
   const call = `${aliases} ${flags}`;
   const get = routeFlags('leads', 'get');
-  const listFlags = (name: string, shortcuts: boolean) => {
-    void shortcuts;
+  const listFlags = (name: string) => {
     const group = name.split('.')[0]!;
     return routeFlags(group, 'list');
   };
-  const list = listFlags('leads.list', true);
+  const list = listFlags('leads.list');
   const write = routeFlags('leads', 'create');
   const update = routeFlags('leads', 'update');
   const batch = routeFlags('leads', 'update-batch');
@@ -57,7 +54,7 @@ export function generateCompletion(shell: CompletionShell, registry: Registry): 
       group,
     ) => `complete -c amocli -n '__fish_seen_subcommand_from ${group}; and not __fish_seen_subcommand_from ${peopleActions}' -a '${peopleActions} --help'
  complete -c amocli -n '__fish_seen_subcommand_from ${group}; and __fish_seen_subcommand_from get' -a '${routeFlags(group, 'get')}'
-complete -c amocli -n '__fish_seen_subcommand_from ${group}; and __fish_seen_subcommand_from list search' -a '${listFlags(`${group}.list`, false)}'
+ complete -c amocli -n '__fish_seen_subcommand_from ${group}; and __fish_seen_subcommand_from list search' -a '${listFlags(`${group}.list`)}'
  complete -c amocli -n '__fish_seen_subcommand_from ${group}; and __fish_seen_subcommand_from create' -a '${routeFlags(group, 'create')}'
  complete -c amocli -n '__fish_seen_subcommand_from ${group}; and __fish_seen_subcommand_from update' -a '${routeFlags(group, 'update')}'
  complete -c amocli -n '__fish_seen_subcommand_from ${group}; and __fish_seen_subcommand_from update-batch' -a '${routeFlags(group, 'update-batch')}'`,
@@ -190,7 +187,7 @@ ${PEOPLE_RESOURCES.map(
       case "$sub" in
         '') candidates='${peopleActions} --help' ;;
         get) candidates='${routeFlags(group, 'get')}' ;;
-        list|search) candidates='${listFlags(`${group}.list`, false)}' ;;
+        list|search) candidates='${listFlags(`${group}.list`)}' ;;
         create) candidates='${routeFlags(group, 'create')}' ;;
         update) candidates='${routeFlags(group, 'update')}' ;;
         update-batch) candidates='${routeFlags(group, 'update-batch')}' ;;
