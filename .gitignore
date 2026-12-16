@@ -2,6 +2,7 @@
 .env.*
 !.env.example
 .opencode/
+.scratch/
 session.json
 node_modules/
 dist/
