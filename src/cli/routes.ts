@@ -67,14 +67,30 @@ const actionSummary = (name: string, group: string): string => {
     timeline: 'Read timeline for',
     move: 'Move',
     assign: 'Assign',
+    subscribe: 'Subscribe',
+    unsubscribe: 'Unsubscribe',
+    install: 'Install',
+    uninstall: 'Uninstall',
+    delete: 'Delete',
+    close: 'Close',
+    continue: 'Continue',
   };
-  return `${verbs[name] ?? name} ${group}`;
+  return `${verbs[name] ?? name} ${group}${group === 'ai-agents' ? ' (requires the AI agents account feature and access)' : ''}`;
+};
+
+const groupSummary = (name: string): string => {
+  if (name === 'ai-agents')
+    return 'Manage AI agents (requires the AI agents account feature and access)';
+  if (['talks', 'calls', 'salesbot'].includes(name)) return `Manage ${name} communications`;
+  if (['webhooks', 'widgets', 'short-links'].includes(name))
+    return `Manage ${name} integration settings`;
+  return `Manage ${name}`;
 };
 
 export const PUBLIC_COMMANDS: readonly PublicCommandDescriptor[] = [
   ...Object.entries(RESOURCE_ROUTES).map(([name, actions]) => ({
     name,
-    summary: `Manage ${name}`,
+    summary: groupSummary(name),
     kind: 'group' as const,
     children: Object.entries(actions).map(([action, target]) => ({
       name: action,

@@ -5,6 +5,7 @@ import type { PublicCommandDescriptor } from './routes.js';
 import { GENERIC_ALIASES } from './generic-routes.js';
 import { resolveCommandName } from './catalog.js';
 import { exampleFor } from './schema-views.js';
+import { classifyConfirmation } from '../confirmation/index.js';
 
 export interface PublicInput {
   readonly name: string;
@@ -114,18 +115,24 @@ export function publicLeafHelp(
     (group === 'leads' && ['move', 'assign'].includes(action)) ||
     (group === 'tasks' && action === 'complete') ||
     group === 'notes';
-  const write = [
-    'create',
-    'create-complex',
-    'update',
-    'update-batch',
-    'move',
-    'assign',
-    'complete',
-    'add',
-  ].includes(action);
-  const selectors =
-    target && DIRECTORY_SELECTORS[target]
+  const generic = !!target && GENERIC_ALIASES.some(([name]) => name === target);
+  const operation = target ? registry.operations[resolveCommandName(target)] : undefined;
+  const write =
+    generic && operation
+      ? operation.metadata.risk.effect !== 'read'
+      : [
+          'create',
+          'create-complex',
+          'update',
+          'update-batch',
+          'move',
+          'assign',
+          'complete',
+          'add',
+        ].includes(action);
+  const selectors = generic
+    ? []
+    : target && DIRECTORY_SELECTORS[target]
       ? DIRECTORY_SELECTORS[target]
       : action === 'search'
         ? ['query']
@@ -304,7 +311,8 @@ export function publicLeafHelp(
               : group === 'call'
                 ? 'operation-dependent'
                 : 'offline',
-        confirmationRequired: write,
+        confirmationRequired:
+          generic && operation ? classifyConfirmation(operation).required : write,
       },
     ],
   };
