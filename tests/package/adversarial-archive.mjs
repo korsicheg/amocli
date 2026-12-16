@@ -9,6 +9,7 @@ import {
   assertPackMembers,
   assertSafePackText,
   assertTarEntryTypes,
+  packageFileAllowed,
   tarOutputLines,
 } from '../../scripts/package/archive-policy.mjs';
 
@@ -67,6 +68,15 @@ async function expectRejected(label, entries, pattern) {
     await rm(root, { recursive: true, force: true });
   }
 }
+
+assert.equal(packageFileAllowed('package/skills/amocli/SKILL.md'), true);
+assert.equal(packageFileAllowed('package/skills/amocli/extra.md'), false);
+assert.equal(packageFileAllowed('package/skills/../amocli/SKILL.md'), false);
+await expectRejected(
+  'skill-symlink',
+  [{ name: 'package/skills/amocli/SKILL.md', type: '2', linkName: 'other.md' }],
+  /unsupported entry type/u,
+);
 
 await expectRejected(
   'symlink',

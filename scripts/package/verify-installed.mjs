@@ -10,7 +10,7 @@ import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 
 const execFileAsync = promisify(execFile);
 const sandboxRoot = await realpath(resolve(process.cwd()));
-const expectedVersion = '0.3.0';
+const expectedVersion = '0.3.1';
 const expectedRegistryRows = 167;
 const expectedIntegratedOperationCount = 162;
 const expectedDispatchableOperationCount = 160;
@@ -134,10 +134,14 @@ async function inspectPackage() {
   assert.deepEqual(packageJson.files, [
     'dist/**/*.js',
     'dist/**/*.d.ts',
+    'skills/amocli/SKILL.md',
     'NOTICE*',
     'THIRD_PARTY_NOTICES.md',
   ]);
   const notices = await readFile(join(installedPackageRoot, 'THIRD_PARTY_NOTICES.md'), 'utf8');
+  const skill = await readFile(join(installedPackageRoot, 'skills/amocli/SKILL.md'), 'utf8');
+  assert.match(skill, /^---\r?\nname: amocli\r?\n/u);
+  assert.ok(skill.includes('amocli --help --json'));
   assert.match(notices, /^Copyright \(c\) 2020 Hexlet\s*$/mu);
   assert.match(notices, /^Copyright \(c\) 2020 amoCRM\.\s*$/mu);
 
@@ -230,7 +234,7 @@ async function inspectPackage() {
   assert.equal(exportedList.exitCode, 0);
   assert.deepEqual(parseJson(exportedList.stdout, 'exported discovery'), cliList);
   assert.equal((await runBinary(binTargets.amocli, ['--help'])).includes('Usage: amocli'), true);
-  assert.equal((await runBinary(binTargets.amocli, ['--version'])).trim(), 'amocli 0.3.0');
+  assert.equal((await runBinary(binTargets.amocli, ['--version'])).trim(), 'amocli 0.3.1');
 
   return {
     packageRoot: 'isolated/node_modules/@mxl/amocli',

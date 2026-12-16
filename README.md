@@ -32,6 +32,10 @@ amocli account get
 
 Use `--dry-run` to validate a planned write without sending it. A write requires explicit confirmation. See the [operator guide](docs/operator/README.md) and [legacy migration reference](docs/cli-migration.md).
 
+## Agent skill
+
+The npm package includes the [amocli skill](skills/amocli/SKILL.md). It guides agents through command discovery, scoped lookups, dry runs and verification after writes. To enable it, copy the `skills/amocli` directory into your agent’s skills directory. After a global npm install, the source directory is `$(npm root -g)/@mxl/amocli/skills/amocli`.
+
 ## MCP
 
 Set your client's local command to `amocli-mcp` for stdio. Configure the same account variables and credential source in the server's environment.

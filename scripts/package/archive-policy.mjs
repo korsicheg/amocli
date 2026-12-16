@@ -26,6 +26,7 @@ export function packageFileAllowed(member) {
   if (!member.startsWith('package/')) return false;
   const path = member.slice('package/'.length);
   if (path === '') return member === 'package/';
+  if (path === 'skills/amocli/SKILL.md') return true;
   if (
     /^(?:package\.json|README(?:\.[^/]*)?|LICEN[CS]E(?:\.[^/]*)?|NOTICE(?:\.[^/]*)?|THIRD_PARTY_NOTICES\.md)$/iu.test(
       path,

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+- The npm package now includes the [amocli agent skill](https://github.com/mxl/amocli/blob/v0.3.1/skills/amocli/SKILL.md). It uses JSON help to discover commands, checks planned writes with `--dry-run` and verifies changes by reading records back.
+- To enable the skill after a global npm install, copy `$(npm root -g)/@mxl/amocli/skills/amocli` into your agent’s skills directory.
+
 ## 0.3.0
 
 - Use resource commands for all 160 callable operations, including customers, transactions, files, webhooks and roles.

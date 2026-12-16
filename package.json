@@ -1,6 +1,6 @@
 {
   "name": "@mxl/amocli",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "A safe amoCRM command-line and MCP adapter.",
   "license": "MIT",
   "publishConfig": {
@@ -29,6 +29,7 @@
   "files": [
     "dist/**/*.js",
     "dist/**/*.d.ts",
+    "skills/amocli/SKILL.md",
     "NOTICE*",
     "THIRD_PARTY_NOTICES.md"
   ],

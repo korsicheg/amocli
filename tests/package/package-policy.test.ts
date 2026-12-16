@@ -26,7 +26,7 @@ function record(value: unknown): Record<string, unknown> {
 describe('package manifest contract', () => {
   it('keeps the published surface ESM-only and runtime allowlisted', () => {
     expect(packageJson.name).toBe('@mxl/amocli');
-    expect(packageJson.version).toBe('0.3.0');
+    expect(packageJson.version).toBe('0.3.1');
     expect(packageJson.publishConfig).toEqual({ access: 'public' });
     expect(packageJson.type).toBe('module');
     expect(packageJson.main).toBe('./dist/index.js');
@@ -34,6 +34,7 @@ describe('package manifest contract', () => {
     expect(packageJson.files).toEqual([
       'dist/**/*.js',
       'dist/**/*.d.ts',
+      'skills/amocli/SKILL.md',
       'NOTICE*',
       'THIRD_PARTY_NOTICES.md',
     ]);

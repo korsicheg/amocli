@@ -26,7 +26,7 @@ describe('CLI offline contract', () => {
     expect(leads.exitCode).toBe(0);
     expect(leads.stdout).toContain('get');
     expect(leads.stdout).toContain('list');
-    expect(runCli(['--version'])).toEqual({ exitCode: 0, stdout: 'amocli 0.3.0\n' });
+    expect(runCli(['--version'])).toEqual({ exitCode: 0, stdout: 'amocli 0.3.1\n' });
   });
 
   it('keeps explicit legacy help available without listing it in root discovery', () => {
