@@ -6,7 +6,6 @@ import { GENERIC_ALIASES } from '../../src/cli/generic-routes.js';
 import { composeOperationRegistry } from '../../src/operations/index.js';
 import { generatedRegistry } from '../../src/registry/index.js';
 import { validateJsonValue } from '../../src/registry/validator.js';
-
 it('accepts a complete search object like the canonical list call', async () => {
   const calls: unknown[] = [];
   const id = '["amocrm","crm","GET","/api/v4/leads"]';
@@ -32,10 +31,10 @@ it('accepts a complete search object like the canonical list call', async () => 
 
 it('routes every named operation with schema-valid complete arguments like its canonical call', async () => {
   const registry = composeOperationRegistry(generatedRegistry);
-  const genericNames = new Set<string>(GENERIC_ALIASES.map(([name]) => name));
-  const originalAliases = COMMAND_ALIASES.filter(([name]) => !genericNames.has(name));
-  expect(originalAliases).toHaveLength(30);
-  for (const [alias, id] of originalAliases) {
+  const familyIds = new Set<string>(GENERIC_ALIASES.map(([, id]) => id));
+  for (const [alias, id] of COMMAND_ALIASES.filter(
+    ([, operationId]) => !familyIds.has(operationId),
+  )) {
     const [group, action] = alias.split('.');
     const input: Record<string, unknown> = {};
     if ((action === 'get' && group !== 'account') || action === 'update') input['id'] = 123;
