@@ -1,6 +1,7 @@
 import { CURRENCY_ROUTES } from './route-families/currencies.js';
 import { CUSTOMER_ROUTES } from './route-families/customers.js';
 import { INTEGRATION_ROUTES } from './route-families/integrations.js';
+import { ACTIVITY_LINK_ROUTES } from './route-families/activity-links.js';
 import { FIELDS_CATALOGS_TAGS_ROUTES } from './route-families/fields-catalogs-tags.js';
 import { ADMINISTRATION_ROUTES } from './route-families/administration.js';
 import { FILE_ROUTES } from './route-families/files.js';
@@ -11,6 +12,7 @@ export const GENERIC_ROUTES: readonly (readonly [group: string, action: string, 
   ...CURRENCY_ROUTES,
   ...CUSTOMER_ROUTES,
   ...INTEGRATION_ROUTES,
+  ...ACTIVITY_LINK_ROUTES,
   ...FIELDS_CATALOGS_TAGS_ROUTES,
   ...ADMINISTRATION_ROUTES,
   ...FILE_ROUTES,

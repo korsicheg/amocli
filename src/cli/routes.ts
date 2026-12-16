@@ -21,6 +21,7 @@ const existingRoutes: Readonly<Record<string, Readonly<Record<string, string>>>>
     timeline: 'leads.get',
   },
   ...DIRECTORY_ROUTES,
+  notes: { add: 'shortcut.notes-add' },
   tasks: TASK_ROUTES,
   ...PEOPLE_ROUTES,
 };
@@ -61,6 +62,26 @@ const actionSummary = (name: string, group: string): string => {
     };
     if (descriptions[name]) return descriptions[name];
   }
+  if (group === 'notes' && name === 'add') return 'Add a note to a lead';
+  if (group === 'events' && name === 'types') return 'List available event types';
+  if (['notes', 'links'].includes(group)) {
+    const scoped = name.endsWith('-for-entity');
+    const base = name.replace(/-for-entity$/, '');
+    const verbs: Record<string, string> = {
+      list: 'List',
+      get: 'Fetch one',
+      create: 'Create',
+      update: 'Update one',
+      'update-batch': 'Update multiple',
+      pin: 'Pin',
+      unpin: 'Unpin',
+      link: 'Link',
+      unlink: 'Unlink',
+    };
+    return `${verbs[base] ?? base} ${group} ${scoped ? 'for one entity' : 'by entity type'}`;
+  }
+  if (group === 'contact-chats')
+    return name === 'link' ? 'Link chats to contacts' : 'List contact chat links';
   if (group === 'files' || group === 'entity-files') {
     const subject =
       group === 'files' ? 'file metadata or upload sessions' : 'entity file attachments';
@@ -115,12 +136,6 @@ export const PUBLIC_COMMANDS: readonly PublicCommandDescriptor[] = [
       target,
     })),
   })),
-  {
-    name: 'notes',
-    summary: 'Manage notes',
-    kind: 'group',
-    children: [{ name: 'add', summary: 'Add a note to a lead', kind: 'action' }],
-  },
   ...(['ops', 'operations'] as const).map((name) => ({
     name,
     summary: `Discover ${name}`,

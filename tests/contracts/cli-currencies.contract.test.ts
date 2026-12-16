@@ -60,10 +60,9 @@ describe('currencies route', () => {
     }
     expect(calls).toBe(0);
   });
-  it('reports effective operations still missing during migration', () => {
+  it('reports coverage without counting family descriptors', () => {
     const report = routeCoverage(composeOperationRegistry(generatedRegistry));
     expect(report.covered).toContain(id);
-    expect(report.missing.length).toBeGreaterThan(0);
     expect(report.missing.some((value) => value.includes('@family/'))).toBe(false);
   });
   it('advertises only supported sources in help and shell completion', () => {

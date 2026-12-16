@@ -63,6 +63,8 @@ export function resourceFlags(
   const composite =
     group === 'leads' && ['show', 'contacts', 'tasks', 'notes', 'timeline'].includes(action);
   if (composite) return { values: [], flags: [] };
+  if (group === 'notes' && action === 'add')
+    return { values: ['--lead', '--text'], flags: ['--dry-run', '--confirm'] };
   if (group === 'leads' && ['move', 'assign'].includes(action))
     return {
       values: [action === 'move' ? '--status' : '--user'],
@@ -126,7 +128,7 @@ export function publicLeafHelp(
     composite ||
     (group === 'leads' && ['move', 'assign'].includes(action)) ||
     (group === 'tasks' && action === 'complete') ||
-    group === 'notes';
+    (group === 'notes' && action === 'add');
   const write =
     generic && operation
       ? operation.metadata.risk.effect !== 'read'
@@ -167,7 +169,8 @@ export function publicLeafHelp(
   let spec = target
     ? resourceFlags(group, action, target, registry)
     : { values: [] as string[], flags: [] as string[] };
-  if (group === 'notes') spec = { values: ['--lead', '--text'], flags: ['--dry-run', '--confirm'] };
+  if (group === 'notes' && action === 'add')
+    spec = { values: ['--lead', '--text'], flags: ['--dry-run', '--confirm'] };
   if (group === 'ops')
     spec = { values: ['--query', '--family', '--page'], flags: ['--dispatchable'] };
   if (group === 'operations' && action === 'search') spec = { values: ['--query'], flags: [] };
@@ -231,7 +234,7 @@ export function publicLeafHelp(
         ? { type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER }
         : {}),
       required:
-        (group === 'notes' && ['--lead', '--text'].includes(name)) ||
+        (group === 'notes' && action === 'add' && ['--lead', '--text'].includes(name)) ||
         (group === 'tasks' && action === 'complete' && name === '--result') ||
         (group === 'leads' &&
           ((action === 'move' && name === '--status') ||
@@ -270,7 +273,7 @@ export function publicLeafHelp(
       : selectors
           .map((name) => (name === 'entity_type' ? 'leads' : name === 'query' ? 'example' : '123'))
           .join(' ');
-  if (group === 'notes') example = '--lead 123 --text "Example" --confirm';
+  if (group === 'notes' && action === 'add') example = '--lead 123 --text "Example" --confirm';
   else if (group === 'tasks' && action === 'complete') example = '123 --result "Done" --confirm';
   else if (group === 'leads' && ['move', 'assign'].includes(action))
     example = `123 ${action === 'move' ? '--status' : '--user'} 456 --confirm`;
