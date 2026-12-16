@@ -117,18 +117,19 @@ export function publicLeafHelp(
     (group === 'leads' && ['move', 'assign'].includes(action)) ||
     (group === 'tasks' && action === 'complete') ||
     (group === 'notes' && action === 'add');
-  const write =
-    (generic && registry.operations[resolveCommandName(target)]?.metadata.method !== 'GET') ||
-    [
-      'create',
-      'create-complex',
-      'update',
-      'update-batch',
-      'move',
-      'assign',
-      'complete',
-      'add',
-    ].includes(action);
+  const operation = target ? registry.operations[resolveCommandName(target)] : undefined;
+  const write = generic
+    ? operation?.metadata.method !== 'GET'
+    : [
+        'create',
+        'create-complex',
+        'update',
+        'update-batch',
+        'move',
+        'assign',
+        'complete',
+        'add',
+      ].includes(action);
   const selectors = generic
     ? []
     : target && DIRECTORY_SELECTORS[target]
@@ -265,6 +266,7 @@ export function publicLeafHelp(
   else if (group === 'leads' && ['move', 'assign'].includes(action))
     example = `123 ${action === 'move' ? '--status' : '--user'} 456 --confirm`;
   else if (write) example = '--input args.json --confirm';
+  else if (generic) example = '--input args.json';
   else if ((group === 'ops' || group === 'operations') && action === 'search') example = 'leads';
   const examples: { invocation?: string; input?: unknown }[] =
     ['call', 'schema'].includes(group) ||

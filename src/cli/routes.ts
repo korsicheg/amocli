@@ -71,6 +71,11 @@ const actionSummary = (name: string, group: string): string => {
   }
   if (group === 'contact-chats')
     return name === 'link' ? 'Link chats to contacts' : 'List contact chat links';
+  if (group === 'files' || group === 'entity-files') {
+    const subject =
+      group === 'files' ? 'file metadata or upload sessions' : 'entity file attachments';
+    return `${name} ${subject}; --input supplies JSON arguments, not file content`;
+  }
   const verbs: Record<string, string> = {
     get: 'Fetch one',
     list: 'List',
