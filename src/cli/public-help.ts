@@ -27,6 +27,7 @@ export interface PublicLeafHelp {
     'single' | 'batch' | 'composite' | 'multiple' | 'operation-dependent' | 'offline';
   readonly exampleUnavailable?: string;
   readonly prerequisite?: string;
+  readonly completeInputSelectors?: readonly PublicInput[];
 }
 
 const completeSources = ['--input', '--stdin'];
@@ -111,6 +112,13 @@ export function publicLeafHelp(
   const customer = ['customers', 'customer-statuses', 'customer-segments'].includes(group);
   const operation = target ? registry.operations[resolveCommandName(target)] : undefined;
   const properties = inputProperties(registry, target);
+  const operationSchema = target
+    ? registry.operations[resolveCommandName(target)]?.request.inputSchema
+    : undefined;
+  const requiredInputs =
+    typeof operationSchema === 'object' && Array.isArray(operationSchema.required)
+      ? operationSchema.required
+      : [];
   const composite =
     group === 'leads' && ['show', 'contacts', 'tasks', 'notes', 'timeline'].includes(action);
   const special =
@@ -118,7 +126,7 @@ export function publicLeafHelp(
     (group === 'leads' && ['move', 'assign'].includes(action)) ||
     (group === 'tasks' && action === 'complete') ||
     group === 'notes';
-  const write = customer
+  const write = generic
     ? operation?.metadata.risk.effect !== 'read'
     : [
         'create',
@@ -285,6 +293,15 @@ export function publicLeafHelp(
   }
   return {
     arguments: args,
+    ...(generic
+      ? {
+          completeInputSelectors: ['entity_type', 'catalog_id', 'id']
+            .filter((name) => Object.hasOwn(properties, name))
+            .map((name) =>
+              field(name, properties[name], { required: requiredInputs.includes(name) }),
+            ),
+        }
+      : {}),
     options,
     inputSources: hasComplete || group === 'call' ? completeSources : [],
     examples,
@@ -352,5 +369,5 @@ export function renderResourceHelp(
   const example = help.examples[0]?.invocation;
   const composite = help.effects[0]?.type === 'composite-read';
   const inputExample = help.examples.find((item) => item.input !== undefined)?.input;
-  return `Usage: amocli ${path.join(' ')}${argumentsText ? ` ${argumentsText}` : ''} [options]\n${descriptor.summary}\nEffect scope: ${help.effectScope}\n${help.prerequisite ? `${help.prerequisite}\n` : ''}${descriptor.target ? `Short name: ${descriptor.target}\n` : ''}${example ? `Example: ${example}\n` : ''}${inputExample === undefined ? '' : `Example complete input: ${JSON.stringify(inputExample)}\n`}${help.exampleUnavailable ? `${help.exampleUnavailable}\n` : ''}Options:\n${options}\n${help.inputSources.length ? 'Complete input: --input <file>, --input -, or --stdin; cannot be combined with argument flags.\n' : ''}${help.effects[0]?.confirmationRequired ? 'Protected operations require --confirm; --dry-run validates without dispatch.\n' : ''}${composite ? 'Reads related resources; each page is limited to 32 records.\n' : ''}${group === 'leads' && ['move', 'assign'].includes(action ?? '') ? '--preview reads without writing; a concurrent change may invalidate the comparison.\n' : ''}${help.options.some((option) => option.name === '--all') ? '--all uses at most 100 pages and cannot be combined with --page, complete input or --dry-run. --max-items requires --all.\n' : ''}`;
+  return `Usage: amocli ${path.join(' ')}${argumentsText ? ` ${argumentsText}` : ''} [options]\n${descriptor.summary}\nEffect scope: ${help.effectScope}\n${help.prerequisite ? `${help.prerequisite}\n` : ''}${descriptor.target ? `Short name: ${descriptor.target}\n` : ''}${example ? `Example: ${example}\n` : ''}${inputExample === undefined ? '' : `Example complete input: ${JSON.stringify(inputExample)}\n`}${help.exampleUnavailable ? `${help.exampleUnavailable}\n` : ''}${help.completeInputSelectors?.length ? `Complete input selectors: ${help.completeInputSelectors.map((item) => item.name).join(', ')}\n` : ''}Options:\n${options}\n${help.inputSources.length ? 'Complete input: --input <file>, --input -, or --stdin; cannot be combined with argument flags.\n' : ''}${help.effects[0]?.confirmationRequired ? 'Protected operations require --confirm; --dry-run validates without dispatch.\n' : ''}${composite ? 'Reads related resources; each page is limited to 32 records.\n' : ''}${group === 'leads' && ['move', 'assign'].includes(action ?? '') ? '--preview reads without writing; a concurrent change may invalidate the comparison.\n' : ''}${help.options.some((option) => option.name === '--all') ? '--all uses at most 100 pages and cannot be combined with --page, complete input or --dry-run. --max-items requires --all.\n' : ''}`;
 }

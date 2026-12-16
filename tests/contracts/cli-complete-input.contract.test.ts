@@ -33,9 +33,9 @@ it('accepts a complete search object like the canonical list call', async () => 
 it('routes every named operation with schema-valid complete arguments like its canonical call', async () => {
   const registry = composeOperationRegistry(generatedRegistry);
   const genericNames = new Set<string>(GENERIC_ALIASES.map(([name]) => name));
-  const shortcuts = COMMAND_ALIASES.filter(([name]) => !genericNames.has(name));
-  expect(shortcuts).toHaveLength(30);
-  for (const [alias, id] of shortcuts) {
+  const legacyAliases = COMMAND_ALIASES.filter(([name]) => !genericNames.has(name));
+  expect(legacyAliases).toHaveLength(30);
+  for (const [alias, id] of legacyAliases) {
     const [group, action] = alias.split('.');
     const input: Record<string, unknown> = {};
     if ((action === 'get' && group !== 'account') || action === 'update') input['id'] = 123;
