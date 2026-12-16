@@ -163,6 +163,46 @@ it('distinguishes single, batch and composite effects in help', () => {
   expect(help('show').effectScope).toBe('composite');
 });
 
+it.each([
+  ['customer-segments', 'create', 'single'],
+  ['tasks', 'create', 'batch'],
+  ['notes', 'list-for-entity', 'multiple'],
+  ['links', 'list-for-entity', 'multiple'],
+  ['customers', 'list-transactions', 'multiple'],
+  ['customers', 'list-customer-transactions', 'multiple'],
+  ['sources', 'buttons-list', 'multiple'],
+  ['notes', 'update-batch-for-entity', 'batch'],
+  ['sources', 'delete-batch', 'batch'],
+])('reports %s %s scope in human and JSON help', (group, action, scope) => {
+  const document = JSON.parse(runCli([group, action, '--help', '--json']).stdout ?? '') as {
+    effectScope: string;
+    completeInputSelectors?: {
+      name: string;
+      type: string;
+      minItems?: number;
+      maxItems?: number;
+      items?: { type: string; properties?: unknown[] };
+    }[];
+  };
+  expect(document.effectScope).toBe(scope);
+  expect(runCli([group, action, '--help']).stdout).toContain(`Effect scope: ${scope}`);
+  if (group === 'tasks' && action === 'create')
+    expect(document.completeInputSelectors?.find(({ name }) => name === 'body')).toMatchObject({
+      type: 'array',
+      minItems: 1,
+      maxItems: 50,
+      items: { type: 'object' },
+    });
+  if (group === 'tasks' && action === 'create')
+    expect(runCli([group, action, '--help']).stdout).toContain('body: array (required)');
+  if (group === 'customer-segments' && action === 'create') {
+    expect(document.completeInputSelectors?.find(({ name }) => name === 'body')?.type).toBe(
+      'object',
+    );
+    expect(runCli([group, action, '--help']).stdout).toContain('body: object (required)');
+  }
+});
+
 it('describes complete inputs and alternatives without exposing hidden output modes', () => {
   const help = (group: string, action: string) =>
     JSON.parse(runCli([group, action, '--help', '--json']).stdout ?? '') as {

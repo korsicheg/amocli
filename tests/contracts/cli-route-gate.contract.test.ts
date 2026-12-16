@@ -5,7 +5,7 @@ import { generatedRegistry } from '../../src/registry/index.js';
 import { RESOURCE_ROUTES } from '../../src/cli/routes.js';
 import { COMMAND_ALIASES } from '../../src/cli/catalog.js';
 import { runCli } from '../../src/cli/command.js';
-import { recordingExecutor } from './fixtures/recording-executor.js';
+import { compareCanonicalInput } from './fixtures/recording-executor.js';
 import { OperationIdSchema } from '../../src/contracts/index.js';
 import { validateJsonValue } from '../../src/registry/validator.js';
 import { ADMINISTRATION_ROUTES } from '../../src/cli/route-families/administration.js';
@@ -66,7 +66,6 @@ it('records route and canonical calls found through the public help tree', async
     if (synthetic !== undefined)
       expect(validateJsonValue(synthetic, schema).success, path.join(' ')).toBe(true);
     else expect(help.exampleUnavailable, path.join(' ')).toBeTruthy();
-    const { calls, executor } = recordingExecutor();
     const key = `${group}.${action}`;
     const member = (routes: readonly (readonly string[])[]) =>
       routes.some(([g, a]) => g === group && a === action);
@@ -93,13 +92,7 @@ it('records route and canonical calls found through the public help tree', async
       {};
     const validation = validateJsonValue(sample, registry.operations[id]!.request.inputSchema);
     expect(validation.success, `${key}: ${JSON.stringify(validation)}`).toBe(true);
-    const options = { executor, readFile: () => Promise.resolve(JSON.stringify(sample)) };
-    const route = await runCli([...path, '--input', 'synthetic.json', '--confirm'], options);
-    const canonical = await runCli(['call', id, '--input', 'synthetic.json', '--confirm'], options);
-    expect(route.exitCode, path.join(' ')).toBe(0);
-    expect(canonical.exitCode, id).toBe(0);
-    expect(calls, path.join(' ')).toHaveLength(2);
-    expect(calls[0], path.join(' ')).toEqual(calls[1]);
+    const { calls } = await compareCanonicalInput(path, id, sample);
     expect(calls[0], path.join(' ')).toMatchObject({
       operationId: id,
       arguments: sample,

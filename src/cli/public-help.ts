@@ -40,6 +40,70 @@ export interface PublicLeafHelp {
 
 const completeSources = ['--input', '--stdin'];
 const outputModes = ['--json', '--table', '--plain'];
+const isComposite = (group: string, action: string) =>
+  group === 'leads' && ['show', 'contacts', 'tasks', 'notes', 'timeline'].includes(action);
+
+// Some schemas wrap the structural type in allOf with additional constraints.
+// A union is only classified when every alternative has the same known type.
+function schemaType(schema: JsonSchema | undefined): string | undefined {
+  if (!schema || typeof schema !== 'object') return undefined;
+  if (typeof schema.type === 'string') return schema.type;
+  if (Array.isArray(schema.type)) {
+    const types: unknown[] = schema.type;
+    return typeof types[0] === 'string' && types.every((type) => type === types[0])
+      ? types[0]
+      : undefined;
+  }
+  for (const key of ['anyOf', 'oneOf'] as const) {
+    const variants = schema[key];
+    if (Array.isArray(variants)) {
+      const types = variants.map((item) => schemaType(item as JsonSchema));
+      return types[0] && types.every((type) => type === types[0]) ? types[0] : undefined;
+    }
+  }
+  if (Array.isArray(schema['allOf'])) {
+    const types = schema['allOf']
+      .map((item) => schemaType(item as JsonSchema))
+      .filter((type) => type !== undefined);
+    return types.length && types.every((type) => type === types[0]) ? types[0] : undefined;
+  }
+  return undefined;
+}
+
+function structuralSchema(schema: JsonSchema | undefined): JsonSchema | undefined {
+  if (!schema || typeof schema !== 'object' || !Array.isArray(schema['allOf'])) return schema;
+  return (
+    (schema['allOf'].find((item) => schemaType(item as JsonSchema) === schemaType(schema)) as
+      JsonSchema | undefined) ?? schema
+  );
+}
+
+function displayType(schema: JsonSchema | undefined): string {
+  const type = schemaType(schema);
+  if (type) return type;
+  if (schema && typeof schema === 'object') {
+    if (Array.isArray(schema.type))
+      return (
+        schema.type.filter((item): item is string => typeof item === 'string').join(' | ') ||
+        'unknown'
+      );
+    for (const key of ['anyOf', 'oneOf'] as const) {
+      const variants = schema[key];
+      if (Array.isArray(variants))
+        return [...new Set(variants.map((item) => displayType(item as JsonSchema)))].join(' | ');
+    }
+  }
+  return schema === undefined ? 'string' : 'unknown';
+}
+
+// These routes return collections despite having scoped or nonstandard names.
+const COLLECTION_ROUTES = new Set([
+  'notes.list-for-entity',
+  'links.list-for-entity',
+  'customers.list-transactions',
+  'customers.list-customer-transactions',
+  'sources.buttons-list',
+]);
 
 function field(
   name: string,
@@ -47,10 +111,11 @@ function field(
   extra: Partial<PublicInput> = {},
   depth = 0,
 ): PublicInput {
-  const shape = typeof schema === 'object' && schema !== null ? schema : {};
+  const structural = structuralSchema(schema);
+  const shape = typeof structural === 'object' && structural !== null ? structural : {};
   return {
     name,
-    type: typeof shape.type === 'string' ? shape.type : 'string',
+    type: displayType(schema),
     required: false,
     ...(typeof shape.minimum === 'number' ? { minimum: shape.minimum } : {}),
     ...(typeof shape.maximum === 'number' ? { maximum: shape.maximum } : {}),
@@ -95,9 +160,7 @@ export function resourceFlags(
 ): { values: string[]; flags: string[] } {
   const properties = inputProperties(registry, target);
   const supports = (names: string[]) => schemaOptions(registry, target, names);
-  const composite =
-    group === 'leads' && ['show', 'contacts', 'tasks', 'notes', 'timeline'].includes(action);
-  if (composite) return { values: [], flags: [] };
+  if (isComposite(group, action)) return { values: [], flags: [] };
   if (group === 'notes' && action === 'add')
     return { values: ['--lead', '--text'], flags: ['--dry-run', '--confirm'] };
   if (group === 'leads' && ['move', 'assign'].includes(action))
@@ -157,8 +220,7 @@ export function publicLeafHelp(
     typeof operationSchema === 'object' && Array.isArray(operationSchema.required)
       ? operationSchema.required
       : [];
-  const composite =
-    group === 'leads' && ['show', 'contacts', 'tasks', 'notes', 'timeline'].includes(action);
+  const composite = isComposite(group, action);
   const special =
     composite ||
     (group === 'leads' && ['move', 'assign'].includes(action)) ||
@@ -371,13 +433,10 @@ export function publicLeafHelp(
       : {}),
     effectScope: composite
       ? 'composite'
-      : ['create', 'create-complex'].includes(action) ||
-          action.includes('batch') ||
-          (typeof properties['body'] === 'object' &&
-            properties['body'] !== null &&
-            properties['body'].type === 'array')
+      : !special && write && schemaType(properties['body']) === 'array'
         ? 'batch'
-        : ['list', 'search'].includes(action) && target
+        : (['list', 'search'].includes(action) || COLLECTION_ROUTES.has(`${group}.${action}`)) &&
+            target
           ? 'multiple'
           : target || group === 'notes'
             ? 'single'
@@ -421,5 +480,5 @@ export function renderResourceHelp(
   const example = help.examples[0]?.invocation;
   const composite = help.effects[0]?.type === 'composite-read';
   const inputExample = help.examples.find((item) => item.input !== undefined)?.input;
-  return `Usage: amocli ${path.join(' ')}${argumentsText ? ` ${argumentsText}` : ''} [options]\n${descriptor.summary}\nEffect scope: ${help.effectScope}\n${help.prerequisite ? `${help.prerequisite}\n` : ''}${example ? `Example: ${example}\n` : ''}${inputExample === undefined ? '' : `Example complete input: ${JSON.stringify(inputExample)}\n`}${help.exampleUnavailable ? `${help.exampleUnavailable}\n` : ''}${help.completeInputSelectors?.length ? `Complete input fields: ${help.completeInputSelectors.map((item) => `${item.name}${item.required ? ' (required)' : ''}`).join(', ')}\n` : ''}Options:\n${options}\n${help.inputSources.length ? 'Complete input: --input <file>, --input -, or --stdin; cannot be combined with argument flags.\n' : ''}${help.effects[0]?.confirmationRequired ? 'Protected operations require --confirm; --dry-run validates without dispatch.\n' : ''}${composite ? 'Reads related resources; each page is limited to 32 records.\n' : ''}${group === 'leads' && ['move', 'assign'].includes(action ?? '') ? '--preview reads without writing; a concurrent change may invalidate the comparison.\n' : ''}${help.options.some((option) => option.name === '--all') ? '--all uses at most 100 pages and cannot be combined with --page, complete input or --dry-run. --max-items requires --all.\n' : ''}`;
+  return `Usage: amocli ${path.join(' ')}${argumentsText ? ` ${argumentsText}` : ''} [options]\n${descriptor.summary}\nEffect scope: ${help.effectScope}\n${help.prerequisite ? `${help.prerequisite}\n` : ''}${example ? `Example: ${example}\n` : ''}${inputExample === undefined ? '' : `Example complete input: ${JSON.stringify(inputExample)}\n`}${help.exampleUnavailable ? `${help.exampleUnavailable}\n` : ''}${help.completeInputSelectors?.length ? `Complete input fields: ${help.completeInputSelectors.map((item) => `${item.name}: ${item.type}${item.required ? ' (required)' : ''}`).join(', ')}\n` : ''}Options:\n${options}\n${help.inputSources.length ? 'Complete input: --input <file>, --input -, or --stdin; cannot be combined with argument flags.\n' : ''}${help.effects[0]?.confirmationRequired ? 'Protected operations require --confirm; --dry-run validates without dispatch.\n' : ''}${composite ? 'Reads related resources; each page is limited to 32 records.\n' : ''}${group === 'leads' && ['move', 'assign'].includes(action ?? '') ? '--preview reads without writing; a concurrent change may invalidate the comparison.\n' : ''}${help.options.some((option) => option.name === '--all') ? '--all uses at most 100 pages and cannot be combined with --page, complete input or --dry-run. --max-items requires --all.\n' : ''}`;
 }

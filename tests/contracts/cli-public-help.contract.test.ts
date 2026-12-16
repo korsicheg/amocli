@@ -137,10 +137,16 @@ describe('public JSON help', () => {
     }
   });
   it('does not suggest hidden commands for unknown help paths', () => {
-    for (const flags of [['--help'], ['--help', '--json']]) {
-      const result = runCli(['schem', ...flags]);
-      expect(result.exitCode).toBe(2);
-      expect(result.stderr).not.toMatch(/Did you mean.*\b(schema|ops|operations|call)\b/i);
+    for (const typo of ['schem', 'operatons', 'cal', 'opss']) {
+      for (const flags of [['--help'], ['--help', '--json'], ['--json']]) {
+        const result = runCli([typo, ...flags]);
+        expect(result.exitCode).toBe(2);
+        const stderr = result.stderr ?? '';
+        if (flags.includes('--json')) {
+          const diagnostic = JSON.parse(stderr) as { suggestion?: string };
+          expect(['schema', 'operations', 'call', 'ops']).not.toContain(diagnostic.suggestion);
+        } else expect(stderr).not.toMatch(/Did you mean\s+(schema|operations|call|ops)\b/i);
+      }
     }
   });
   it('discovers the root offline in either flag order', async () => {

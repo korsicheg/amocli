@@ -2463,14 +2463,16 @@ function jsonHelp(args: readonly string[], registry: Registry): CliResult | unde
     ? PUBLIC_COMMANDS
     : discoveryCommands(hasCompleteRouteCoverage(registry));
   let descriptor: (typeof PUBLIC_COMMANDS)[number] | undefined;
-  for (const token of path) {
+  for (const [index, token] of path.entries()) {
     descriptor = candidates.find((item) => item.name === token);
     if (!descriptor)
       return jsonResult(
         unknownPath(
           'command',
           token,
-          candidates.map((item) => item.name),
+          (index === 0 ? discoveryCommands(hasCompleteRouteCoverage(registry)) : candidates).map(
+            (item) => item.name,
+          ),
         ),
         true,
       );

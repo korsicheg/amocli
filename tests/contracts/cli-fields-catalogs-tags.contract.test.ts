@@ -1,6 +1,7 @@
 import { fieldsInputFor } from './fixtures/fieldsInputFor.js';
 import { describe, expect, it } from 'vitest';
 import { runCli } from '../../src/cli/command.js';
+import { compareCanonicalInput } from './fixtures/recording-executor.js';
 import { OperationIdSchema } from '../../src/contracts/index.js';
 import { composeOperationRegistry } from '../../src/operations/index.js';
 import { generatedRegistry } from '../../src/registry/index.js';
@@ -28,30 +29,11 @@ describe('fields, catalogs and tags routes', () => {
         validateJsonValue(input, registry.operations[id]!.request.inputSchema),
         `${group} ${action}`,
       ).toMatchObject({ success: true });
-      const calls: unknown[] = [];
-      const executor = {
-        execute: (request: unknown) => {
-          calls.push(request);
-          return Promise.resolve({
-            version: 1 as const,
-            operationId: OperationIdSchema.parse(id),
-            outcome: 'success' as const,
-            value: {},
-          });
-        },
-      };
-      const readFile = () => Promise.resolve(JSON.stringify(input));
-      const canonical = await runCli(['call', id, '--input', 'input.json', '--confirm'], {
-        executor,
-        readFile,
-      });
-      const preferred = await runCli([group, action, '--input', 'input.json', '--confirm'], {
-        executor,
-        readFile,
-      });
-      expect(preferred, `${group} ${action}`).toEqual(canonical);
-      expect(preferred.exitCode, `${group} ${action}`).toBe(0);
-      expect(calls[1], `${group} ${action}`).toEqual(calls[0]);
+      const { calls, executor, canonical } = await compareCanonicalInput(
+        [group, action],
+        id,
+        input,
+      );
       const stdin = (async function* () {
         yield await Promise.resolve(JSON.stringify(input));
       })();

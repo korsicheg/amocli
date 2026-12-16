@@ -5,7 +5,7 @@ import { UNSORTED_SOURCES_ROUTES } from '../../src/cli/route-families/unsorted-s
 import { generatedRegistry } from '../../src/registry/index.js';
 import { composeOperationRegistry } from '../../src/operations/index.js';
 import { validateJsonValue } from '../../src/registry/validator.js';
-import { recordingExecutor } from './fixtures/recording-executor.js';
+import { compareCanonicalInput } from './fixtures/recording-executor.js';
 import { routeCoverage } from '../../src/cli/route-coverage.js';
 import { createSingleAccountConfig } from '../../src/account/index.js';
 import { createOperationExecutor } from '../../src/executor/index.js';
@@ -31,18 +31,7 @@ it('matches canonical calls for every effective family operation using complete 
       validateJsonValue(input, registry.operations[id]!.request.inputSchema),
       name,
     ).toMatchObject({ success: true });
-    const { calls, executor } = recordingExecutor();
-    const readFile = () => Promise.resolve(JSON.stringify(input));
-    const route = await runCli([group, action, '--input', 'synthetic.json', '--confirm'], {
-      executor,
-      readFile,
-    });
-    const canonical = await runCli(['call', id, '--input', 'synthetic.json', '--confirm'], {
-      executor,
-      readFile,
-    });
-    expect(route, name).toEqual(canonical);
-    expect(route.exitCode, name).toBe(0);
+    const { calls, executor, readFile } = await compareCanonicalInput([group, action], id, input);
     expect(calls[0], name).toMatchObject({ operationId: id, arguments: input });
     expect(calls[0], name).toEqual(calls[1]);
     if (classifyConfirmation(registry.operations[id]!).required) {

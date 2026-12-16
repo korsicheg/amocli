@@ -1,6 +1,7 @@
 import { activityInputFor } from './fixtures/activityInputFor.js';
 import { describe, expect, it } from 'vitest';
 import { runCli } from '../../src/cli/command.js';
+import { compareCanonicalInput } from './fixtures/recording-executor.js';
 import { classifyConfirmation } from '../../src/confirmation/index.js';
 import { ACTIVITY_LINK_ROUTES } from '../../src/cli/route-families/activity-links.js';
 import { errorResult, ERROR_CODES, OperationIdSchema } from '../../src/contracts/index.js';
@@ -30,30 +31,7 @@ describe('notes, events and links routes', () => {
         `${group} ${action}`,
       ).toMatchObject({ success: true });
       expect(coverage.covered, id).toContain(id);
-      const calls: unknown[] = [];
-      const executor = {
-        execute: (request: unknown) => {
-          calls.push(request);
-          return Promise.resolve({
-            version: 1 as const,
-            operationId: OperationIdSchema.parse(id),
-            outcome: 'success' as const,
-            value: {},
-          });
-        },
-      };
-      const readFile = () => Promise.resolve(JSON.stringify(input));
-      const canonical = await runCli(['call', id, '--input', 'synthetic.json', '--confirm'], {
-        executor,
-        readFile,
-      });
-      const preferred = await runCli([group, action, '--input', 'synthetic.json', '--confirm'], {
-        executor,
-        readFile,
-      });
-      expect(preferred, `${group} ${action}`).toEqual(canonical);
-      expect(preferred.exitCode, `${group} ${action}`).toBe(0);
-      expect(calls[1], `${group} ${action}`).toEqual(calls[0]);
+      const { calls } = await compareCanonicalInput([group, action], id, input);
       expect(calls[1]).toMatchObject({
         operationId: id,
         arguments: input,
