@@ -15,9 +15,26 @@ function record(value: unknown): Record<string, unknown> {
 
 describe('CLI offline contract', () => {
   it('supports help and version without runtime configuration', () => {
-    expect(runCli(['--help'])).toMatchObject({ exitCode: 0 });
-    expect(runCli(['--help']).stdout).toContain('operations list');
+    const root = runCli(['--help']);
+    expect(root.exitCode).toBe(0);
+    expect(root.stdout).toContain('leads');
+    expect(root.stdout).toContain('contacts');
+    expect(root.stdout).not.toMatch(/^\s+(?:operations|ops|schema|call)\s/m);
+    expect(root.stdout).not.toContain('--human');
+    expect(root.stdout).not.toContain('--status');
+    const leads = runCli(['leads', '--help']);
+    expect(leads.exitCode).toBe(0);
+    expect(leads.stdout).toContain('get');
+    expect(leads.stdout).toContain('list');
     expect(runCli(['--version'])).toEqual({ exitCode: 0, stdout: 'amocli 0.2.0\n' });
+  });
+
+  it('keeps explicit legacy help available without listing it in root discovery', () => {
+    for (const command of [['operations'], ['ops'], ['schema'], ['call']]) {
+      const help = runCli([...command, '--help']);
+      expect(help.exitCode, command.join(' ')).toBe(0);
+      expect(help.stdout).toContain('Usage:');
+    }
   });
 
   it('shows registered operation help without runtime configuration', () => {
