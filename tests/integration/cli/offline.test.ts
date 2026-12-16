@@ -17,7 +17,16 @@ describe('CLI offline contract', () => {
   it('supports help and version without runtime configuration', () => {
     expect(runCli(['--help'])).toMatchObject({ exitCode: 0 });
     expect(runCli(['--help']).stdout).toContain('operations list');
-    expect(runCli(['--version'])).toEqual({ exitCode: 0, stdout: 'amocli 0.1.0\n' });
+    expect(runCli(['--version'])).toEqual({ exitCode: 0, stdout: 'amocli 0.2.0\n' });
+  });
+
+  it('shows registered operation help without runtime configuration', () => {
+    for (const command of [['call'], ['schema'], ['operations', 'describe']]) {
+      const help = runCli([...command, readOperationId, '--help']);
+      expect(help.exitCode).toBe(0);
+      expect(help.stdout).toContain('Required executor inputs:');
+      expect(help.stdout).toContain(readOperationId);
+    }
   });
 
   it('discovers operations without credentials', () => {

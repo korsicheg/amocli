@@ -4,13 +4,13 @@ Use the amoCRM API from a terminal or an MCP client. `amocli` is an independent,
 
 ## Install
 
-Use Node.js 24.21 or newer in the 24.x line, or Node.js 26.x. Once version `0.1.0` is available on npm, install it with:
+Use Node.js 24.21 or newer in the 24.x line, or Node.js 26.x. Install the CLI and MCP server with:
 
 ```sh
 npm install -g @mxl/amocli
 ```
 
-See [Contributing](CONTRIBUTING.md) to build from source before the npm release.
+See [Contributing](CONTRIBUTING.md) to build from source or [shell completion](docs/cli-completion.md) to enable suggestions.
 
 ## CLI
 
@@ -18,6 +18,9 @@ Explore the operation catalog without an account or API token:
 
 ```sh
 amocli --help
+amocli ops list --family leads --dispatchable
+amocli leads get --help
+amocli schema leads.update --example
 amocli operations search customers
 amocli operations describe '["amocrm","crm","GET","/api/v4/account"]'
 ```
@@ -25,7 +28,7 @@ amocli operations describe '["amocrm","crm","GET","/api/v4/account"]'
 For API requests, set `AMOCRM_ACCOUNT_ID` and `AMOCRM_SUBDOMAIN` and configure one credential source, preferably `AMOCRM_TOKEN_FILE`. See the [operator guide](docs/operator/README.md#1-setup-and-environment) for setup. Then read your account details:
 
 ```sh
-printf '%s\n' '{}' | amocli call '["amocrm","crm","GET","/api/v4/account"]' --stdin
+amocli account get
 ```
 
 Use `--dry-run` to validate a planned write without sending it. A write requires explicit confirmation. See the [operation catalog](docs/operator/operations.md) for available operations and their constraints.
