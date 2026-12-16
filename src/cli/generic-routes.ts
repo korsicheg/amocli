@@ -1,8 +1,10 @@
 import { CURRENCY_ROUTES } from './route-families/currencies.js';
+import { FILE_ROUTES } from './route-families/files.js';
 
 /** Reviewed complete-input routes. Add independent family modules to this list. */
 export const GENERIC_ROUTES: readonly (readonly [group: string, action: string, id: string])[] = [
   ...CURRENCY_ROUTES,
+  ...FILE_ROUTES,
 ];
 
 export const GENERIC_ALIASES = GENERIC_ROUTES.map(
