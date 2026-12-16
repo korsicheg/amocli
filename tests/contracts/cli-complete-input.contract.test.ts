@@ -5,7 +5,7 @@ import { COMMAND_ALIASES } from '../../src/cli/catalog.js';
 import { composeOperationRegistry } from '../../src/operations/index.js';
 import { generatedRegistry } from '../../src/registry/index.js';
 import { validateJsonValue } from '../../src/registry/validator.js';
-import { FIELDS_CATALOGS_TAGS_ROUTES } from '../../src/cli/route-families/fields-catalogs-tags.js';
+import { GENERIC_ALIASES } from '../../src/cli/generic-routes.js';
 
 it('accepts a complete search object like the canonical list call', async () => {
   const calls: unknown[] = [];
@@ -32,7 +32,7 @@ it('accepts a complete search object like the canonical list call', async () => 
 
 it('routes every named operation with schema-valid complete arguments like its canonical call', async () => {
   const registry = composeOperationRegistry(generatedRegistry);
-  const familyIds = new Set<string>(FIELDS_CATALOGS_TAGS_ROUTES.map(([, , id]) => id));
+  const familyIds = new Set<string>(GENERIC_ALIASES.map(([, id]) => id));
   for (const [alias, id] of COMMAND_ALIASES.filter(
     ([, operationId]) => !familyIds.has(operationId),
   )) {
