@@ -58,7 +58,16 @@ complete -c amocli -n '__fish_seen_subcommand_from ${group}; and __fish_seen_sub
  complete -c amocli -n '__fish_seen_subcommand_from ${group}; and __fish_seen_subcommand_from update' -a '${routeFlags(group, 'update')}'
  complete -c amocli -n '__fish_seen_subcommand_from ${group}; and __fish_seen_subcommand_from update-batch' -a '${routeFlags(group, 'update-batch')}'`,
   ).join('\n');
-  const fishDirectories = Object.entries({ ...DIRECTORY_ROUTES, ...GENERIC_RESOURCE_ROUTES })
+  const directoryRoutes = Object.entries(GENERIC_RESOURCE_ROUTES).reduce<
+    Record<string, Readonly<Record<string, string>>>
+  >(
+    (groups, [group, actions]) => {
+      groups[group] = { ...groups[group], ...actions };
+      return groups;
+    },
+    { ...DIRECTORY_ROUTES },
+  );
+  const fishDirectories = Object.entries(directoryRoutes)
     .map(
       ([group, actions]) =>
         `complete -c amocli -n '__fish_seen_subcommand_from ${group}; and not __fish_seen_subcommand_from ${Object.keys(actions).join(' ')}' -a '${Object.keys(actions).join(' ')} --help'\n${Object.entries(
@@ -108,7 +117,7 @@ complete -c amocli -n '__fish_seen_subcommand_from operations; and __fish_seen_s
 complete -c amocli -n '__fish_seen_subcommand_from completion' -a 'bash zsh fish --help'
 `;
   }
-  const directoryCases = Object.entries({ ...DIRECTORY_ROUTES, ...GENERIC_RESOURCE_ROUTES })
+  const directoryCases = Object.entries(directoryRoutes)
     .map(
       ([group, actions]) =>
         `    ${group})\n      case "$sub" in\n        '') candidates='${Object.keys(actions).join(' ')} --help' ;;\n${Object.entries(

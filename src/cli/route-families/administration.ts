@@ -1,0 +1,38 @@
+export const ADMINISTRATION_ROUTES = [
+  ['pipelines', 'create', '["amocrm","crm","POST","/api/v4/leads/pipelines"]'],
+  ['pipelines', 'update-batch', '["amocrm","crm","PATCH","/api/v4/leads/pipelines"]'],
+  ['pipelines', 'update', '["amocrm","crm","PATCH","/api/v4/leads/pipelines/{id}"]'],
+  ['pipelines', 'delete', '["amocrm","crm","DELETE","/api/v4/leads/pipelines/{id}"]'],
+  [
+    'statuses',
+    'create',
+    '["amocrm","crm","POST","/api/v4/leads/pipelines/{pipeline_id}/statuses"]',
+  ],
+  [
+    'statuses',
+    'update-batch',
+    '["amocrm","crm","PATCH","/api/v4/leads/pipelines/{pipeline_id}/statuses"]',
+  ],
+  [
+    'statuses',
+    'update',
+    '["amocrm","crm","PATCH","/api/v4/leads/pipelines/{pipeline_id}/statuses/{id}"]',
+  ],
+  [
+    'statuses',
+    'delete',
+    '["amocrm","crm","DELETE","/api/v4/leads/pipelines/{pipeline_id}/statuses/{id}"]',
+  ],
+  ['loss-reasons', 'list', '["amocrm","crm","GET","/api/v4/leads/loss_reasons"]'],
+  ['loss-reasons', 'get', '["amocrm","crm","GET","/api/v4/leads/loss_reasons/{id}"]'],
+  ['loss-reasons', 'create', '["amocrm","crm","POST","/api/v4/leads/loss_reasons"]'],
+  ['loss-reasons', 'update-batch', '["amocrm","crm","PATCH","/api/v4/leads/loss_reasons"]'],
+  ['loss-reasons', 'update', '["amocrm","crm","PATCH","/api/v4/leads/loss_reasons/{id}"]'],
+  ['loss-reasons', 'delete', '["amocrm","crm","DELETE","/api/v4/leads/loss_reasons/{id}"]'],
+  ['users', 'create', '["amocrm","crm","POST","/api/v4/users"]'],
+  ['roles', 'list', '["amocrm","crm","GET","/api/v4/roles"]'],
+  ['roles', 'get', '["amocrm","crm","GET","/api/v4/roles/{id}"]'],
+  ['roles', 'create', '["amocrm","crm","POST","/api/v4/roles"]'],
+  ['roles', 'update', '["amocrm","crm","PATCH","/api/v4/roles/{id}"]'],
+  ['roles', 'delete', '["amocrm","crm","DELETE","/api/v4/roles/{id}"]'],
+] as const;
