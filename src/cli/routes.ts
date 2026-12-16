@@ -77,7 +77,6 @@ const actionSummary = (name: string, group: string): string => {
     unsubscribe: 'Unsubscribe',
     install: 'Install',
     uninstall: 'Uninstall',
-    delete: 'Delete',
     close: 'Close',
     continue: 'Continue',
   };
