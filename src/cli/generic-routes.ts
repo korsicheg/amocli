@@ -1,8 +1,10 @@
 import { CURRENCY_ROUTES } from './route-families/currencies.js';
+import { FIELDS_CATALOGS_TAGS_ROUTES } from './route-families/fields-catalogs-tags.js';
 
 /** Reviewed complete-input routes. Add independent family modules to this list. */
 export const GENERIC_ROUTES: readonly (readonly [group: string, action: string, id: string])[] = [
   ...CURRENCY_ROUTES,
+  ...FIELDS_CATALOGS_TAGS_ROUTES,
 ];
 
 export const GENERIC_ALIASES = GENERIC_ROUTES.map(
