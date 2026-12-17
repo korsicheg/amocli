@@ -5,13 +5,13 @@ describe('application status', () => {
   it('reports the offline bootstrap identity', () => {
     expect(getAppStatus()).toMatchObject({
       name: 'amocli',
-      version: '0.3.1',
+      version: '0.3.2',
       mode: 'offline-bootstrap',
     });
   });
 
   it('formats version and status output', () => {
-    expect(formatVersion()).toBe('amocli 0.3.1');
+    expect(formatVersion()).toBe('amocli 0.3.2');
     expect(JSON.parse(formatStatus())).toMatchObject({ name: 'amocli' });
   });
 });

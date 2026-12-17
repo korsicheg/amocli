@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2
+
+- `amocli pipelines list` now preserves nested stage objects in JSON. For large responses, the CLI marks shortened records with `__truncated` to stay within the 64 KiB output limit.
+- The bundled agent skill now checks a deal’s stage by pipeline and stage ID when the list is incomplete. If the stage returns HTTP 404, the agent reports the unavailable stage and keeps its ID.
+- Contributors can run [read-only account checks](https://github.com/mxl/amocli/blob/v0.3.2/docs/live-readonly.md) and [offline skill scenarios](https://github.com/mxl/amocli/blob/v0.3.2/docs/skill-evals.md). Release checks compare the archive with a clean build before publishing to npm through GitHub Actions.
+
 ## 0.3.1
 
 - The npm package now includes the [amocli agent skill](https://github.com/mxl/amocli/blob/v0.3.1/skills/amocli/SKILL.md). It uses JSON help to discover commands, checks planned writes with `--dry-run` and verifies changes by reading records back.
