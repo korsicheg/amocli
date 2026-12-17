@@ -156,7 +156,9 @@ export const ResultSerializationOptionsSchema = z
   .strict();
 export type ResultSerializationOptions = z.infer<typeof ResultSerializationOptionsSchema>;
 
-const MAX_SERIALIZED_DEPTH = 6;
+// Pipeline list responses nest status objects six levels below the value root;
+// leave room for their link objects while retaining a finite recursion bound.
+const MAX_SERIALIZED_DEPTH = 9;
 const MAX_SERIALIZED_ENTRIES = 32;
 const MAX_SERIALIZED_STRING_LENGTH = 2048;
 const MAX_SERIALIZED_BYTES = 64 * 1024;

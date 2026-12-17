@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertPackMembers, assertSafePackText, tarOutputLines } from './archive-policy.mjs';
+import { assertBuildOutputs, expectedBuildOutputs } from './build-outputs.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const temp = await realpath(await mkdtemp(join(tmpdir(), 'amocli-package-')));
@@ -55,8 +56,7 @@ function run(command, args, cwd = root, extra = {}, checkWarnings = false) {
 try {
   await mkdir(sandbox);
   await mkdir(env.HOME);
-  run(process.execPath, ['node_modules/typescript/bin/tsc', '-p', 'tsconfig.build.json']);
-  run(process.execPath, ['scripts/mark-bin-executable.mjs']);
+  run(process.execPath, ['scripts/clean-build.mjs']);
   for (const path of ['dist/cli/main.js', 'dist/mcp/main.js']) {
     if (((await stat(join(root, path))).mode & 0o111) === 0) {
       throw new Error(`${path} is not executable`);
@@ -91,6 +91,12 @@ try {
     members,
     run('tar', ['-tvzf', artifact]),
     packed[0].files.map((f) => `package/${f.path}`),
+  );
+  assertBuildOutputs(
+    members
+      .filter((member) => member.startsWith('package/dist/') && !member.endsWith('/'))
+      .map((member) => member.slice('package/'.length)),
+    expectedBuildOutputs(root),
   );
   for (const member of members.filter((name) => !name.endsWith('/'))) {
     assertSafePackText(member, run('tar', ['-xOf', artifact, member]));

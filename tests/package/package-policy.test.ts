@@ -47,7 +47,8 @@ describe('package manifest contract', () => {
     });
   });
 
-  it('keeps publication manual and uses the isolated npm test', () => {
+  it('builds cleanly before packing and keeps publication outside package scripts', () => {
+    expect(packageJson.scripts?.['prepack']).toBe('node scripts/clean-build.mjs');
     expect(packageJson.scripts?.['test:package']).toContain('scripts/package/test-package.mjs');
     const manifestText = readFileSync(resolve(repositoryRoot, 'package.json'), 'utf8');
     expect(manifestText).not.toMatch(/npm\s+publish|git\s+push/u);

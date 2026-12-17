@@ -105,8 +105,19 @@ run(['scripts/check-process-permission.mjs'], protectedEnvironment);
 run(['node_modules/prettier/bin/prettier.cjs', '--check', '.'], protectedEnvironment);
 run(['node_modules/eslint/bin/eslint.js', '.'], protectedEnvironment);
 run(['node_modules/typescript/bin/tsc', '-p', 'tsconfig.json', '--noEmit'], protectedEnvironment);
+run(['scripts/clean-build.mjs', '--clean-only'], protectedEnvironment);
 run(['node_modules/typescript/bin/tsc', '-p', 'tsconfig.build.json'], protectedEnvironment);
 run(['scripts/mark-bin-executable.mjs'], protectedEnvironment);
+run(['scripts/clean-build.mjs', '--verify-only'], protectedEnvironment);
+run(
+  [
+    '--test',
+    'scripts/live/readonly.test.mjs',
+    'scripts/skill-evals/test.mjs',
+    'scripts/release/verify.test.mjs',
+  ],
+  harnessEnvironment,
+);
 const gateAssignment = await inspectTestGate();
 process.stdout.write(
   `test gate assignment: ${gateAssignment.assignedCount}/${gateAssignment.allFiles.length} files (${gateAssignment.assignmentCounts})\n`,

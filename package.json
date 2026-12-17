@@ -37,7 +37,8 @@
     "node": ">=24.21.0 <25 || >=26.0.0 <27"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node scripts/mark-bin-executable.mjs",
+    "build": "node scripts/clean-build.mjs",
+    "prepack": "node scripts/clean-build.mjs",
     "docs:operations": "node scripts/docs/generate-operation-index.mjs",
     "docs:operations:check": "node scripts/docs/generate-operation-index.mjs --check",
     "clean": "node scripts/clean.mjs",
@@ -57,9 +58,12 @@
     "check:fast": "node scripts/full-check.mjs --fast",
     "check": "node scripts/full-check.mjs",
     "smoke:cli": "node scripts/cli-smoke.mjs",
+    "smoke:live:readonly": "node scripts/live/readonly.mjs",
+    "test:skill": "node --test scripts/skill-evals/test.mjs",
+    "eval:skill": "node scripts/skill-evals/eval.mjs",
     "smoke:mcp": "node scripts/mcp-smoke.mjs",
     "smoke:mcp:http": "node scripts/mcp-http-smoke.mjs",
-    "test:package": "node tests/package/adversarial-archive.mjs && node scripts/package/test-package.mjs",
+    "test:package": "node --test tests/package/build-outputs.test.mjs && node tests/package/adversarial-archive.mjs && node scripts/package/test-package.mjs",
     "check:release": "pnpm check && pnpm test:package"
   },
   "dependencies": {

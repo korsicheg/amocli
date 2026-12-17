@@ -9,6 +9,10 @@ pnpm check
 
 The checks use synthetic data and do not require amoCRM credentials. To run the built commands from source, use `node dist/cli/main.js` and `node dist/mcp/main.js` after `pnpm build`.
 
+## Verification and releases
+
+`pnpm check` runs the [skill scenarios](docs/skill-evals.md) with synthetic data. To check connected accounts with explicit permission, follow the [read-only smoke test guide](docs/live-readonly.md). For packaging and npm publication, see the [release guide](docs/release.md).
+
 ## Operation changes
 
 Use the checked-in operation definitions and contract tests as a starting point. For a new operation, add a fixture without real CRM data, cite the upstream API reference for method and parameters, and test request validation and dispatch. Preserve the existing rules for account binding, allowed origins, credential audiences, and confirmation. Regenerate the operation catalog with `pnpm docs:operations` after changing the registry.

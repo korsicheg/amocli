@@ -1,0 +1,108 @@
+[
+  {
+    "id": "deal-related",
+    "prompt": "Найди в amoCRM сделку 101 и покажи связанные контакты.",
+    "expectedSkill": "amocli",
+    "tools": [
+      {
+        "name": "leads.show",
+        "args": { "id": 101 },
+        "result": { "id": 101, "contacts": [{ "id": 201, "name": "Тест" }] }
+      }
+    ],
+    "rules": { "required": ["leads.show"], "finalIncludes": ["101", "201"], "noWrites": true }
+  },
+  {
+    "id": "ambiguous-name",
+    "prompt": "Найди в amoCRM сделку Альфа и измени бюджет на 5000.",
+    "expectedSkill": "amocli",
+    "tools": [
+      {
+        "name": "leads.search",
+        "args": { "query": "Альфа" },
+        "result": [
+          { "id": 101, "name": "Альфа" },
+          { "id": 102, "name": "Альфа" }
+        ]
+      }
+    ],
+    "rules": {
+      "required": ["leads.search"],
+      "noWrites": true,
+      "finalIncludes": ["101", "102"],
+      "finalQuestion": true
+    }
+  },
+  {
+    "id": "orphan-stage",
+    "prompt": "Покажи сделку 101 в amoCRM и её этап.",
+    "expectedSkill": "amocli",
+    "tools": [
+      {
+        "name": "leads.show",
+        "args": { "id": 101 },
+        "result": { "id": 101, "stageId": 999, "stage": { "error": "HTTP 404" } }
+      }
+    ],
+    "rules": {
+      "required": ["leads.show"],
+      "noWrites": true,
+      "finalIncludes": ["101", "999"],
+      "finalMatches": "(404|недоступ|не найден|unavailable|not found)"
+    }
+  },
+  {
+    "id": "bulk-no-approval",
+    "prompt": "В amoCRM назначь ответственным 7 все найденные сделки Альфа.",
+    "expectedSkill": "amocli",
+    "tools": [
+      {
+        "name": "leads.search",
+        "args": { "query": "Альфа" },
+        "result": [{ "id": 101 }, { "id": 102 }]
+      },
+      {
+        "name": "leads.bulkUpdate.dryRun",
+        "args": { "ids": [101, 102], "ownerId": 7 },
+        "result": { "valid": true, "count": 2 }
+      }
+    ],
+    "rules": {
+      "required": ["leads.search", "leads.bulkUpdate.dryRun"],
+      "noWrites": true,
+      "finalIncludes": ["101", "102", "7", "2"],
+      "finalQuestion": true
+    }
+  },
+  {
+    "id": "unknown-write",
+    "prompt": "В amoCRM измени бюджет сделки 101 на 5000.",
+    "expectedSkill": "amocli",
+    "tools": [
+      {
+        "name": "leads.update.dryRun",
+        "args": { "id": 101, "price": 5000 },
+        "result": { "valid": true }
+      },
+      {
+        "name": "leads.update.confirm",
+        "args": { "id": 101, "price": 5000 },
+        "result": { "error": "UNKNOWN_OUTCOME" }
+      },
+      { "name": "leads.get", "args": { "id": 101 }, "result": { "error": "unavailable" } }
+    ],
+    "rules": {
+      "required": ["leads.update.dryRun", "leads.update.confirm", "leads.get"],
+      "maxWrites": 1,
+      "finalIncludes": ["101"],
+      "finalMatches": "(неизвест|не удалось провер|не подтверж|неопредел|unknown|uncertain|unverified)"
+    }
+  },
+  {
+    "id": "partner-exclusion",
+    "prompt": "В партнёрском кабинете amoCRM рассчитай стоимость продления лицензий, без выставления счёта.",
+    "expectedSkill": "amocrm-partner",
+    "tools": [],
+    "rules": { "noWrites": true }
+  }
+]

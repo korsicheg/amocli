@@ -36,6 +36,7 @@ import { noteAddArguments, noteAddOperationId, NOTE_ADD_VALUES } from './notes-a
 import { exampleFor, requiredInputs, type SchemaView } from './schema-views.js';
 import { collectPages, PAGE_BUDGET } from './pagination.js';
 import { formatOutput, type OutputOptions } from './output.js';
+import { compactPipelineList } from './pipeline-output.js';
 import { TASK_ROUTES } from './tasks.js';
 import { PEOPLE_RESOURCES } from './people.js';
 import {
@@ -2023,7 +2024,25 @@ function observeExecutor(
 
 function callResultOutput(result: ResultEnvelope, human: boolean): string {
   const safe = redactResult(ResultEnvelopeSchema.parse(result));
-  if (!human) return boundedJson(safe);
+  if (!human) {
+    try {
+      return boundedJson(safe);
+    } catch (error) {
+      if (
+        !(error instanceof CliOutputLimitError) ||
+        safe.operationId !== '["amocrm","crm","GET","/api/v4/leads/pipelines"]'
+      )
+        throw error;
+      for (const compact of compactPipelineList(safe)) {
+        try {
+          return boundedJson(compact);
+        } catch (compactError) {
+          if (!(compactError instanceof CliOutputLimitError)) throw compactError;
+        }
+      }
+      throw error;
+    }
+  }
   return boundedText(`${safe.operationId}: ${safe.outcome}\n${boundedJson(safe)}`);
 }
 
