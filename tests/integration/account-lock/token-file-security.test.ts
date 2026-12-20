@@ -27,7 +27,7 @@ describe('owner-only token file security', () => {
     await symlink(targetPath, linkPath);
     const provider = new ExternalTokenFileCredentialProvider(linkPath);
     await expect(provider.getCredential({ audience: 'crm-service' })).rejects.toThrow(
-      'token file could not be opened safely',
+      'could not be opened safely',
     );
   });
 });

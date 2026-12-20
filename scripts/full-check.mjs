@@ -112,6 +112,7 @@ run(['scripts/clean-build.mjs', '--verify-only'], protectedEnvironment);
 run(
   [
     '--test',
+    'scripts/docs/examples.test.mjs',
     'scripts/live/readonly.test.mjs',
     'scripts/skill-evals/test.mjs',
     'scripts/release/verify.test.mjs',

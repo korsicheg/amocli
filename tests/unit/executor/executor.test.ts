@@ -1218,6 +1218,81 @@ describe('shared operation executor', () => {
     expect(audit.events()[0]).toMatchObject({ outcome: 'denied', itemCount: 0 });
   });
 
+  it('preflights unconfirmed dry-run batches and external workflows without side effects', async () => {
+    const external = operation(
+      metadata({
+        method: 'POST',
+        path: '/api/v4/leads',
+        implementation: 'custom-workflow',
+        risk: {
+          ...readOperationMetadata.risk,
+          effect: 'create-or-action',
+          externalEffect: 'may-contact-recipient',
+          confirmation: 'always',
+        },
+      }),
+    );
+    let calls = 0;
+    const executor = createOperationExecutor({
+      account,
+      registry: registry([external]),
+      mutationFieldExtractors: mutationFieldExtractors(external),
+      transport: {
+        request: () => {
+          calls += 1;
+          return boundedResponse(200, {});
+        },
+      },
+      customWorkflowHandlers: new Map([
+        [
+          external.metadata.id,
+          () => {
+            calls += 1;
+            return { result: successResult(external.metadata.id) };
+          },
+        ],
+      ]),
+      now: () => 0,
+    });
+    const dry = { operationId: external.metadata.id, dryRun: true };
+    expect(await executor.execute({ ...dry, arguments: {} })).toMatchObject({
+      outcome: 'success',
+      value: { dryRun: true, wouldDispatch: false, readsPerformed: false },
+    });
+    expect(await executor.executeBatch({ ...dry, arguments: [{}, {}] })).toMatchObject({
+      outcome: 'success',
+    });
+    expect(
+      await executor.executeBatch({ ...dry, arguments: [{}, { unexpected: true }] }),
+    ).toMatchObject({
+      outcome: 'error',
+      error: { code: 'VALIDATION_ERROR' },
+    });
+    expect(await executor.execute({ ...dry, accountId: '99999', arguments: {} })).toMatchObject({
+      outcome: 'error',
+      error: { code: 'VALIDATION_ERROR', details: { reason: 'account-binding-mismatch' } },
+    });
+    expect(await executor.execute({ ...dry, deadline: 0, arguments: {} })).toMatchObject({
+      outcome: 'error',
+      error: { code: 'TIMEOUT' },
+    });
+    expect(
+      await executor.execute({ operationId: external.metadata.id, arguments: {} }),
+    ).toMatchObject({
+      outcome: 'error',
+      error: { code: 'POLICY_DENIED' },
+    });
+    expect(calls).toBe(0);
+    expect(
+      await executor.execute({
+        operationId: external.metadata.id,
+        arguments: {},
+        confirmationProvided: true,
+      }),
+    ).toMatchObject({ outcome: 'success' });
+    expect(calls).toBe(1);
+  });
+
   it('preserves dispatched unknown items and emits one aggregate audit record', async () => {
     const mutation = operation(
       metadata({

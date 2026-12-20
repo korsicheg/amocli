@@ -125,7 +125,9 @@ function subdomainFromBaseUrl(value: string): string {
     throw new AccountConfigurationError('account base URL must be an exact HTTPS amoCRM origin');
   }
   const subdomain = url.hostname.slice(0, -suffix.length);
-  AccountSubdomainSchema.parse(subdomain);
+  if (!AccountSubdomainSchema.safeParse(subdomain).success) {
+    throw new AccountConfigurationError(`${ACCOUNT_BASE_URL_ENV} has an invalid subdomain`);
+  }
   return subdomain;
 }
 
@@ -135,11 +137,21 @@ export function parseAccountConfigFromEnvironment(
   const accountId = environment[ACCOUNT_ID_ENV];
   const configuredSubdomain = environment[ACCOUNT_SUBDOMAIN_ENV];
   const baseUrl = environment[ACCOUNT_BASE_URL_ENV];
-  if (accountId === undefined || (configuredSubdomain === undefined && baseUrl === undefined)) {
+  if (accountId === undefined || accountId.length === 0)
+    throw new AccountConfigurationError(`${ACCOUNT_ID_ENV} is required and must not be empty`);
+  if (!AccountIdSchema.safeParse(accountId).success)
+    throw new AccountConfigurationError(`${ACCOUNT_ID_ENV} is invalid`);
+  if (configuredSubdomain === undefined && baseUrl === undefined)
     throw new AccountConfigurationError(
-      `account ID and either ${ACCOUNT_SUBDOMAIN_ENV} or ${ACCOUNT_BASE_URL_ENV} are required`,
+      `configure ${ACCOUNT_SUBDOMAIN_ENV} or ${ACCOUNT_BASE_URL_ENV}`,
     );
-  }
+  if (
+    configuredSubdomain !== undefined &&
+    !AccountSubdomainSchema.safeParse(configuredSubdomain).success
+  )
+    throw new AccountConfigurationError(`${ACCOUNT_SUBDOMAIN_ENV} is empty or invalid`);
+  if (baseUrl !== undefined && baseUrl.length === 0)
+    throw new AccountConfigurationError(`${ACCOUNT_BASE_URL_ENV} must not be empty`);
   try {
     let subdomain: string;
     if (configuredSubdomain !== undefined) subdomain = configuredSubdomain;

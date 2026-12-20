@@ -111,7 +111,9 @@ export class ExternalTokenFileCredentialProvider implements CredentialProvider {
       if (context?.signal?.aborted) throw abortReason(context.signal);
       if (error instanceof SecureTokenFileError) {
         if (error.code === 'invalid') {
-          throw new CredentialConfigurationError('token file must contain exactly one token');
+          throw new CredentialConfigurationError(
+            'token file is empty or invalid; it must contain exactly one token',
+          );
         }
         if (error.code === 'too-large') {
           throw new CredentialConfigurationError('token file is too large');
@@ -122,7 +124,9 @@ export class ExternalTokenFileCredentialProvider implements CredentialProvider {
           );
         }
       }
-      throw new CredentialConfigurationError('token file could not be opened safely');
+      throw new CredentialConfigurationError(
+        'token file is missing, unreadable, or could not be opened safely',
+      );
     }
     if (context?.signal?.aborted) throw abortReason(context.signal);
     return CredentialMaterialSchema.parse({

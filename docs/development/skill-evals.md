@@ -1,4 +1,4 @@
-# Offline amocli skill evaluations
+# Test the amocli skill offline
 
 Run the deterministic fixture, trace-grader and protocol tests with:
 

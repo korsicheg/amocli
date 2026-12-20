@@ -11,7 +11,7 @@ The checks use synthetic data and do not require amoCRM credentials. To run the 
 
 ## Verification and releases
 
-`pnpm check` runs the [skill scenarios](docs/skill-evals.md) with synthetic data. To check connected accounts with explicit permission, follow the [read-only smoke test guide](docs/live-readonly.md). For packaging and npm publication, see the [release guide](docs/release.md).
+See [Testing](docs/development/testing.md) for local and CI checks, including [skill scenarios](docs/development/skill-evals.md). To check connected accounts with explicit permission, follow the [read-only smoke test guide](docs/development/live-readonly.md). For packaging and npm publication, see the [release guide](docs/development/release.md).
 
 ## Operation changes
 

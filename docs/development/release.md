@@ -1,4 +1,4 @@
-# npm release
+# Publish an npm release
 
 The `Publish npm package` workflow publishes `@mxl/amocli` to the public npm registry through GitHub OIDC trusted publishing. It never uses an npm token. Configure the package trusted publisher for owner `mxl`, repository `amocli`, workflow filename `publish.yml`, and GitHub environment `npm`, with publish permission. Configure that environment to allow `v*` tags and `main` for manual recovery; protect `main`, release tags, and environment access. A GitHub-hosted runner and npm 11.5.1 or later are required. The package must already exist and the npm account needs permission to configure its publisher. Confirm the trusted-publishing configuration and disable token-based publishing if appropriate for the account.
 

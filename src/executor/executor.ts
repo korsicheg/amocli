@@ -1737,7 +1737,7 @@ export class OperationExecutorService implements OperationExecutorApi {
         result: errorResult(operation.metadata.id, unavailable),
       };
     }
-    if (confirmation.required && !request.confirmationProvided) {
+    if (confirmation.required && !request.confirmationProvided && !request.dryRun) {
       return {
         operationId: operation.metadata.id,
         result: errorResult(operation.metadata.id, confirmationRequiredError()),

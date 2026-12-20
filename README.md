@@ -2,48 +2,65 @@
 
 Use the amoCRM API from a terminal or an MCP client. `amocli` is an independent, unofficial project maintained by [mxl](https://github.com/mxl).
 
-## Install
+## Quick start
 
-Use Node.js 24.21 or newer in the 24.x line, or Node.js 26.x. Install the CLI and MCP server with:
+1. Install Node.js 24.21 or newer in the 24.x line, or Node.js 26.x, then install the package:
 
-```sh
-npm install -g @mxl/amocli
-```
+   ```sh
+   npm install -g @mxl/amocli
+   ```
 
-See [Contributing](CONTRIBUTING.md) to build from source or [shell completion](docs/cli-completion.md) to enable suggestions.
+2. In your amoCRM account, create a private integration as an administrator. On its **Keys** tab, choose **Generate token**, select an expiry date and copy the long-lived token. amoCRM shows it only once. Follow the [official integration and long-lived token instructions](https://www.amocrm.ru/developers/content/oauth/step-by-step). Record your numeric account ID, not the integration ID: click your profile portrait and find your customer number, as described in [amoCRM's guide](https://www.amocrm.ru/static/assets/education/amocrm_2_instruction.pdf). Your subdomain is the part before `.amocrm.ru` in your account address.
 
-## CLI
+3. In an interactive Bash or Zsh terminal, run this block. Paste the token at the hidden prompt and press Enter. The block keeps the token out of shell history and refuses to replace an existing file.
 
-Explore commands without an account or API token:
+   ```sh
+   (
+     set +x
+     set -C
+     umask 077
+     printf 'amoCRM token: ' >&2
+     IFS= read -rs token </dev/tty || exit 1
+     printf '\n' >&2
+     [ -n "$token" ] || exit 1
+     printf '%s\n' "$token" > "$HOME/.amocli-token"
+   )
+   ```
 
-```sh
-amocli --help
-amocli leads --help
-amocli leads get --help
-amocli customers --help --json
-amocli leads update --help --json
-```
+4. Replace the example values with your own account ID and subdomain. Select only one token source; even an empty `AMOCRM_TOKEN` conflicts with `AMOCRM_TOKEN_FILE`.
 
-For API requests, set `AMOCRM_ACCOUNT_ID` and `AMOCRM_SUBDOMAIN` and configure one credential source, preferably `AMOCRM_TOKEN_FILE`. See the [operator guide](docs/operator/README.md#1-setup-and-environment) for setup. Then read your account details:
+   ```sh
+   unset AMOCRM_TOKEN AMOCRM_BASE_URL
+   export AMOCRM_ACCOUNT_ID='12345678'
+   export AMOCRM_SUBDOMAIN='example'
+   export AMOCRM_TOKEN_FILE="$HOME/.amocli-token"
+   ```
 
-```sh
-amocli account get
-```
+   These exports last for the current shell and its child processes. In a new shell, set them again or save the non-secret exports in your shell startup file. The token stays in its file. Protect your home directory and do not commit the file.
 
-Use `--dry-run` to validate a planned write without sending it. A write requires explicit confirmation. See the [operator guide](docs/operator/README.md).
+5. Check local settings. Then verify that the token belongs to the expected account. `--live` reads the account ID without printing CRM records.
 
-## Agent skill
+   ```sh
+   amocli doctor && amocli doctor --live
+   ```
 
-The npm package includes the [amocli skill](skills/amocli/SKILL.md). It guides agents through command discovery, scoped lookups, dry runs and verification after writes. To enable it, copy the `skills/amocli` directory into your agent’s skills directory. After a global npm install, the source directory is `$(npm root -g)/@mxl/amocli/skills/amocli`.
+6. Once both checks return `"outcome": "success"`, list up to five leads. This reads live CRM data.
 
-## MCP
+   ```sh
+   amocli leads list --limit 5 --fields id,name --table
+   ```
 
-Set your client's local command to `amocli-mcp` for stdio. Configure the same account variables and credential source in the server's environment.
+Need help? See [getting started](https://github.com/mxl/amocli/blob/main/docs/getting-started.md) or [troubleshooting](https://github.com/mxl/amocli/blob/main/docs/troubleshooting.md).
 
-For clients that support MCP `2026-07-28`, run `amocli-mcp --transport http` and connect to `http://127.0.0.1:8768/mcp`. HTTP binds to loopback and requires a separate bearer token. See the [HTTP setup guide](docs/operator/mcp-http.md).
+## Writes
 
-Both transports expose `status`, `operations_search`, `operations_describe`, and `operation_call`. Clients can discover operations before deciding whether to call them.
+Review a write using `--dry-run` alone. It validates without dispatching. After approving the exact operation, account and payload, issue a separate invocation with `--confirm` and the same payload. Confirmation sends the write; it is not a preview. Do not retry an uncertain write until you reconcile its outcome. See [CLI examples](https://github.com/mxl/amocli/blob/main/docs/cli/examples.md).
 
-## Support and license
+## Documentation
 
-Use [GitHub Issues](https://github.com/mxl/amocli/issues) for bugs and feature requests. See [SECURITY.md](SECURITY.md) for reporting security issues. The project uses the [MIT License](LICENSE); see [third-party notices](THIRD_PARTY_NOTICES.md) for upstream attributions.
+- [CLI guide](https://github.com/mxl/amocli/blob/main/docs/cli/README.md), [output](https://github.com/mxl/amocli/blob/main/docs/cli/output.md), [completion](https://github.com/mxl/amocli/blob/main/docs/cli/completion.md), and [troubleshooting](https://github.com/mxl/amocli/blob/main/docs/troubleshooting.md)
+- Reference: [configuration](https://github.com/mxl/amocli/blob/main/docs/reference/configuration.md), [errors](https://github.com/mxl/amocli/blob/main/docs/reference/errors.md), [security](https://github.com/mxl/amocli/blob/main/docs/reference/security.md), [commands](https://github.com/mxl/amocli/blob/main/docs/reference/commands.md), and [operations](https://github.com/mxl/amocli/blob/main/docs/reference/operations.md)
+- [MCP guide](https://github.com/mxl/amocli/blob/main/docs/mcp/README.md) and [agent skill](https://github.com/mxl/amocli/blob/main/docs/agents/skill.md)
+- [Contributing](https://github.com/mxl/amocli/blob/main/CONTRIBUTING.md), [security reporting](https://github.com/mxl/amocli/blob/main/SECURITY.md), [license](https://github.com/mxl/amocli/blob/main/LICENSE), and [third-party notices](https://github.com/mxl/amocli/blob/main/THIRD_PARTY_NOTICES.md)
+
+Report bugs and feature requests in [GitHub Issues](https://github.com/mxl/amocli/issues).

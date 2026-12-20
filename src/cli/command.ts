@@ -42,6 +42,12 @@ import {
 import { publicLeafHelp, renderResourceHelp, resourceFlags } from './public-help.js';
 import { relatedCollection, responseRecord } from './related-response.js';
 import { GENERIC_ALIASES } from './generic-routes.js';
+import {
+  checkAccountConfiguration,
+  RuntimeConfigurationError,
+  type RuntimeEnvironment,
+} from '../runtime/index.js';
+import { runDoctor } from './doctor.js';
 
 export const CLI_EXIT_CODES = Object.freeze({
   SUCCESS: 0,
@@ -110,6 +116,7 @@ type ParsedCommand =
     }
   | { readonly kind: 'version' }
   | { readonly kind: 'status' }
+  | { readonly kind: 'doctor'; readonly live: boolean }
   | { readonly kind: 'completion'; readonly shell: CompletionShell }
   | {
       readonly kind: 'call';
@@ -168,6 +175,8 @@ export type CliInputPathPhase = 'before-open' | 'after-open' | 'after-read';
 export type CliInputPathHook = (phase: CliInputPathPhase, path: string) => void | Promise<void>;
 
 export type CliOptions = {
+  readonly environment?: RuntimeEnvironment;
+  readonly validateDefaultRuntime?: boolean;
   readonly registry?: Registry;
   readonly executor?: SharedOperationExecutor;
   readonly runtimeFactory?: CliRuntimeFactory;
@@ -231,11 +240,18 @@ function failure(message: string, diagnostic?: Diagnostic): CliResult {
   return result;
 }
 
-function configurationFailure(): CliResult {
-  return {
+function configurationFailure(message?: string): CliResult {
+  const result = {
     exitCode: CLI_EXIT_CODES.CONFIGURATION,
-    stderr: 'Live execution is unavailable: no runtime executor is configured.\n',
+    stderr: message
+      ? `Live execution is unavailable: ${message}\n`
+      : 'Live execution is unavailable: no runtime executor is configured.\n',
   };
+  diagnostics.set(result, {
+    code: 'CONFIGURATION_ERROR',
+    message: message ?? 'Runtime executor is not configured.',
+  });
+  return result;
 }
 
 function cancellationResult(operationId: string, kind: CliAbortKind): CliResult {
@@ -689,6 +705,12 @@ function parseCommand(args: readonly string[], registry: Registry): CliResult | 
     return parseGlobalOptions(args);
   }
   const command = args[0]!;
+  if (command === 'doctor') {
+    const parsed = parseOptionTokens(args.slice(1), new Set(['--live']), new Set());
+    if ('exitCode' in parsed) return parsed;
+    if (parsed.positionals.length) return failure('Unexpected arguments');
+    return { kind: 'doctor', live: parsed.flags.has('--live') };
+  }
   if (command === 'notes' && args[1] === 'add') {
     const parsed = parseOptionTokens(
       args.slice(2),
@@ -865,6 +887,12 @@ function contextHelp(path: readonly string[], registry: Registry): CliResult {
       exitCode: 0,
       stdout:
         'Usage: amocli completion <bash|zsh|fish>\nLoad: source <(amocli completion bash) or source <(amocli completion zsh); fish: amocli completion fish | source\n',
+    };
+  if (command === 'doctor' && path.length === 1)
+    return {
+      exitCode: 0,
+      stdout:
+        'Usage: amocli doctor [--live] [--json]\nChecks local account and configured MCP HTTP settings without starting a server. --live additionally reads the account to verify its ID.\n',
     };
   if ((command === 'status' || command === 'version') && path.length === 1)
     return { exitCode: 0, stdout: `Usage: amocli ${command}\n` };
@@ -1390,6 +1418,8 @@ async function createExecutor(
     return { executor, account };
   } catch (error) {
     if (error instanceof CliCancellationError || signal.aborted) throw error;
+    if (options.validateDefaultRuntime && error instanceof RuntimeConfigurationError)
+      throw new CliConfigurationError(error.message);
     throw new CliConfigurationError('runtime configuration is unavailable');
   }
 }
@@ -1554,6 +1584,19 @@ async function runCall(
     )
       return failure('Search query is required');
     ensureNotAborted(signal);
+    if (
+      options.validateDefaultRuntime &&
+      options.executor === undefined &&
+      options.executorFactory === undefined &&
+      options.account === undefined &&
+      options.accountFactory === undefined
+    ) {
+      const check = await checkAccountConfiguration(
+        options.environment ?? process.env,
+        command.dryRun ? 'binding' : 'credentials',
+      );
+      if (!check.ok) return configurationFailure(check.message);
+    }
     const runtime = await createExecutor(options, registry, signal);
     const executor = runtime.executor;
     const request = {
@@ -1642,7 +1685,8 @@ async function runCall(
       );
     }
     if (error instanceof CliUsageError) return failure(error.message);
-    if (error instanceof CliConfigurationError) return configurationFailure();
+    if (error instanceof CliConfigurationError)
+      return configurationFailure(options.validateDefaultRuntime ? error.message : undefined);
     if (error instanceof CliOutputLimitError) return outputLimitFailure();
     return internalFailure();
   } finally {
@@ -1843,6 +1887,8 @@ async function runLeadSummary(
 function runOffline(command: ParsedCommand | CliResult, registry: Registry): CliResult {
   if ('exitCode' in command) return command;
   if (command.kind === 'context-help') return contextHelp(command.path, registry);
+  if (command.kind === 'doctor')
+    return configurationFailure('doctor requires asynchronous execution');
   if (command.kind === 'lead-summary' || command.kind === 'lead-preview')
     return configurationFailure();
   if (command.kind === 'call') {
@@ -1867,12 +1913,16 @@ function runOffline(command: ParsedCommand | CliResult, registry: Registry): Cli
 }
 
 function jsonResult(result: CliResult, json: boolean): CliResult {
-  if (!json || result.exitCode !== CLI_EXIT_CODES.USAGE) return result;
+  if (
+    !json ||
+    (result.exitCode !== CLI_EXIT_CODES.USAGE && result.exitCode !== CLI_EXIT_CODES.CONFIGURATION)
+  )
+    return result;
   const diagnostic = diagnostics.get(result) ?? {
     code: 'INVALID_INPUT',
     message: 'Invalid command input.',
   };
-  return { exitCode: CLI_EXIT_CODES.USAGE, stderr: `${JSON.stringify(diagnostic)}\n` };
+  return { exitCode: result.exitCode, stderr: `${JSON.stringify(diagnostic)}\n` };
 }
 
 function jsonHelp(args: readonly string[], registry: Registry): CliResult | undefined {
@@ -1976,15 +2026,35 @@ export async function runCliAsync(
   if (help) return help;
   const parsed = parseCommand(output.args, registry);
   if ('exitCode' in parsed) return jsonResult(parsed, output.json);
+  if (parsed.kind === 'doctor') {
+    if (output.output.fields || output.output.mode !== 'json')
+      return jsonResult(failure('Output projection is not supported for doctor'), output.json);
+    return runDoctor(parsed.live, options.environment ?? process.env, () =>
+      runCall(
+        {
+          kind: 'call',
+          operationId: 'account.get',
+          input: { kind: 'none' },
+          arguments: {},
+          dryRun: false,
+          confirmationProvided: false,
+        },
+        { ...options, validateDefaultRuntime: false },
+        registry,
+        { mode: 'json' },
+      ),
+    );
+  }
   if (parsed.kind === 'lead-summary' || parsed.kind === 'lead-preview') {
     if (output.output.fields || output.output.mode !== 'json')
       return jsonResult(
         failure('Output projection is not supported for this workflow'),
         output.json,
       );
-    return parsed.kind === 'lead-summary'
+    const result = await (parsed.kind === 'lead-summary'
       ? runLeadSummary(parsed, options, registry)
-      : runLeadPreview(parsed, options, registry);
+      : runLeadPreview(parsed, options, registry));
+    return jsonResult(result, output.json);
   }
   if (parsed.kind !== 'call') return jsonResult(runOffline(parsed, registry), output.json);
   return jsonResult(await runCall(parsed, options, registry, output.output), output.json);

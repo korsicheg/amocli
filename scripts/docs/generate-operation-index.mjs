@@ -3,9 +3,11 @@ import { readFile, writeFile } from 'node:fs/promises';
 import prettier from 'prettier';
 import { resolve } from 'node:path';
 import { isDispatchableOperation } from '../../dist/contracts/operation.js';
+import { runCli } from '../../dist/cli/command.js';
 
 const repositoryRoot = resolve(import.meta.dirname, '../..');
-const outputPath = resolve(repositoryRoot, 'docs/operator/operations.md');
+const operationsPath = resolve(repositoryRoot, 'docs/reference/operations.md');
+const commandsPath = resolve(repositoryRoot, 'docs/reference/commands.md');
 
 function markdown(value) {
   return String(value).replaceAll('|', '\\|').replaceAll('\n', ' ');
@@ -133,6 +135,82 @@ export async function renderOperationIndex(registry) {
   return prettier.format(source, { parser: 'markdown' });
 }
 
+// Go through the same JSON help path that users see rather than reconstructing routes.
+export function resourceCommandHelp(cli = runCli) {
+  function help(path) {
+    const result = cli([...path, '--help', '--json']);
+    if (result.exitCode !== 0 || !result.stdout)
+      throw new Error(`structured help failed for ${path.join(' ') || 'root'}`);
+    return JSON.parse(result.stdout);
+  }
+  const root = help([]);
+  return root.commands.flatMap(({ name }) => {
+    const group = help([name]);
+    if (group.kind !== 'group') return [];
+    return [{ ...group, commands: group.commands.map((command) => help([name, command.name])) }];
+  });
+}
+
+function requiredInput(input) {
+  const alternative = input.requiredUnless?.length
+    ? ` (or ${input.requiredUnless.map(code).join(', ')})`
+    : '';
+  return `${code(input.name)} (${markdown(input.type)})${alternative}`;
+}
+
+export async function renderCommandReference(groups) {
+  const count = groups.reduce((total, group) => total + group.commands.length, 0);
+  const lines = [
+    '<!-- GENERATED FILE. Run: node scripts/docs/generate-operation-index.mjs -->',
+    '<!-- Source: amocli structured JSON help; do not edit entries by hand. -->',
+    '# CLI resource commands',
+    '',
+    `This reference lists ${count} resource commands from structured help. Commands include aliases and workflows, so their count differs from the 160 callable operations in the [operation index](operations.md).`,
+    '',
+    'Use `--dry-run` to validate a write. Use `--confirm` only when you intend to execute it. Required complete-input fields apply to `--input` and `--stdin`. Replace example values with your own. For constraints and optional flags, run `amocli <resource> <action> --help --json`.',
+    '',
+    '## Find a resource',
+    '',
+    groups.map(({ path }) => `[${path[0]}](#${path[0]})`).join(' · '),
+    '',
+  ];
+  for (const group of groups) {
+    lines.push(`## ${group.path[0]}`, '', group.summary, '');
+    for (const command of group.commands) {
+      const requiredArguments = command.arguments.filter((input) => input.required);
+      const requiredOptions = command.options.filter((input) => input.required);
+      const requiredFields = (command.completeInputSelectors ?? []).filter(
+        (input) => input.required,
+      );
+      const required = [...requiredArguments, ...requiredOptions];
+      const effects = command.effects.map(
+        (effect) =>
+          `${effect.type}; ${effect.confirmationRequired ? '--confirm required' : 'confirmation not required'}`,
+      );
+      lines.push(
+        `### ${command.path.join(' ')}`,
+        '',
+        command.summary,
+        '',
+        `- Required arguments and options: ${required.length ? required.map(requiredInput).join('; ') : 'None listed'}.`,
+        `- Required complete-input fields: ${requiredFields.length ? requiredFields.map(requiredInput).join('; ') : 'None listed'}.`,
+        `- Effect: ${effects.map(markdown).join('; ')} (scope: ${markdown(command.effectScope)}).`,
+      );
+      if (command.inputSources.length)
+        lines.push(`- Complete input sources: ${command.inputSources.map(code).join(', ')}.`);
+      if (command.prerequisite) lines.push(`- Prerequisite: ${command.prerequisite}`);
+      for (const example of command.examples) {
+        if (example.invocation) lines.push(`- Example: ${code(example.invocation)}`);
+        if (example.input !== undefined)
+          lines.push(`- Example complete input: ${code(JSON.stringify(example.input))}`);
+      }
+      if (command.exampleUnavailable) lines.push(`- ${command.exampleUnavailable}`);
+      lines.push('');
+    }
+  }
+  return prettier.format(lines.join('\n'), { parser: 'markdown' });
+}
+
 async function composedRegistry() {
   const [{ generatedRegistry }, { composeOperationRegistry }] = await Promise.all([
     import('../../dist/registry/generated/registry.js'),
@@ -145,14 +223,19 @@ async function main(args = process.argv.slice(2)) {
   const check = args.includes('--check');
   const unknown = args.filter((arg) => arg !== '--check');
   if (unknown.length > 0) throw new Error(`unknown option ${unknown[0]}`);
-  const rendered = await renderOperationIndex(await composedRegistry());
-  if (check) {
-    const existing = await readFile(outputPath, 'utf8');
-    if (existing !== rendered) throw new Error(`${outputPath} is stale`);
-    return;
+  const outputs = [
+    [operationsPath, await renderOperationIndex(await composedRegistry())],
+    [commandsPath, await renderCommandReference(resourceCommandHelp())],
+  ];
+  for (const [path, rendered] of outputs) {
+    if (check) {
+      const existing = await readFile(path, 'utf8');
+      if (existing !== rendered) throw new Error(`${path} is stale`);
+    } else {
+      await writeFile(path, rendered, 'utf8');
+      process.stdout.write(`generated ${path}\n`);
+    }
   }
-  await writeFile(outputPath, rendered, 'utf8');
-  process.stdout.write(`generated ${outputPath}\n`);
 }
 
 const isMain =

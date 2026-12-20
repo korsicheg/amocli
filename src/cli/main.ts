@@ -16,6 +16,7 @@ try {
     signal: controller.signal,
     stdin: process.stdin,
     runtimeFactory: createRuntimeFactory(),
+    validateDefaultRuntime: true,
   });
 
   if (result.stdout !== undefined) process.stdout.write(result.stdout);

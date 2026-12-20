@@ -4,27 +4,60 @@ import { describe, expect, it } from 'vitest';
 import { canonicalOperationId } from '../../src/contracts/index.js';
 import { composeOperationRegistry } from '../../src/operations/index.js';
 import { generatedRegistry } from '../../src/registry/generated/registry.js';
+import { runCli } from '../../src/cli/command.js';
 
 const repositoryRoot = resolve(import.meta.dirname, '../..');
-const operationsDocPath = resolve(repositoryRoot, 'docs/operator/operations.md');
+const operationsDocPath = resolve(repositoryRoot, 'docs/reference/operations.md');
+const commandsDocPath = resolve(repositoryRoot, 'docs/reference/commands.md');
 const composedRegistry = composeOperationRegistry(generatedRegistry);
 
 type OperationIndexModule = {
   readonly operationIndexStats: (registry: typeof composedRegistry) => Record<string, number>;
   readonly renderOperationIndex: (registry: typeof composedRegistry) => Promise<string>;
+  readonly resourceCommandHelp: (cli: typeof runCli) => Array<{
+    path: string[];
+    commands: Array<{
+      path: string[];
+      examples: Array<{ invocation?: string }>;
+      effects: Array<{ confirmationRequired: boolean }>;
+    }>;
+  }>;
+  readonly renderCommandReference: (
+    groups: ReturnType<OperationIndexModule['resourceCommandHelp']>,
+  ) => Promise<string>;
 };
 
 const operationIndex = (await import(
   // @ts-expect-error scripts/docs is intentionally not part of the shipped TypeScript program.
   '../../scripts/docs/generate-operation-index.mjs'
 )) as unknown as OperationIndexModule;
-const { operationIndexStats, renderOperationIndex } = operationIndex;
+const { operationIndexStats, renderOperationIndex, resourceCommandHelp, renderCommandReference } =
+  operationIndex;
 
 function readText(path: string): Promise<string> {
   return readFile(path, 'utf8');
 }
 
 describe('operator documentation artifacts', () => {
+  it('covers every resource command in structured help, including examples and confirmation', async () => {
+    const groups = resourceCommandHelp(runCli);
+    const commands = groups.flatMap((group) => group.commands);
+    const document = await readText(commandsDocPath);
+    expect(commands).toHaveLength(172);
+    expect(document).toBe(await renderCommandReference(groups));
+    for (const command of commands) {
+      expect(document).toContain(`### ${command.path.join(' ')}`);
+      for (const example of command.examples) {
+        if (example.invocation) expect(document).toContain(example.invocation);
+      }
+    }
+    expect(
+      commands.some((command) => command.effects.some((effect) => effect.confirmationRequired)),
+    ).toBe(true);
+    expect(document).toContain('--confirm required');
+    expect(document).toContain('confirmation not required');
+  });
+
   it('matches the final composed registry and required coverage counts', async () => {
     const document = await readText(operationsDocPath);
     expect(document).toBe(await renderOperationIndex(composedRegistry));

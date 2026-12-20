@@ -3,6 +3,8 @@ import { isAbsolute, join } from 'node:path';
 import {
   ACCOUNT_TOKEN_ENV,
   ACCOUNT_TOKEN_FILE_ENV,
+  AccountConfigurationError,
+  CredentialConfigurationError,
   bindAccountId,
   credentialProviderFromEnvironment,
   parseAccountConfigFromEnvironment,
@@ -99,7 +101,11 @@ function configuredCredentialNames(environment: RuntimeEnvironment): readonly st
 function credentialProviderName(environment: RuntimeEnvironment): string {
   const configured = configuredCredentialNames(environment);
   if (configured.length !== 1) {
-    throw new RuntimeConfigurationError('configure exactly one amoCRM credential environment name');
+    throw new RuntimeConfigurationError(
+      configured.length === 0
+        ? 'AMOCRM_TOKEN or AMOCRM_TOKEN_FILE is required. Set one credential source.'
+        : 'AMOCRM_TOKEN and AMOCRM_TOKEN_FILE conflict. Unset the unused variable, even if it is empty.',
+    );
   }
   switch (configured[0]) {
     case ACCOUNT_TOKEN_ENV:
@@ -152,7 +158,33 @@ function accountSetupFromEnvironment(environment: RuntimeEnvironment): AccountSe
     });
   } catch (error) {
     if (error instanceof RuntimeConfigurationError) throw error;
+    if (error instanceof AccountConfigurationError)
+      throw new RuntimeConfigurationError(error.message);
     throw new RuntimeConfigurationError('amoCRM account configuration is invalid');
+  }
+}
+
+/** Local checks only. Dry runs inspect the binding and source names without resolving secrets. */
+export async function checkAccountConfiguration(
+  environment: RuntimeEnvironment,
+  mode: 'credentials' | 'binding' = 'credentials',
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  try {
+    const setup = accountSetupFromEnvironment(environment);
+    stateDirectoryFromEnvironment(environment, undefined);
+    allowedLocalRootFromEnvironment(environment, undefined);
+    if (mode === 'binding') return { ok: true };
+    const credential = await setup.credentialProvider.getCredential({ audience: 'crm-service' });
+    if (credential === null) return { ok: false, message: 'amoCRM credential is missing' };
+    return { ok: true };
+  } catch (error) {
+    if (
+      error instanceof RuntimeConfigurationError ||
+      error instanceof CredentialConfigurationError
+    ) {
+      return { ok: false, message: error.message };
+    }
+    return { ok: false, message: 'amoCRM account configuration is unavailable' };
   }
 }
 

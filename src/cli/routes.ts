@@ -145,9 +145,12 @@ export const PUBLIC_COMMANDS: readonly PublicCommandDescriptor[] = [
       target,
     })),
   })),
-  ...['completion', 'status', 'version'].map((name) => ({
+  ...['completion', 'status', 'version', 'doctor'].map((name) => ({
     name,
-    summary: `${name} utility`,
+    summary:
+      name === 'doctor'
+        ? 'Check local settings; use --live to verify the account with a read-only request'
+        : `${name} utility`,
     kind: 'utility' as const,
   })),
 ];

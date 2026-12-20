@@ -29,7 +29,11 @@ export interface PublicLeafHelp {
   readonly options: readonly PublicInput[];
   readonly inputSources: readonly string[];
   readonly examples: readonly { readonly invocation?: string; readonly input?: unknown }[];
-  readonly effects: readonly { readonly type: string; readonly confirmationRequired: boolean }[];
+  readonly effects: readonly {
+    readonly type: string;
+    readonly confirmationRequired: boolean;
+    readonly when?: string;
+  }[];
   readonly effectScope:
     'single' | 'batch' | 'composite' | 'multiple' | 'operation-dependent' | 'offline';
   readonly exampleUnavailable?: string;
@@ -320,6 +324,7 @@ export function publicLeafHelp(
           : {}),
     });
   });
+  if (group === 'doctor') options.push(field('--live', undefined, { type: 'boolean' }));
   const projection =
     target &&
     /^(leads|contacts|companies|tasks|users|pipelines|statuses|fields)\.(list|get)$/.test(target) &&
@@ -391,22 +396,32 @@ export function publicLeafHelp(
             'A schema-valid synthetic input could not be constructed from the registered schema; required fields or account prerequisites need review.',
         }
       : {}),
-    effectScope: composite
-      ? 'composite'
-      : !special && write && schemaType(properties['body']) === 'array'
-        ? 'batch'
-        : (['list', 'search'].includes(action) || COLLECTION_ROUTES.has(`${group}.${action}`)) &&
-            target
-          ? 'multiple'
-          : target || group === 'notes'
-            ? 'single'
-            : 'offline',
-    effects: [
-      {
-        type: composite ? 'composite-read' : write ? 'write' : target ? 'read' : 'offline',
-        confirmationRequired: operation ? classifyConfirmation(operation).required : write,
-      },
-    ],
+    effectScope:
+      group === 'doctor'
+        ? 'operation-dependent'
+        : composite
+          ? 'composite'
+          : !special && write && schemaType(properties['body']) === 'array'
+            ? 'batch'
+            : (['list', 'search'].includes(action) ||
+                  COLLECTION_ROUTES.has(`${group}.${action}`)) &&
+                target
+              ? 'multiple'
+              : target || group === 'notes'
+                ? 'single'
+                : 'offline',
+    effects:
+      group === 'doctor'
+        ? [
+            { type: 'offline', confirmationRequired: false },
+            { type: 'read', confirmationRequired: false, when: '--live' },
+          ]
+        : [
+            {
+              type: composite ? 'composite-read' : write ? 'write' : target ? 'read' : 'offline',
+              confirmationRequired: operation ? classifyConfirmation(operation).required : write,
+            },
+          ],
   };
 }
 

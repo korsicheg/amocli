@@ -1,4 +1,4 @@
-# Read-only live smoke
+# Check connected accounts in read-only mode
 
 `pnpm smoke:live:readonly` reads real CRM data. Run it only with explicit permission for every account. It is separate from the mutation-capable live verifier. No live access is needed for the offline tests below.
 

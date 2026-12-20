@@ -92,6 +92,7 @@ complete -c amocli -n '__fish_seen_subcommand_from tasks; and __fish_seen_subcom
 complete -c amocli -n '__fish_seen_subcommand_from tasks; and __fish_seen_subcommand_from complete' -a '${routeFlags('tasks', 'complete')}'
 ${fishPeople}
 complete -c amocli -n '__fish_seen_subcommand_from completion' -a 'bash zsh fish --help'
+complete -c amocli -n '__fish_seen_subcommand_from doctor' -a '--live --json --help'
 `;
   }
   const directoryCases = Object.entries(directoryRoutes)
@@ -141,6 +142,7 @@ ${PEOPLE_RESOURCES.map(
       esac ;;`,
 ).join('\n')}
     completion) candidates='bash zsh fish --help' ;;
+    doctor) candidates='--live --json --help' ;;
     '') candidates='${root}' ;;
     *) candidates='--help' ;;
 `;

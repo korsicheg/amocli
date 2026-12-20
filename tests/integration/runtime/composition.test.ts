@@ -138,6 +138,85 @@ afterEach(async () => {
 });
 
 describe('coordinator-owned runtime composition', () => {
+  it('previews CLI and MCP writes without confirmation, credential reads or dispatch', async () => {
+    const stateDirectory = await temporaryStateDirectory();
+    let tokenReads = 0;
+    let dispatches = 0;
+    const runtimeEnvironment = {
+      [ACCOUNT_ID_ENV]: '12345',
+      [ACCOUNT_SUBDOMAIN_ENV]: 'example',
+      get [ACCOUNT_TOKEN_ENV]() {
+        tokenReads += 1;
+        return 'synthetic-token';
+      },
+    };
+    const runtimeFactory = createRuntimeFactory({
+      environment: runtimeEnvironment,
+      stateDirectory,
+      fetch: () => {
+        dispatches += 1;
+        return Promise.resolve(new Response('{}', { status: 200 }));
+      },
+    });
+    const operationId = canonicalOperationId({
+      product: 'amocrm',
+      service: 'crm',
+      method: 'POST',
+      path: '/api/v4/leads',
+    });
+    const args = { body: [{ name: 'Synthetic deal' }] };
+    const cli = await runCli(['leads', 'create', '--name', 'Synthetic deal', '--dry-run'], {
+      runtimeFactory,
+    });
+    expect(cli.exitCode).toBe(0);
+    expect(JSON.parse(cli.stdout!)).toMatchObject({
+      outcome: 'success',
+      value: { dryRun: true, wouldDispatch: false, readsPerformed: false },
+    });
+    const { client, server } = await connectMcp(createDefaultMcpDependencies({ runtimeFactory }));
+    try {
+      const preview = await client.callTool({
+        name: 'operation_call',
+        arguments: { operationId, arguments: args, dryRun: true },
+      });
+      expect(preview.structuredContent).toMatchObject({
+        outcome: 'success',
+        value: { dryRun: true, wouldDispatch: false, readsPerformed: false },
+      });
+      const denied = await client.callTool({
+        name: 'operation_call',
+        arguments: { operationId, arguments: args },
+      });
+      expect(denied.structuredContent).toMatchObject({
+        outcome: 'error',
+        error: { code: 'POLICY_DENIED', details: { reason: 'confirmation-required' } },
+      });
+      const invalid = await client.callTool({
+        name: 'operation_call',
+        arguments: { operationId, arguments: { body: 'invalid' }, dryRun: true },
+      });
+      expect(invalid.structuredContent).toMatchObject({
+        outcome: 'error',
+        error: { code: 'VALIDATION_ERROR' },
+      });
+      expect(
+        (await runCli(['leads', 'create', '--name', 'Synthetic deal'], { runtimeFactory }))
+          .exitCode,
+      ).toBe(1);
+      expect(tokenReads).toBe(0);
+      expect(dispatches).toBe(0);
+      await client.callTool({
+        name: 'operation_call',
+        arguments: { operationId, arguments: args, confirmationProvided: true },
+      });
+      expect(tokenReads).toBeGreaterThan(0);
+      expect(dispatches).toBe(1);
+    } finally {
+      await client.close();
+      await server.close();
+    }
+  });
+
   it('does not use the removed access-token environment alias', async () => {
     const stateDirectory = await temporaryStateDirectory();
     await expect(
@@ -149,7 +228,7 @@ describe('coordinator-owned runtime composition', () => {
         },
         stateDirectory,
       }),
-    ).rejects.toThrow('configure exactly one amoCRM credential environment name');
+    ).rejects.toThrow('AMOCRM_TOKEN or AMOCRM_TOKEN_FILE is required');
     const runtime = await createRuntime({
       environment: { ...environment, AMOCRM_ACCESS_TOKEN: 'synthetic-removed-token' },
       stateDirectory,
