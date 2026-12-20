@@ -148,4 +148,22 @@ describe('user read definitions', () => {
       false,
     );
   });
+
+  it.each([
+    ['list', list, (value: unknown) => ({ _embedded: { users: [value] } })],
+    ['by ID', get, (value: unknown) => value],
+  ])('validates rights.group_id in the %s response', (_name, operationId, wrap) => {
+    for (const groupId of [0, null, 1, maxSafeInteger]) {
+      expect(
+        userResponseValidators[operationId]?.(wrap(user({ rights: { group_id: groupId } })))
+          .success,
+      ).toBe(true);
+    }
+    for (const groupId of [-1, 0.5, '0', maxSafeInteger + 1]) {
+      expect(
+        userResponseValidators[operationId]?.(wrap(user({ rights: { group_id: groupId } })))
+          .success,
+      ).toBe(false);
+    }
+  });
 });

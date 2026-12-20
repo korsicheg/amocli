@@ -204,7 +204,7 @@ const rightsSchema = objectSchema(
     catalog_access: { type: 'boolean' },
     companies: rightsMapSchema,
     contacts: rightsMapSchema,
-    group_id: nullableIdSchema,
+    group_id: nullable({ ...positiveIdSchema, minimum: 0 }),
     is_active: { type: 'boolean' },
     is_admin: { type: 'boolean' },
     is_free: { type: 'boolean' },
