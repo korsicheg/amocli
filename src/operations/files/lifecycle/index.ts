@@ -529,7 +529,7 @@ function responseError(
       'never',
       response.status,
       isDelete ? 'upstream-deletion-scope' : 'upstream-files-scope',
-      isDelete ? { required_scope: 'Удаление файлов' } : { required_scope: 'Доступ к файлам' },
+      isDelete ? { required_scope: 'File deletion' } : { required_scope: 'File access' },
     );
   }
   if (response.status === 402) {

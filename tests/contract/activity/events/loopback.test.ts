@@ -126,7 +126,7 @@ describe('event production workflow loopback', () => {
             _total_items: 1,
             _links: { self: { href: '/api/v4/events/types?language_code=ru' } },
             _embedded: {
-              events_types: [{ key: 'sale_field_changed', type: 1, lang: 'Бюджет изменен' }],
+              events_types: [{ key: 'sale_field_changed', type: 1, lang: 'Budget changed' }],
             },
           }),
         );

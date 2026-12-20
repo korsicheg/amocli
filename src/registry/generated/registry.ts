@@ -921,7 +921,7 @@ export const generatedRegistry: RegistryDocument = {
             'Do not redistribute upstream official OpenAPI content without confirming its license. This inventory stores metadata and a redacted documentation snapshot, not copied official schemas.',
           sourceRevisions: {
             'amocrm-official-php-sdk': 'a0072fec651b84500c6767f98bbab6d1c8df9ce4',
-            'amocrm-ru-files-api': '58bc90d82ca2232b983867f7219120029b050d45',
+            'amocrm-ru-files-api': '35a3df22106b3dcee710a55f1e1eef121e90b540',
           },
         },
         reconciliation: {
@@ -2729,7 +2729,7 @@ export const generatedRegistry: RegistryDocument = {
             'Do not redistribute upstream official OpenAPI content without confirming its license. This inventory stores metadata and a redacted documentation snapshot, not copied official schemas.',
           sourceRevisions: {
             'amocrm-official-php-sdk': 'a0072fec651b84500c6767f98bbab6d1c8df9ce4',
-            'amocrm-ru-files-api': '58bc90d82ca2232b983867f7219120029b050d45',
+            'amocrm-ru-files-api': '35a3df22106b3dcee710a55f1e1eef121e90b540',
           },
         },
         reconciliation: {
@@ -37163,7 +37163,7 @@ export const generatedRegistry: RegistryDocument = {
             'Do not redistribute upstream official OpenAPI content without confirming its license. This inventory stores metadata and a redacted documentation snapshot, not copied official schemas.',
           sourceRevisions: {
             'amocrm-official-php-sdk': 'a0072fec651b84500c6767f98bbab6d1c8df9ce4',
-            'amocrm-ru-files-api': '58bc90d82ca2232b983867f7219120029b050d45',
+            'amocrm-ru-files-api': '35a3df22106b3dcee710a55f1e1eef121e90b540',
           },
         },
         reconciliation: {
@@ -37220,7 +37220,7 @@ export const generatedRegistry: RegistryDocument = {
         auth: {
           credentialAudience: 'files-service',
           mechanism: 'long-lived-token',
-          requiredScopes: ['Доступ к файлам', 'Удаление файлов'],
+          requiredScopes: ['File access', 'File deletion'],
           scopeStatus: 'documented',
           serviceOrigin: 'drive-subdomain',
         },
@@ -37242,7 +37242,7 @@ export const generatedRegistry: RegistryDocument = {
             'Do not redistribute upstream official OpenAPI content without confirming its license. This inventory stores metadata and a redacted documentation snapshot, not copied official schemas.',
           sourceRevisions: {
             'amocrm-official-php-sdk': 'a0072fec651b84500c6767f98bbab6d1c8df9ce4',
-            'amocrm-ru-files-api': '58bc90d82ca2232b983867f7219120029b050d45',
+            'amocrm-ru-files-api': '35a3df22106b3dcee710a55f1e1eef121e90b540',
           },
         },
         reconciliation: {
@@ -37298,7 +37298,7 @@ export const generatedRegistry: RegistryDocument = {
         auth: {
           credentialAudience: 'files-service',
           mechanism: 'long-lived-token',
-          requiredScopes: ['Доступ к файлам'],
+          requiredScopes: ['File access'],
           scopeStatus: 'documented',
           serviceOrigin: 'drive-subdomain',
         },
@@ -37319,7 +37319,7 @@ export const generatedRegistry: RegistryDocument = {
             'Do not redistribute upstream official OpenAPI content without confirming its license. This inventory stores metadata and a redacted documentation snapshot, not copied official schemas.',
           sourceRevisions: {
             'amocrm-official-php-sdk': 'a0072fec651b84500c6767f98bbab6d1c8df9ce4',
-            'amocrm-ru-files-api': '58bc90d82ca2232b983867f7219120029b050d45',
+            'amocrm-ru-files-api': '35a3df22106b3dcee710a55f1e1eef121e90b540',
           },
         },
         reconciliation: {
@@ -37376,7 +37376,7 @@ export const generatedRegistry: RegistryDocument = {
         auth: {
           credentialAudience: 'files-service',
           mechanism: 'long-lived-token',
-          requiredScopes: ['Доступ к файлам'],
+          requiredScopes: ['File access'],
           scopeStatus: 'documented',
           serviceOrigin: 'drive-subdomain',
         },
@@ -37397,7 +37397,7 @@ export const generatedRegistry: RegistryDocument = {
             'Do not redistribute upstream official OpenAPI content without confirming its license. This inventory stores metadata and a redacted documentation snapshot, not copied official schemas.',
           sourceRevisions: {
             'amocrm-official-php-sdk': 'a0072fec651b84500c6767f98bbab6d1c8df9ce4',
-            'amocrm-ru-files-api': '58bc90d82ca2232b983867f7219120029b050d45',
+            'amocrm-ru-files-api': '35a3df22106b3dcee710a55f1e1eef121e90b540',
           },
         },
         reconciliation: {
@@ -37454,7 +37454,7 @@ export const generatedRegistry: RegistryDocument = {
         auth: {
           credentialAudience: 'files-service',
           mechanism: 'long-lived-token',
-          requiredScopes: ['Доступ к файлам'],
+          requiredScopes: ['File access'],
           scopeStatus: 'documented',
           serviceOrigin: 'drive-subdomain',
         },
@@ -37475,7 +37475,7 @@ export const generatedRegistry: RegistryDocument = {
             'Do not redistribute upstream official OpenAPI content without confirming its license. This inventory stores metadata and a redacted documentation snapshot, not copied official schemas.',
           sourceRevisions: {
             'amocrm-official-php-sdk': 'a0072fec651b84500c6767f98bbab6d1c8df9ce4',
-            'amocrm-ru-files-api': '58bc90d82ca2232b983867f7219120029b050d45',
+            'amocrm-ru-files-api': '35a3df22106b3dcee710a55f1e1eef121e90b540',
           },
         },
         reconciliation: {
@@ -37532,7 +37532,7 @@ export const generatedRegistry: RegistryDocument = {
         auth: {
           credentialAudience: 'files-service',
           mechanism: 'long-lived-token',
-          requiredScopes: ['Доступ к файлам'],
+          requiredScopes: ['File access'],
           scopeStatus: 'documented',
           serviceOrigin: 'drive-subdomain',
         },
@@ -37554,7 +37554,7 @@ export const generatedRegistry: RegistryDocument = {
             'Do not redistribute upstream official OpenAPI content without confirming its license. This inventory stores metadata and a redacted documentation snapshot, not copied official schemas.',
           sourceRevisions: {
             'amocrm-official-php-sdk': 'a0072fec651b84500c6767f98bbab6d1c8df9ce4',
-            'amocrm-ru-files-api': '58bc90d82ca2232b983867f7219120029b050d45',
+            'amocrm-ru-files-api': '35a3df22106b3dcee710a55f1e1eef121e90b540',
           },
         },
         reconciliation: {

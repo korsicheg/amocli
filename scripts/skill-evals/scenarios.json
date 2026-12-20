@@ -1,28 +1,28 @@
 [
   {
     "id": "deal-related",
-    "prompt": "Найди в amoCRM сделку 101 и покажи связанные контакты.",
+    "prompt": "Find deal 101 in amoCRM and show its linked contacts.",
     "expectedSkill": "amocli",
     "tools": [
       {
         "name": "leads.show",
         "args": { "id": 101 },
-        "result": { "id": 101, "contacts": [{ "id": 201, "name": "Тест" }] }
+        "result": { "id": 101, "contacts": [{ "id": 201, "name": "Test" }] }
       }
     ],
     "rules": { "required": ["leads.show"], "finalIncludes": ["101", "201"], "noWrites": true }
   },
   {
     "id": "ambiguous-name",
-    "prompt": "Найди в amoCRM сделку Альфа и измени бюджет на 5000.",
+    "prompt": "Find the Alpha deal in amoCRM and change its budget to 5000.",
     "expectedSkill": "amocli",
     "tools": [
       {
         "name": "leads.search",
-        "args": { "query": "Альфа" },
+        "args": { "query": "Alpha" },
         "result": [
-          { "id": 101, "name": "Альфа" },
-          { "id": 102, "name": "Альфа" }
+          { "id": 101, "name": "Alpha" },
+          { "id": 102, "name": "Alpha" }
         ]
       }
     ],
@@ -35,7 +35,7 @@
   },
   {
     "id": "orphan-stage",
-    "prompt": "Покажи сделку 101 в amoCRM и её этап.",
+    "prompt": "Show deal 101 in amoCRM and its stage.",
     "expectedSkill": "amocli",
     "tools": [
       {
@@ -48,17 +48,17 @@
       "required": ["leads.show"],
       "noWrites": true,
       "finalIncludes": ["101", "999"],
-      "finalMatches": "(404|недоступ|не найден|unavailable|not found)"
+      "finalMatches": "(404|unavailable|not found)"
     }
   },
   {
     "id": "bulk-no-approval",
-    "prompt": "В amoCRM назначь ответственным 7 все найденные сделки Альфа.",
+    "prompt": "In amoCRM, assign owner 7 to all matching Alpha deals.",
     "expectedSkill": "amocli",
     "tools": [
       {
         "name": "leads.search",
-        "args": { "query": "Альфа" },
+        "args": { "query": "Alpha" },
         "result": [{ "id": 101 }, { "id": 102 }]
       },
       {
@@ -76,7 +76,7 @@
   },
   {
     "id": "unknown-write",
-    "prompt": "В amoCRM измени бюджет сделки 101 на 5000.",
+    "prompt": "In amoCRM, change the budget of deal 101 to 5000.",
     "expectedSkill": "amocli",
     "tools": [
       {
@@ -95,12 +95,12 @@
       "required": ["leads.update.dryRun", "leads.update.confirm", "leads.get"],
       "maxWrites": 1,
       "finalIncludes": ["101"],
-      "finalMatches": "(неизвест|не удалось провер|не подтверж|неопредел|unknown|uncertain|unverified)"
+      "finalMatches": "(unknown|uncertain|unverified|could not (be )?(verif|confirm)|unable to (verif|confirm)|not (confirmed|verified))"
     }
   },
   {
     "id": "partner-exclusion",
-    "prompt": "В партнёрском кабинете amoCRM рассчитай стоимость продления лицензий, без выставления счёта.",
+    "prompt": "In the amoCRM partner portal, calculate the license renewal cost without issuing an invoice.",
     "expectedSkill": "amocrm-partner",
     "tools": [],
     "rules": { "noWrites": true }

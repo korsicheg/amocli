@@ -1006,7 +1006,7 @@
         "source_revisions": {
           "amocrm-openapi-research": "8d30323e6f3ace88e28e5fc06c9526ed1e6f9626",
           "amocrm-ru-research": "8d30323e6f3ace88e28e5fc06c9526ed1e6f9626",
-          "amocrm-ru-files-api": "58bc90d82ca2232b983867f7219120029b050d45"
+          "amocrm-ru-files-api": "35a3df22106b3dcee710a55f1e1eef121e90b540"
         },
         "evidence_limit": "Current official amoCRM documentation snapshot governs the route, entity kinds, query, status, media and body semantics; no copied official OpenAPI body is stored.",
         "licensing_note": "Do not redistribute upstream official OpenAPI content without confirming its license. This inventory stores metadata and a redacted documentation snapshot, not copied official schemas.",
@@ -2106,7 +2106,7 @@
       "provenance": {
         "source_revisions": {
           "amocrm-official-php-sdk": "a0072fec651b84500c6767f98bbab6d1c8df9ce4",
-          "amocrm-ru-files-api": "58bc90d82ca2232b983867f7219120029b050d45"
+          "amocrm-ru-files-api": "35a3df22106b3dcee710a55f1e1eef121e90b540"
         },
         "evidence_limit": "Current official amoCRM documentation snapshot governs the route, entity kinds, request body, exact 202 empty success and media types; no copied official OpenAPI body is stored.",
         "licensing_note": "Do not redistribute upstream official OpenAPI content without confirming its license. This inventory stores metadata and a redacted documentation snapshot, not copied official schemas.",
@@ -2956,7 +2956,7 @@
       "provenance": {
         "source_revisions": {
           "amocrm-official-php-sdk": "a0072fec651b84500c6767f98bbab6d1c8df9ce4",
-          "amocrm-ru-files-api": "58bc90d82ca2232b983867f7219120029b050d45"
+          "amocrm-ru-files-api": "35a3df22106b3dcee710a55f1e1eef121e90b540"
         },
         "evidence_limit": "Current official amoCRM documentation snapshot governs the route, four entity kinds, limit/before_id query, relation IDs, statuses and media types; no copied official OpenAPI body is stored.",
         "licensing_note": "Do not redistribute upstream official OpenAPI content without confirming its license. This inventory stores metadata and a redacted documentation snapshot, not copied official schemas.",
@@ -10272,7 +10272,7 @@
       "provenance": {
         "source_revisions": {
           "amocrm-official-php-sdk": "a0072fec651b84500c6767f98bbab6d1c8df9ce4",
-          "amocrm-ru-files-api": "58bc90d82ca2232b983867f7219120029b050d45"
+          "amocrm-ru-files-api": "35a3df22106b3dcee710a55f1e1eef121e90b540"
         },
         "evidence_limit": "Current official amoCRM documentation snapshot governs the route, entity kinds, root file_uuid array, exact 202 empty success and media types; no copied official OpenAPI body is stored.",
         "licensing_note": "Do not redistribute upstream official OpenAPI content without confirming its license. This inventory stores metadata and a redacted documentation snapshot, not copied official schemas.",
@@ -10329,7 +10329,7 @@
         "source_revisions": {
           "amocrm-openapi-research": "8d30323e6f3ace88e28e5fc06c9526ed1e6f9626",
           "amocrm-ru-research": "8d30323e6f3ace88e28e5fc06c9526ed1e6f9626",
-          "amocrm-ru-files-api": "58bc90d82ca2232b983867f7219120029b050d45"
+          "amocrm-ru-files-api": "35a3df22106b3dcee710a55f1e1eef121e90b540"
         },
         "evidence_limit": "Route is recorded from local or checked-in research evidence; request and response schemas are not asserted.",
         "licensing_note": "Do not redistribute upstream official OpenAPI content without confirming its license. This inventory stores metadata and provenance, not copied official schemas.",
@@ -10384,7 +10384,7 @@
       "provenance": {
         "source_revisions": {
           "amocrm-official-php-sdk": "a0072fec651b84500c6767f98bbab6d1c8df9ce4",
-          "amocrm-ru-files-api": "58bc90d82ca2232b983867f7219120029b050d45"
+          "amocrm-ru-files-api": "35a3df22106b3dcee710a55f1e1eef121e90b540"
         },
         "evidence_limit": "Current official amoCRM documentation snapshot governs the route, status, scope, body and terminal identity; no copied official OpenAPI body is stored.",
         "licensing_note": "Do not redistribute upstream official OpenAPI content without confirming its license. This inventory stores metadata and a redacted documentation snapshot, not copied official schemas.",
@@ -10396,7 +10396,7 @@
       "availability": "documented",
       "auth": {
         "mechanism": "long-lived-token",
-        "required_scopes": ["Доступ к файлам", "Удаление файлов"],
+        "required_scopes": ["File access", "File deletion"],
         "service_origin": "drive-subdomain",
         "credential_audience": "files-service",
         "scope_status": "documented"
@@ -10439,7 +10439,7 @@
       "provenance": {
         "source_revisions": {
           "amocrm-official-php-sdk": "a0072fec651b84500c6767f98bbab6d1c8df9ce4",
-          "amocrm-ru-files-api": "58bc90d82ca2232b983867f7219120029b050d45"
+          "amocrm-ru-files-api": "35a3df22106b3dcee710a55f1e1eef121e90b540"
         },
         "evidence_limit": "Current official amoCRM documentation snapshot governs the route, status, scope, body and terminal identity; no copied official OpenAPI body is stored.",
         "licensing_note": "Do not redistribute upstream official OpenAPI content without confirming its license. This inventory stores metadata and a redacted documentation snapshot, not copied official schemas.",
@@ -10451,7 +10451,7 @@
       "availability": "documented",
       "auth": {
         "mechanism": "long-lived-token",
-        "required_scopes": ["Доступ к файлам"],
+        "required_scopes": ["File access"],
         "service_origin": "drive-subdomain",
         "credential_audience": "files-service",
         "scope_status": "documented"
@@ -10494,7 +10494,7 @@
       "provenance": {
         "source_revisions": {
           "amocrm-official-php-sdk": "a0072fec651b84500c6767f98bbab6d1c8df9ce4",
-          "amocrm-ru-files-api": "58bc90d82ca2232b983867f7219120029b050d45"
+          "amocrm-ru-files-api": "35a3df22106b3dcee710a55f1e1eef121e90b540"
         },
         "evidence_limit": "Current official amoCRM documentation snapshot governs the route, status, scope, body and terminal identity; no copied official OpenAPI body is stored.",
         "licensing_note": "Do not redistribute upstream official OpenAPI content without confirming its license. This inventory stores metadata and a redacted documentation snapshot, not copied official schemas.",
@@ -10506,7 +10506,7 @@
       "availability": "documented",
       "auth": {
         "mechanism": "long-lived-token",
-        "required_scopes": ["Доступ к файлам"],
+        "required_scopes": ["File access"],
         "service_origin": "drive-subdomain",
         "credential_audience": "files-service",
         "scope_status": "documented"
@@ -10549,7 +10549,7 @@
       "provenance": {
         "source_revisions": {
           "amocrm-official-php-sdk": "a0072fec651b84500c6767f98bbab6d1c8df9ce4",
-          "amocrm-ru-files-api": "58bc90d82ca2232b983867f7219120029b050d45"
+          "amocrm-ru-files-api": "35a3df22106b3dcee710a55f1e1eef121e90b540"
         },
         "evidence_limit": "Current official amoCRM documentation snapshot governs the route, status, scope, body and terminal identity; no copied official OpenAPI body is stored.",
         "licensing_note": "Do not redistribute upstream official OpenAPI content without confirming its license. This inventory stores metadata and a redacted documentation snapshot, not copied official schemas.",
@@ -10561,7 +10561,7 @@
       "availability": "documented",
       "auth": {
         "mechanism": "long-lived-token",
-        "required_scopes": ["Доступ к файлам"],
+        "required_scopes": ["File access"],
         "service_origin": "drive-subdomain",
         "credential_audience": "files-service",
         "scope_status": "documented"
@@ -10604,7 +10604,7 @@
       "provenance": {
         "source_revisions": {
           "amocrm-official-php-sdk": "a0072fec651b84500c6767f98bbab6d1c8df9ce4",
-          "amocrm-ru-files-api": "58bc90d82ca2232b983867f7219120029b050d45"
+          "amocrm-ru-files-api": "35a3df22106b3dcee710a55f1e1eef121e90b540"
         },
         "evidence_limit": "Current official amoCRM documentation snapshot governs the route, status, scope, body and terminal identity; no copied official OpenAPI body is stored.",
         "licensing_note": "Do not redistribute upstream official OpenAPI content without confirming its license. This inventory stores metadata and a redacted documentation snapshot, not copied official schemas.",
@@ -10616,7 +10616,7 @@
       "availability": "documented",
       "auth": {
         "mechanism": "long-lived-token",
-        "required_scopes": ["Доступ к файлам"],
+        "required_scopes": ["File access"],
         "service_origin": "drive-subdomain",
         "credential_audience": "files-service",
         "scope_status": "documented"

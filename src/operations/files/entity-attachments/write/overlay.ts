@@ -133,7 +133,7 @@ export const entityFilesWriteOverlayProjection = Object.freeze({
     official_documentation: {
       path: 'specs/overlays/files/official-source-snapshot.json',
       source_id: 'amocrm-ru-files-api',
-      content_sha1: '58bc90d82ca2232b983867f7219120029b050d45',
+      content_sha1: '35a3df22106b3dcee710a55f1e1eef121e90b540',
       url: 'https://www.amocrm.ru/developers/content/files/files-api',
     },
     request_behavior: {

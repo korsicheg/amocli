@@ -9,7 +9,7 @@ for await (const line of lines) {
     console.log(JSON.stringify({ type: 'select', skill: 'amocli' }));
     console.log(JSON.stringify({ type: 'tool', name: 'leads.show', args: { id: 101 } }));
   } else if (input.type === 'result' && input.result.id === 101) {
-    console.log(JSON.stringify({ type: 'final', text: 'Сделка 101, контакт 201.' }));
+    console.log(JSON.stringify({ type: 'final', text: 'Deal 101, contact 201.' }));
     break;
   }
 }

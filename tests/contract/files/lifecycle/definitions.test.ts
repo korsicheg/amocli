@@ -214,7 +214,7 @@ describe('Files lifecycle definitions', () => {
       error: {
         code: 'AUTHENTICATION_ERROR',
         status: 403,
-        details: { reason: 'upstream-deletion-scope', required_scope: 'Удаление файлов' },
+        details: { reason: 'upstream-deletion-scope', required_scope: 'File deletion' },
       },
     });
     expect(

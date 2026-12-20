@@ -4,7 +4,7 @@
   "captured_on": "2026-09-15",
   "snapshot_hash": {
     "algorithm": "SHA-1",
-    "value": "58bc90d82ca2232b983867f7219120029b050d45",
+    "value": "35a3df22106b3dcee710a55f1e1eef121e90b540",
     "basis": "value is SHA-1(JSON.stringify(this snapshot with snapshot_hash removed)); files_baseline_sha1 is SHA-1(JSON.stringify(the current Files-only snapshot with snapshot_hash removed)); entity_contract_baseline_sha1 is the incoming entity-contract snapshot content hash",
     "inputs": {
       "files_baseline_sha1": "134397e55ddf0beed19dbd5a4479ccff8dd58975",
@@ -17,7 +17,8 @@
     "redactions": [
       "request and response example credential values",
       "tracking and unrelated site chrome"
-    ]
+    ],
+    "translation": ["Scope names are translated from the original Russian documentation"]
   },
   "sources": [
     {
@@ -27,8 +28,8 @@
       "facts": {
         "account_discovery": "GET /api/v4/account?with=drive_url; use the returned drive_url as the Files service origin",
         "scopes": {
-          "read_and_upload": "Доступ к файлам",
-          "delete": "Удаление файлов (in addition to Доступ к файлам)"
+          "read_and_upload": "File access",
+          "delete": "File deletion (in addition to File access)"
         },
         "metadata": {
           "list": {

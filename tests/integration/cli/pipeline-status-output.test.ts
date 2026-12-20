@@ -8,12 +8,12 @@ import { createRuntime } from '../../../src/runtime/index.js';
 const operationId = '["amocrm","crm","GET","/api/v4/leads/pipelines"]';
 
 describe('pipeline status output', () => {
-  it('compacts an oversized Cyrillic pipeline list from the real runtime without losing statuses', async () => {
+  it('compacts an oversized UTF-8 pipeline list from the real runtime without losing statuses', async () => {
     await mkdir(join(process.cwd(), 'test-output'), { recursive: true });
     const directory = await mkdtemp(join(process.cwd(), 'test-output', 'pipelines-'));
     const pipelines = Array.from({ length: 23 }, (_, p) => ({
       id: p + 1,
-      name: `Воронка ${p + 1}`,
+      name: `Pipeline № ${p + 1}`,
       sort: p,
       is_main: p === 0,
       account_id: 456,
@@ -22,7 +22,7 @@ describe('pipeline status output', () => {
         statuses: Array.from({ length: 12 }, (_, s) => ({
           id: p * 100 + s + 1,
           pipeline_id: p + 1,
-          name: `Этап ${s + 1}`,
+          name: `Stage № ${s + 1}`,
           sort: s,
           color: '#fffeb2',
           type: 0,
@@ -83,12 +83,16 @@ describe('pipeline status output', () => {
       expect(output.value._embedded.pipelines).toHaveLength(23);
       for (let p = 0; p < 23; p++) {
         const pipeline = output.value._embedded.pipelines[p]!;
-        expect(pipeline).toMatchObject({ id: p + 1, name: `Воронка ${p + 1}`, __truncated: true });
+        expect(pipeline).toMatchObject({
+          id: p + 1,
+          name: `Pipeline № ${p + 1}`,
+          __truncated: true,
+        });
         expect(pipeline._embedded.statuses).toHaveLength(12);
         for (let s = 0; s < 12; s++) {
           expect(pipeline._embedded.statuses[s]).toMatchObject({
             id: p * 100 + s + 1,
-            name: `Этап ${s + 1}`,
+            name: `Stage № ${s + 1}`,
             pipeline_id: p + 1,
             __truncated: true,
           });
@@ -203,12 +207,12 @@ describe('pipeline status output', () => {
   it('marks omitted statuses when even essential fields exceed the byte budget', async () => {
     const pipelines = Array.from({ length: 32 }, (_, p) => ({
       id: p + 1,
-      name: `Воронка ${p}`,
+      name: `Pipeline ${p}`,
       _embedded: {
         statuses: Array.from({ length: 32 }, (_, s) => ({
           id: p * 100 + s + 1,
           pipeline_id: p + 1,
-          name: 'Э'.repeat(2048),
+          name: 'é'.repeat(2048),
         })),
       },
     }));
@@ -245,21 +249,21 @@ describe('pipeline status output', () => {
     expect(value._embedded.pipelines[0]?._embedded.statuses[0]).toMatchObject({
       id: 1,
       pipeline_id: 1,
-      name: `${'Э'.repeat(128)}[TRUNCATED]`,
+      name: `${'é'.repeat(128)}[TRUNCATED]`,
     });
   });
 
   it('first removes links without dropping other fields', async () => {
     const pipelines = Array.from({ length: 20 }, (_, id) => ({
       id: id + 1,
-      name: `Воронка ${id}`,
+      name: `Pipeline ${id}`,
       sort: id,
       _links: { self: { href: `https://example.amocrm.ru/${'x'.repeat(1900)}` } },
       _embedded: {
         statuses: Array.from({ length: 3 }, (_, s) => ({
           id: id * 10 + s + 1,
           pipeline_id: id + 1,
-          name: `Этап ${s}`,
+          name: `Stage ${s}`,
           color: '#ffffff',
           _links: { self: { href: `https://example.amocrm.ru/${'x'.repeat(1900)}` } },
         })),
@@ -292,7 +296,7 @@ describe('pipeline status output', () => {
 
   it('does not compact oversized outputs for other commands', async () => {
     const usersId = '["amocrm","crm","GET","/api/v4/users"]';
-    const users = Array.from({ length: 32 }, (_, id) => ({ id, name: 'Я'.repeat(2048) }));
+    const users = Array.from({ length: 32 }, (_, id) => ({ id, name: 'é'.repeat(2048) }));
     const result = await runCli(['users', 'list'], {
       executor: {
         execute: () => Promise.resolve(successResult(usersId, { _embedded: { users } })),

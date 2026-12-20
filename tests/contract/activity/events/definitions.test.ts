@@ -273,7 +273,7 @@ describe('event read operation definitions', () => {
         _total_items: 1,
         _links: { self: { href: '/api/v4/events/types' } },
         _embedded: {
-          events_types: [{ key: 'lead_added', type: 1, lang: 'Новая сделка', additive: true }],
+          events_types: [{ key: 'lead_added', type: 1, lang: 'New deal', additive: true }],
         },
         additive_root: true,
       }).success,

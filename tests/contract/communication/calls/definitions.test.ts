@@ -36,7 +36,7 @@ const call = {
   uniq: 'call-uniq',
   link: 'https://example.test/test.mp3',
   call_responsible: '+79161234567',
-  call_result: 'Разговор состоялся',
+  call_result: 'Spoke with the customer',
   call_status: 4,
   responsible_user_id: 101,
   created_by: 102,

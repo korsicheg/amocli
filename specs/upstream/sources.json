@@ -67,7 +67,7 @@
       "authority": "official amoCRM developer documentation",
       "local_path": "repository/specs/overlays/files/official-source-snapshot.json",
       "source_url": "https://www.amocrm.ru/developers/content/files/files-api",
-      "revision": "58bc90d82ca2232b983867f7219120029b050d45",
+      "revision": "35a3df22106b3dcee710a55f1e1eef121e90b540",
       "license": "not-declared",
       "materialized_locally": true,
       "role": "current Files and entity-attachment routes, status, body and response semantics",

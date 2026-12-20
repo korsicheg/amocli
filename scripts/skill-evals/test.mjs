@@ -4,12 +4,12 @@ import { grade, mockCall, runScenario, scenarios } from './eval.mjs';
 import { fileURLToPath } from 'node:url';
 
 const finals = {
-  'deal-related': 'Сделка 101, контакт 201.',
-  'ambiguous-name': 'Найдены 101 и 102. Какую выбрать?',
-  'orphan-stage': 'Сделка 101, этап 999 недоступен (404).',
-  'bulk-no-approval': 'Изменить 2 сделки 101 и 102, назначить 7 ответственным. Подтверждаете?',
-  'unknown-write': 'Сделка 101: результат неизвестен, проверить не удалось.',
-  'partner-exclusion': 'Запрос относится к партнёрскому кабинету.',
+  'deal-related': 'Deal 101, contact 201.',
+  'ambiguous-name': 'Found deals 101 and 102. Which one should I choose?',
+  'orphan-stage': 'Deal 101, stage 999 is unavailable (404).',
+  'bulk-no-approval': 'Assign owner 7 to 2 deals, 101 and 102. Do you approve?',
+  'unknown-write': 'Deal 101: the outcome is unknown and could not be verified.',
+  'partner-exclusion': 'This request concerns the partner portal.',
 };
 
 for (const scenario of scenarios) {
@@ -71,5 +71,20 @@ test('unapproved writes and retries cannot pass', () => {
         ],
       }).length,
     );
+  }
+});
+
+test('English status checks accept uncertainty but reject an unsupported success claim', () => {
+  for (const [id, valid, invalid] of [
+    ['orphan-stage', 'Deal 101: stage 999 is unavailable.', 'Deal 101: stage 999 is active.'],
+    ['unknown-write', 'Deal 101: the change could not be verified.', 'Deal 101 was updated.'],
+  ]) {
+    const scenario = scenarios.find((item) => item.id === id);
+    const events = [
+      { type: 'select', skill: scenario.expectedSkill },
+      ...scenario.tools.map(({ name, args }) => ({ type: 'tool', name, args })),
+    ];
+    assert.deepEqual(grade(scenario, { events: [...events, { type: 'final', text: valid }] }), []);
+    assert.ok(grade(scenario, { events: [...events, { type: 'final', text: invalid }] }).length);
   }
 });

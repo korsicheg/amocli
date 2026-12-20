@@ -18,7 +18,7 @@ describe('notes add', () => {
         });
       },
     };
-    const text = 'Встреча\nПривет 🌍';
+    const text = 'Meeting\nHello 🌍';
     const input = JSON.stringify({
       entity_type: 'leads',
       entity_id: 42,
