@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0
+
+- The bundled amocli skill now guides agents through checking prerequisites, installing `@mxl/amocli` globally with permission, verifying the installation, configuring an account securely and updating the CLI when needed. It resumes the original task after setup.
+- Skill prompts, examples, file permission labels and evaluation fixtures are now in English. The skill continues to reply in the user's language.
+
 ## 0.4.0
 
 - Remove legacy `ops`, `operations`, `schema` and `call` commands, global `--status` and `--human`, duplicate API aliases, Salesbot v2 and `AMOCRM_ACCESS_TOKEN`. Use resource commands, JSON help and `AMOCRM_TOKEN` or `AMOCRM_TOKEN_FILE`. CRM and MCP HTTP token files require exact `0600` permissions and a maximum size of 8 KiB.

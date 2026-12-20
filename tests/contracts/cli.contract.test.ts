@@ -67,7 +67,7 @@ describe('CLI contract', () => {
   });
 
   it('supports version offline', () => {
-    expect(runCli(['--version'])).toEqual({ exitCode: 0, stdout: 'amocli 0.4.0\n' });
+    expect(runCli(['--version'])).toEqual({ exitCode: 0, stdout: 'amocli 0.5.0\n' });
   });
 
   it('supports status offline', () => {
