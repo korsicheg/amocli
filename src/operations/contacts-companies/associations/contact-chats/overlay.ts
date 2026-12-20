@@ -64,10 +64,6 @@ export const contactChatLinksResponseSchema = {
   additionalProperties: true,
 } as const;
 
-export const contactChatsLinkBodySchema = contactChatLinkBodySchema;
-export const contactChatsResponseSchema = contactChatLinksResponseSchema;
-export const contactChatResponseSchema = contactChatLinksResponseSchema;
-
 export const contactChatOverlayProjection = {
   schema_version: 1,
   batch_limits: {
@@ -106,6 +102,4 @@ export const contactChatOverlayProjection = {
   },
 } as const;
 
-export const contactChatsOverlayProjection = contactChatOverlayProjection;
-export const contactChatsMutationOverlayProjection = contactChatOverlayProjection;
 export type ContactChatOverlayProjection = typeof contactChatOverlayProjection;

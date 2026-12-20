@@ -43,11 +43,6 @@ import type {
 import { validateJsonValue } from '../../../../registry/validator.js';
 import type { BoundedHttpResponse, TransportRequest } from '../../../../transport/client.js';
 import {
-  EntityNotes_create,
-  EntityNotes_getById,
-  EntityNotes_list,
-  EntityNotes_update,
-  EntityNotes_updateById,
   entityNotesCreateId,
   entityNotesGetByIdId,
   entityNotesListId,
@@ -65,11 +60,6 @@ import {
 } from './overlay.js';
 
 export {
-  EntityNotes_create,
-  EntityNotes_getById,
-  EntityNotes_list,
-  EntityNotes_update,
-  EntityNotes_updateById,
   entityNotesCreateId,
   entityNotesGetByIdId,
   entityNotesListId,
@@ -81,24 +71,7 @@ export {
   noteTypeKeys,
 };
 
-export const EntityNotes_listOperationId = entityNotesListId;
-export const EntityNotes_getByIdOperationId = entityNotesGetByIdId;
-export const EntityNotes_updateOperationId = entityNotesUpdateId;
-export const EntityNotes_updateByIdOperationId = entityNotesUpdateByIdId;
-export const EntityNotes_createOperationId = entityNotesCreateId;
-export const entityNotesListOperationId = entityNotesListId;
-export const entityNotesGetId = entityNotesGetByIdId;
-export const entityNotesGetByIdOperationId = entityNotesGetByIdId;
-export const entityNotesUpdateOperationId = entityNotesUpdateId;
-export const entityNotesUpdateByIdOperationId = entityNotesUpdateByIdId;
-export const entityNotesCreateOperationId = entityNotesCreateId;
-
-export const noteByEntityTypeOperationIds = entityNotesOperationIds;
-export const entityNotesByEntityTypeOperationIds = entityNotesOperationIds;
-
 export const NOTES_BY_ENTITY_TYPE_BATCH_MAX = 50;
-export const DEFAULT_NOTES_BY_ENTITY_TYPE_BATCH_MAX = NOTES_BY_ENTITY_TYPE_BATCH_MAX;
-export const PROJECT_NOTES_BY_ENTITY_TYPE_BATCH_MAX = NOTES_BY_ENTITY_TYPE_BATCH_MAX;
 
 const MAX_SAFE_ID = Number.MAX_SAFE_INTEGER;
 const MAX_FILTER_IDS = 50;
@@ -268,7 +241,6 @@ export type EntityNotesOperationDefinition = {
   readonly response: RegistryResponseProjection;
 };
 
-export type NoteByEntityTypeOperationDefinition = EntityNotesOperationDefinition;
 export type EntityNotesResponseValidator = (value: unknown) => ValidationResult;
 export type EntityNotesCreateResponseCorrelationItem =
   | { readonly mode: 'explicit'; readonly requestId: string }
@@ -280,7 +252,6 @@ export type EntityNotesCreateResponseCorrelation = {
 export type EntityNotesResponseCorrelation =
   readonly string[] | EntityNotesCreateResponseCorrelation;
 export type EntityNotesWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type NoteByEntityTypeWorkflowHandlers = EntityNotesWorkflowHandlers;
 
 const readRetryPolicy: RetryPolicy = Object.freeze(
   RetryPolicySchema.parse({
@@ -472,8 +443,6 @@ export function normalizeEntityNotesOverlay(
   return normalized;
 }
 
-export const normalizeNoteByEntityTypeOverlay = normalizeEntityNotesOverlay;
-
 const defaultOverlay = normalizeEntityNotesOverlay();
 const definitions = definitionsForOverlay(defaultOverlay);
 
@@ -486,9 +455,6 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const entityNotesOperationDefinitions = keyed(definitions);
-export const noteByEntityTypeOperationDefinitions = entityNotesOperationDefinitions;
-export const entityNotesByEntityTypeOperationDefinitions = entityNotesOperationDefinitions;
-export const noteOperationDefinitions = entityNotesOperationDefinitions;
 
 const argumentSchemas: Record<string, JsonSchema> = {};
 const responseValidators: Record<string, EntityNotesResponseValidator> = {};
@@ -498,11 +464,7 @@ for (const definition of definitions) {
     validateJsonValue(value, definition.response.schema);
 }
 export const entityNotesArgumentSchemas = Object.freeze(argumentSchemas);
-export const noteByEntityTypeArgumentSchemas = entityNotesArgumentSchemas;
-export const entityNotesByEntityTypeArgumentSchemas = entityNotesArgumentSchemas;
 export const entityNotesResponseValidators = Object.freeze(responseValidators);
-export const noteByEntityTypeResponseValidators = entityNotesResponseValidators;
-export const entityNotesByEntityTypeResponseValidators = entityNotesResponseValidators;
 
 export function entityNotesOperationDefinition(
   operationId: unknown,
@@ -514,8 +476,6 @@ export function entityNotesOperationDefinition(
     throw new TypeError(`entity-notes operation is not defined: ${parsed.data}`);
   return definition;
 }
-
-export const noteByEntityTypeOperationDefinition = entityNotesOperationDefinition;
 
 function definitionForComposedOperation(
   definition: EntityNotesOperationDefinition,
@@ -587,8 +547,6 @@ export function composeEntityNotesRegistry(
   }
   return { ...registry, operations };
 }
-
-export const composeNoteByEntityTypeRegistry = composeEntityNotesRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -811,8 +769,6 @@ export function compileEntityNotesRequest(
   };
 }
 
-export const compileNoteByEntityTypeRequest = compileEntityNotesRequest;
-
 function jsonMediaType(mediaType: string | null | undefined): boolean {
   if (mediaType === null || mediaType === undefined) return false;
   const value = mediaType.toLowerCase().split(';', 1)[0] ?? '';
@@ -943,15 +899,14 @@ function assertCreateResponseCorrelation(
   });
 }
 
-function assertLegacyResponseCorrelation(
+function assertUpdateResponseCorrelation(
   notes: readonly Record<string, unknown>[],
   expected: readonly string[],
-  identity: 'request_id' | 'id',
 ): void {
   if (notes.length !== expected.length) {
     throw new Error('note response does not represent every submitted item');
   }
-  const actual = notes.map((item) => item[identity]);
+  const actual = notes.map((item) => item['id']);
   if (actual.some((item) => typeof item !== 'number' && typeof item !== 'string')) {
     throw new Error('note response correlation is missing');
   }
@@ -973,9 +928,9 @@ function assertResponseCorrelation(
     assertCreateResponseCorrelation(notes, expected);
     return;
   }
-  if (isCreateResponseCorrelation(expected))
+  if (byRequestId || isCreateResponseCorrelation(expected))
     throw new Error('note response correlation is invalid for this operation');
-  assertLegacyResponseCorrelation(notes, expected, byRequestId ? 'request_id' : 'id');
+  assertUpdateResponseCorrelation(notes, expected);
 }
 
 export function parseEntityNotesResponse(
@@ -1052,17 +1007,11 @@ export function parseEntityNotesResponse(
   return successResult(definition.id, parsed.data);
 }
 
-export const parseNoteByEntityTypeResponse = parseEntityNotesResponse;
-
 function validatedMaxBatchSize(value: number | undefined): number {
-  const maximum = value ?? DEFAULT_NOTES_BY_ENTITY_TYPE_BATCH_MAX;
-  if (
-    !Number.isSafeInteger(maximum) ||
-    maximum < 1 ||
-    maximum > PROJECT_NOTES_BY_ENTITY_TYPE_BATCH_MAX
-  ) {
+  const maximum = value ?? NOTES_BY_ENTITY_TYPE_BATCH_MAX;
+  if (!Number.isSafeInteger(maximum) || maximum < 1 || maximum > NOTES_BY_ENTITY_TYPE_BATCH_MAX) {
     throw new TypeError(
-      `entity-notes batch max must be between 1 and ${PROJECT_NOTES_BY_ENTITY_TYPE_BATCH_MAX}`,
+      `entity-notes batch max must be between 1 and ${NOTES_BY_ENTITY_TYPE_BATCH_MAX}`,
     );
   }
   return maximum;
@@ -1149,8 +1098,6 @@ export function createEntityNotesWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createNoteByEntityTypeWorkflowHandlers = createEntityNotesWorkflowHandlers;
-
 const NOTE_CONTROL_FIELDS = new Set([
   'note_type',
   'request_id',
@@ -1216,7 +1163,6 @@ export function extractEntityNotesMutationFieldPaths(argumentsValue: unknown): r
   return normalizeMutatedFieldPaths([...fields]);
 }
 
-export const collectEntityNotesMutationFieldPaths = extractEntityNotesMutationFieldPaths;
 export const noteByEntityTypeMutationFieldExtractors: Readonly<
   Record<string, MutationFieldExtractor>
 > = Object.freeze({
@@ -1224,7 +1170,6 @@ export const noteByEntityTypeMutationFieldExtractors: Readonly<
   [entityNotesUpdateByIdId]: extractEntityNotesMutationFieldPaths,
   [entityNotesCreateId]: extractEntityNotesMutationFieldPaths,
 });
-export const entityNotesMutationFieldExtractors = noteByEntityTypeMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors =
   noteByEntityTypeMutationFieldExtractors;
 
@@ -1248,8 +1193,6 @@ export function composeEntityNotes(
   });
 }
 
-export const composeNoteByEntityType = composeEntityNotes;
-export const composeEntityNotesOperations = composeEntityNotes;
 export const entityNotesSchemas = Object.freeze({
   create: noteCreateBodySchema,
   createItem: noteCreateItemSchema,
@@ -1257,4 +1200,3 @@ export const entityNotesSchemas = Object.freeze({
   updateItem: noteUpdateItemSchema,
   updateById: noteUpdateByIdBodySchema,
 });
-export const noteByEntityTypeSchemas = entityNotesSchemas;

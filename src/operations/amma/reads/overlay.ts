@@ -3,9 +3,6 @@ import type { JsonSchema } from '../../../registry/types.js';
 
 export const AMMA_AGENTS_PATH = '/api/v4/amma/agents' as const;
 export const AMMA_AGENT_BY_ID_PATH = '/api/v4/amma/agents/{id}' as const;
-export const AMMA_AGENTS_LIST_PATH = AMMA_AGENTS_PATH;
-export const AMMA_AGENTS_GET_BY_ID_PATH = AMMA_AGENT_BY_ID_PATH;
-export const AMMA_AGENT_GET_BY_ID_PATH = AMMA_AGENT_BY_ID_PATH;
 
 export const ammaAgentsReadOperationIds = Object.freeze({
   AmmaAgents_list: canonicalOperationId({
@@ -24,30 +21,12 @@ export const ammaAgentsReadOperationIds = Object.freeze({
 
 export const ammaAgentsListId = ammaAgentsReadOperationIds.AmmaAgents_list;
 export const ammaAgentsGetByIdId = ammaAgentsReadOperationIds.AmmaAgents_getById;
-export const ammaAgentListId = ammaAgentsListId;
-export const ammaAgentGetByIdId = ammaAgentsGetByIdId;
-export const ammaAgentsListOperationId = ammaAgentsListId;
-export const ammaAgentsGetByIdOperationId = ammaAgentsGetByIdId;
-export const ammaAgentListOperationId = ammaAgentListId;
-export const ammaAgentGetByIdOperationId = ammaAgentGetByIdId;
-export const AmmaAgents_list = ammaAgentsListId;
-export const AmmaAgents_getById = ammaAgentsGetByIdId;
-
-export const ammaAgentsOperationIds = ammaAgentsReadOperationIds;
-export const ammaAgentOperationIds = ammaAgentsReadOperationIds;
-export const ammaAgentsReadOperationIdsMap = ammaAgentsReadOperationIds;
-export const ammaAgentReadOperationIds = ammaAgentsReadOperationIds;
-export const ammaAgentsReadOverlayOperationIds = ammaAgentsReadOperationIds;
-export const ammaAgentReadOverlayOperationIds = ammaAgentsReadOperationIds;
-export const ammaAgentsOverlayOperationIds = ammaAgentsReadOperationIds;
-export const ammaAgentOverlayOperationIds = ammaAgentsReadOperationIds;
 
 export type AmmaAgentsReadOverlayOperation = {
   readonly id: OperationId;
   readonly rawBody: false;
   readonly requestBodySchema?: JsonSchema;
 };
-export type AmmaAgentReadOverlayOperation = AmmaAgentsReadOverlayOperation;
 
 export const ammaAgentsReadOverlayOperations: Readonly<
   Record<string, AmmaAgentsReadOverlayOperation>
@@ -55,10 +34,6 @@ export const ammaAgentsReadOverlayOperations: Readonly<
   [ammaAgentsListId]: { id: ammaAgentsListId, rawBody: false },
   [ammaAgentsGetByIdId]: { id: ammaAgentsGetByIdId, rawBody: false },
 });
-
-export const ammaAgentReadOverlayOperations = ammaAgentsReadOverlayOperations;
-export const ammaAgentsOverlayOperations = ammaAgentsReadOverlayOperations;
-export const ammaAgentOverlayOperations = ammaAgentsReadOverlayOperations;
 
 export const ammaAgentsReadOverlayProjection = {
   schema_version: 1,
@@ -136,15 +111,8 @@ export const ammaAgentsReadOverlayProjection = {
   },
 } as const;
 
-export const ammaAgentReadOverlayProjection = ammaAgentsReadOverlayProjection;
-export const ammaAgentsOverlayProjection = ammaAgentsReadOverlayProjection;
-export const ammaAgentOverlayProjection = ammaAgentsReadOverlayProjection;
-
 export const ammaAgentsReadOverlay = Object.freeze({
   schemaVersion: 1 as const,
   source: 'specs/overlays/amma/reads/operations.json',
   operations: ammaAgentsReadOverlayOperations,
 });
-export const ammaAgentReadOverlay = ammaAgentsReadOverlay;
-export const ammaAgentsOverlay = ammaAgentsReadOverlay;
-export const ammaAgentOverlay = ammaAgentsReadOverlay;

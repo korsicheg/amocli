@@ -5,11 +5,11 @@
 
 This index is generated from the final composed registry, not from a hand-maintained operation list. IDs are sorted by their canonical compact JSON identity. `Registry flag (raw)` reports the registry value for provenance; `Effective callable` is the stricter executor decision after scope, implementation, method, and path checks. A row marked `Effective callable: no` is descriptive only and must not be sent to the HTTP executor.
 
-- Registry rows: **167**
+- Registry rows: **166**
 - Included rows: **162**
 - Included effectively callable rows: **160**
 - Included integrated descriptor rows: **2**
-- Deferred rows shown separately: **5**
+- Deferred rows shown separately: **4**
 
 ## Included operations
 
@@ -189,9 +189,8 @@ Deferred rows are retained for reconciliation and discovery only and are never e
 | `["amocrm","crm","ANY","/api/v4/{entity_type}/{entity_id}/subscriptions"]` | crm     | entity-subscribers | ANY    | `/api/v4/{entity_type}/{entity_id}/subscriptions` | unknown          | descriptor     | unknown      | schema-tested | no                  | no                 |
 | `["amocrm","crm","DELETE","/api/v4/{entity_type}/{entity_id}/followers"]`  | crm     | entity-subscribers | DELETE | `/api/v4/{entity_type}/{entity_id}/followers`     | delete-or-unlink | missing        | unknown      | untested      | yes                 | no                 |
 | `["amocrm","crm","GET","/api/v4/{entity_type}/{entity_id}/followers"]`     | crm     | entity-subscribers | GET    | `/api/v4/{entity_type}/{entity_id}/followers`     | read             | missing        | unknown      | untested      | yes                 | no                 |
-| `["amocrm","crm","POST","/api/v2/salesbot/run"]`                           | crm     | salesbot           | POST   | `/api/v2/salesbot/run`                            | create-or-action | missing        | unknown      | untested      | yes                 | no                 |
 | `["amocrm","crm","POST","/api/v4/{entity_type}/{entity_id}/followers"]`    | crm     | entity-subscribers | POST   | `/api/v4/{entity_type}/{entity_id}/followers`     | create-or-action | missing        | unknown      | untested      | yes                 | no                 |
 
 ## Use the live surface
 
-Use `node dist/cli/main.js operations list` for the current bounded surface, `node dist/cli/main.js operations search <query>` to filter it, `node dist/cli/main.js operations describe <operation-id>` or `node dist/cli/main.js schema <operation-id>` for request/response schemas, and `node dist/cli/main.js call <operation-id>` only after canonical registry metadata validates and any required server-side confirmation is supplied. Do not turn an `@family/...` path, an `ANY` method, or a deferred row into an HTTP request.
+Use `amocli --help --json` to browse resources and `amocli <resource> <action> --help --json` to inspect arguments, examples and effects. Validate requests and supply any required confirmation before calling an operation. Do not turn an `@family/...` path, an `ANY` method, or a deferred row into an HTTP request.

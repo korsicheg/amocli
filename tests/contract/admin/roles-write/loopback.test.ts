@@ -7,9 +7,9 @@ import { createSingleAccountConfig } from '../../../../src/account/index.js';
 import type { CredentialMaterial, CredentialProvider } from '../../../../src/contracts/index.js';
 import { createOperationExecutor } from '../../../../src/executor/index.js';
 import {
-  Roles_create,
-  Roles_deleteById,
-  Roles_updateById,
+  rolesCreateId,
+  rolesDeleteByIdId,
+  rolesUpdateByIdId,
   composeRolesWrite,
 } from '../../../../src/operations/admin/roles-write/index.js';
 import { generatedRegistry } from '../../../../src/registry/generated/registry.js';
@@ -141,19 +141,19 @@ describe('roles-write production loopback', () => {
 
     try {
       const denied = await executor.execute({
-        operationId: Roles_create,
+        operationId: rolesCreateId,
         arguments: { body: [{ name: 'Manager' }] },
       });
       expect(denied).toMatchObject({ outcome: 'error', error: { code: 'POLICY_DENIED' } });
       expect(captures).toHaveLength(0);
 
       const created = await executor.execute({
-        operationId: Roles_create,
+        operationId: rolesCreateId,
         confirmationProvided: true,
         arguments: { body: [{ name: 'Manager', rights: { future_privilege: { enabled: true } } }] },
       });
       const updated = await executor.execute({
-        operationId: Roles_updateById,
+        operationId: rolesUpdateByIdId,
         confirmationProvided: true,
         arguments: {
           id: 8,
@@ -161,7 +161,7 @@ describe('roles-write production loopback', () => {
         },
       });
       const removed = await executor.execute({
-        operationId: Roles_deleteById,
+        operationId: rolesDeleteByIdId,
         confirmationProvided: true,
         arguments: { id: 8 },
       });

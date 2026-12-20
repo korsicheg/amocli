@@ -7,17 +7,17 @@ import { createSingleAccountConfig } from '../../../../src/account/index.js';
 import type { CredentialMaterial, CredentialProvider } from '../../../../src/contracts/index.js';
 import { createTagsWorkflowHandlers } from '../../../../src/operations/metadata/tags/index.js';
 import {
-  Tags_create,
-  Tags_list,
+  tagsCreateId,
+  tagsListId,
   composeTagsRegistry,
 } from '../../../../src/operations/metadata/tags/index.js';
 import {
-  LossReasons_add,
-  LossReasons_deleteOne,
-  LossReasons_get,
-  LossReasons_getOne,
-  LossReasons_update,
-  LossReasons_updateOne,
+  lossReasonsAddId,
+  lossReasonsDeleteOneId,
+  lossReasonsGetId,
+  lossReasonsGetOneId,
+  lossReasonsUpdateId,
+  lossReasonsUpdateOneId,
   composeLossReasonsRegistry,
   createLossReasonsWorkflowHandlers,
 } from '../../../../src/operations/metadata/loss-reasons/index.js';
@@ -198,14 +198,14 @@ describe('production workflow loopback', () => {
 
     try {
       const results = [
-        await executeTag(Tags_list, { entity_type: 'leads', page: 2, limit: 25 }),
-        await executeTag(Tags_create, { entity_type: 'contacts', body: [{ name: 'New' }] }),
-        await executeLossReason(LossReasons_get, { page: 1, limit: 25 }),
-        await executeLossReason(LossReasons_getOne, { id: 3 }),
-        await executeLossReason(LossReasons_update, { body: [{ id: 3, name: 'Updated' }] }),
-        await executeLossReason(LossReasons_updateOne, { id: 3, body: { sort: 2 } }),
-        await executeLossReason(LossReasons_add, { body: [{ name: 'Other' }] }),
-        await executeLossReason(LossReasons_deleteOne, { id: 4 }),
+        await executeTag(tagsListId, { entity_type: 'leads', page: 2, limit: 25 }),
+        await executeTag(tagsCreateId, { entity_type: 'contacts', body: [{ name: 'New' }] }),
+        await executeLossReason(lossReasonsGetId, { page: 1, limit: 25 }),
+        await executeLossReason(lossReasonsGetOneId, { id: 3 }),
+        await executeLossReason(lossReasonsUpdateId, { body: [{ id: 3, name: 'Updated' }] }),
+        await executeLossReason(lossReasonsUpdateOneId, { id: 3, body: { sort: 2 } }),
+        await executeLossReason(lossReasonsAddId, { body: [{ name: 'Other' }] }),
+        await executeLossReason(lossReasonsDeleteOneId, { id: 4 }),
       ];
       expect(results.every((item) => item.result.outcome === 'success')).toBe(true);
       expect(observations).toBe(8);

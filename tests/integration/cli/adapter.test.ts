@@ -114,10 +114,10 @@ describe('CLI executor integration', () => {
     const inputPath = join(directory, 'input.json');
     await writeFile(inputPath, '{"body":{"z":1,"a":2}}', 'utf8');
 
-    const fileResult = await runCli(['call', readOperationId, '--input', inputPath, '--dry-run'], {
+    const fileResult = await runCli(['leads', 'list', '--input', inputPath, '--dry-run'], {
       executor,
     });
-    const stdinResult = await runCli(['call', readOperationId, '--stdin'], {
+    const stdinResult = await runCli(['leads', 'list', '--stdin'], {
       executor,
       stdin: inputStream('{"body":[1,false,null]}'),
     });
@@ -140,11 +140,11 @@ describe('CLI executor integration', () => {
   it('rejects invalid and oversized JSON before executor invocation', async () => {
     const requests: unknown[] = [];
     const executor = resultExecutor(readOperationId, requests);
-    const invalid = await runCli(['call', readOperationId, '--stdin'], {
+    const invalid = await runCli(['leads', 'list', '--stdin'], {
       executor,
       stdin: inputStream('{"body":'),
     });
-    const oversized = await runCli(['call', readOperationId, '--stdin'], {
+    const oversized = await runCli(['leads', 'list', '--stdin'], {
       executor,
       stdin: inputStream('"', 'x'.repeat(CLI_LIMITS.maxInputBytes), '"'),
     });
@@ -158,14 +158,14 @@ describe('CLI executor integration', () => {
 
   it('maps shared results to stable exit codes and deterministic JSON', async () => {
     const successfulRequests: unknown[] = [];
-    const successful = await runCli(['call', readOperationId, '--human'], {
+    const successful = await runCli(['leads', 'list'], {
       executor: resultExecutor(
         readOperationId,
         successfulRequests,
         successResult(readOperationId, { z: 1, a: 2 }),
       ),
     });
-    const denied = await runCli(['call', readOperationId], {
+    const denied = await runCli(['leads', 'list'], {
       executor: resultExecutor(
         readOperationId,
         [],
@@ -174,7 +174,10 @@ describe('CLI executor integration', () => {
     });
 
     expect(successful.exitCode).toBe(CLI_EXIT_CODES.SUCCESS);
-    expect(successful.stdout).toContain(`${readOperationId}: success`);
+    expect(parseJson(successful.stdout)).toMatchObject({
+      outcome: 'success',
+      value: { a: 2, z: 1 },
+    });
     expect(denied.exitCode).toBe(CLI_EXIT_CODES.OPERATION_FAILED);
     expect(parseJson(denied.stdout)).toMatchObject({
       outcome: 'error',
@@ -198,9 +201,10 @@ describe('CLI executor integration', () => {
       transport,
     });
 
-    const result = await runCli(['call', write.metadata.id], {
+    const result = await runCli(['leads', 'create', '--stdin'], {
       executor,
       registry: registry([write]),
+      stdin: inputStream('{"body":[]}'),
     });
 
     expect(result.exitCode).toBe(CLI_EXIT_CODES.OPERATION_FAILED);
@@ -220,7 +224,7 @@ describe('CLI executor integration', () => {
         return new Promise<ResultEnvelope>(() => undefined);
       },
     };
-    const pending = runCli(['call', readOperationId], { executor, signal: controller.signal });
+    const pending = runCli(['leads', 'list'], { executor, signal: controller.signal });
     await nextTurn();
     controller.abort(new DOMException('interrupted', 'AbortError'));
     const result = await pending;
@@ -241,7 +245,7 @@ describe('CLI executor integration', () => {
         return new Promise<ResultEnvelope>(() => undefined);
       },
     };
-    const result = await runCli(['call', readOperationId], {
+    const result = await runCli(['leads', 'list'], {
       executor,
       deadline: Date.now() + 25,
     });
@@ -264,7 +268,7 @@ describe('CLI executor integration', () => {
             reject(reason instanceof Error ? reason : new Error('late executor failure'));
         }),
     };
-    const pending = runCli(['call', readOperationId], { executor, signal: controller.signal });
+    const pending = runCli(['leads', 'list'], { executor, signal: controller.signal });
     await nextTurn();
     controller.abort(new DOMException('interrupted', 'AbortError'));
     const result = await pending;
@@ -291,7 +295,7 @@ describe('CLI executor integration', () => {
           );
         }),
     };
-    const pending = runCli(['call', readOperationId], { executor, signal: controller.signal });
+    const pending = runCli(['leads', 'list'], { executor, signal: controller.signal });
     controller.abort(new DOMException('interrupted', 'AbortError'));
 
     await expect(pending).resolves.toMatchObject({ exitCode: CLI_EXIT_CODES.CANCELLED });

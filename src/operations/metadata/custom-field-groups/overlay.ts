@@ -123,12 +123,6 @@ export const customFieldGroupsDeleteByIdId = canonicalOperationId({
   path: `${CUSTOM_FIELD_GROUPS_PATH}/{id}`,
 });
 
-export const CustomFieldGroups_list = customFieldGroupsListId;
-export const CustomFieldGroups_getById = customFieldGroupsGetByIdId;
-export const CustomFieldGroups_updateById = customFieldGroupsUpdateByIdId;
-export const CustomFieldGroups_create = customFieldGroupsCreateId;
-export const CustomFieldGroups_deleteById = customFieldGroupsDeleteByIdId;
-
 export const customFieldGroupsOperationIds = Object.freeze({
   CustomFieldGroups_list: customFieldGroupsListId,
   CustomFieldGroups_getById: customFieldGroupsGetByIdId,
@@ -136,7 +130,6 @@ export const customFieldGroupsOperationIds = Object.freeze({
   CustomFieldGroups_create: customFieldGroupsCreateId,
   CustomFieldGroups_deleteById: customFieldGroupsDeleteByIdId,
 });
-export const customFieldGroupOperationIds = customFieldGroupsOperationIds;
 
 export type CustomFieldGroupsOverlayOperation = {
   readonly id: OperationId;
@@ -195,7 +188,3 @@ export const customFieldGroupsOverlayProjection = Object.freeze({
     [customFieldGroupsDeleteByIdId]: { rawBody: false },
   },
 });
-
-export const customFieldGroupOverlayProjection = customFieldGroupsOverlayProjection;
-export const customFieldGroupsOverlay = customFieldGroupsOverlayProjection;
-export const customFieldGroupOverlay = customFieldGroupsOverlayProjection;

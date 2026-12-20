@@ -59,12 +59,9 @@ export type CustomerOperationDefinition = {
   readonly response: RegistryResponseProjection;
 };
 
-export type CustomersOperationDefinition = CustomerOperationDefinition;
 export type CustomerResponseValidator = (value: unknown) => ValidationResult;
 export type CustomerWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type CustomersWorkflowHandlers = CustomerWorkflowHandlers;
 export type CustomerHandlerOptions = Record<never, never>;
-export type CustomersHandlerOptions = CustomerHandlerOptions;
 
 const positiveIdSchema: JsonSchema = {
   type: 'integer',
@@ -427,14 +424,12 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const customerOperationDefinitions = keyed(definitions);
-export const customersOperationDefinitions = customerOperationDefinitions;
 
 export const customerArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const customersArgumentSchemas = customerArgumentSchemas;
 
 export const customerResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -444,7 +439,6 @@ export const customerResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, CustomerResponseValidator>>;
-export const customersResponseValidators = customerResponseValidators;
 
 export function customerOperationDefinition(operationId: unknown): CustomerOperationDefinition {
   const parsed = OperationIdSchema.safeParse(operationId);
@@ -455,8 +449,6 @@ export function customerOperationDefinition(operationId: unknown): CustomerOpera
   }
   return definition;
 }
-
-export const customersOperationDefinition = customerOperationDefinition;
 
 function definitionPath(definition: CustomerOperationDefinition): string {
   return operationIdentityFromId(definition.id).path;
@@ -499,8 +491,6 @@ export function composeCustomerOperation(
   };
 }
 
-export const composeCustomersOperation = composeCustomerOperation;
-
 export function normalizeCustomerOverlay(
   input: unknown = customerOverlayProjection,
 ): NormalizedOverlay {
@@ -519,8 +509,6 @@ export function normalizeCustomerOverlay(
   return normalized;
 }
 
-export const normalizeCustomersOverlay = normalizeCustomerOverlay;
-
 export function composeCustomerRegistry(
   registry: Registry,
   overlayInput: unknown = customerOverlayProjection,
@@ -534,8 +522,6 @@ export function composeCustomerRegistry(
   }
   return { ...registry, operations };
 }
-
-export const composeCustomersRegistry = composeCustomerRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -780,8 +766,6 @@ export function parseCustomerResponse(
   return successResult(definition.id, parsed.data);
 }
 
-export const parseCustomersResponse = parseCustomerResponse;
-
 export function createCustomerWorkflowHandlers(
   transport: ExecutorTransport,
   _options?: CustomerHandlerOptions,
@@ -828,13 +812,10 @@ export function createCustomerWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createCustomersWorkflowHandlers = createCustomerWorkflowHandlers;
-
 export type CustomerComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: CustomerWorkflowHandlers;
 };
-export type CustomersComposition = CustomerComposition;
 
 export function composeCustomers(
   registry: Registry,
@@ -849,7 +830,4 @@ export function composeCustomers(
   });
 }
 
-export const composeCustomer = composeCustomers;
-export const composeCustomerDiscovery = composeCustomers;
-export const composeCustomersDiscovery = composeCustomers;
 export const customerOverlay = customerOverlayProjection;

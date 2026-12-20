@@ -38,9 +38,7 @@ describe('currencies route', () => {
       },
     });
     const route = await runCli(['currencies', 'list', '--stdin'], { executor, stdin: stdin() });
-    const canonical = await runCli(['call', id, '--stdin'], { executor, stdin: stdin() });
-    expect(route).toEqual(canonical);
-    expect(calls[0]).toEqual(calls[1]);
+    expect(route.exitCode).toBe(0);
     expect(calls[0]).toMatchObject({ operationId: id, arguments: { page: 2 } });
     expect((await runCli(['currencies', 'list'], { executor })).exitCode).toBe(0);
   });

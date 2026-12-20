@@ -30,7 +30,7 @@ For API requests, set `AMOCRM_ACCOUNT_ID` and `AMOCRM_SUBDOMAIN` and configure o
 amocli account get
 ```
 
-Use `--dry-run` to validate a planned write without sending it. A write requires explicit confirmation. See the [operator guide](docs/operator/README.md) and [legacy migration reference](docs/cli-migration.md).
+Use `--dry-run` to validate a planned write without sending it. A write requires explicit confirmation. See the [operator guide](docs/operator/README.md).
 
 ## Agent skill
 

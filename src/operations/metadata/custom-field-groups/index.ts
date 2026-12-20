@@ -66,11 +66,6 @@ export {
   CUSTOM_FIELD_GROUPS_CATALOG_ENTITY_TYPE_PREFIX,
   CUSTOM_FIELD_GROUPS_MAX_REQUEST_ID_LENGTH,
   CUSTOM_FIELD_GROUPS_MAX_STRING_LENGTH,
-  CustomFieldGroups_create,
-  CustomFieldGroups_deleteById,
-  CustomFieldGroups_getById,
-  CustomFieldGroups_list,
-  CustomFieldGroups_updateById,
   customFieldGroupCreateBodySchema,
   customFieldGroupCreateItemSchema,
   customFieldGroupCatalogEntityTypeSchema,
@@ -90,23 +85,7 @@ export {
   customFieldGroupUpdateByIdBodySchema,
 } from './overlay.js';
 
-export const customFieldGroupListOperationId = customFieldGroupsListId;
-export const customFieldGroupGetByIdOperationId = customFieldGroupsGetByIdId;
-export const customFieldGroupUpdateByIdOperationId = customFieldGroupsUpdateByIdId;
-export const customFieldGroupCreateOperationId = customFieldGroupsCreateId;
-export const customFieldGroupDeleteByIdOperationId = customFieldGroupsDeleteByIdId;
-export const customFieldGroupsListOperationId = customFieldGroupsListId;
-export const customFieldGroupsGetByIdOperationId = customFieldGroupsGetByIdId;
-export const customFieldGroupsUpdateByIdOperationId = customFieldGroupsUpdateByIdId;
-export const customFieldGroupsCreateOperationId = customFieldGroupsCreateId;
-export const customFieldGroupsDeleteByIdOperationId = customFieldGroupsDeleteByIdId;
-
-export const CUSTOM_FIELD_GROUPS_BATCH_DEFAULT = CUSTOM_FIELD_GROUPS_BATCH_MAX;
-export const DEFAULT_CUSTOM_FIELD_GROUPS_BATCH_MAX = CUSTOM_FIELD_GROUPS_BATCH_MAX;
-export const PROJECT_CUSTOM_FIELD_GROUPS_BATCH_MAX = CUSTOM_FIELD_GROUPS_BATCH_MAX;
 export const CUSTOM_FIELD_GROUPS_DELETE_ACTION_FIELD_PATH = '/action';
-export const CUSTOM_FIELD_GROUP_DELETE_ACTION_FIELD_PATH =
-  CUSTOM_FIELD_GROUPS_DELETE_ACTION_FIELD_PATH;
 
 const MAX_SAFE_ID = Number.MAX_SAFE_INTEGER;
 const MAX_INT32 = 2_147_483_647;
@@ -261,12 +240,9 @@ export type CustomFieldGroupOperationDefinition = {
   };
   readonly response: RegistryResponseProjection;
 };
-export type CustomFieldGroupsOperationDefinition = CustomFieldGroupOperationDefinition;
 export type CustomFieldGroupResponseValidator = (value: unknown) => ValidationResult;
 export type CustomFieldGroupWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type CustomFieldGroupsWorkflowHandlers = CustomFieldGroupWorkflowHandlers;
 export type CustomFieldGroupHandlerOptions = { readonly maxBatchSize?: number };
-export type CustomFieldGroupsHandlerOptions = CustomFieldGroupHandlerOptions;
 
 function definitionsForOverlay(
   overlay: NormalizedOverlay,
@@ -382,8 +358,6 @@ export function normalizeCustomFieldGroupsOverlay(
   return normalized;
 }
 
-export const normalizeCustomFieldGroupOverlay = normalizeCustomFieldGroupsOverlay;
-
 const defaultOverlay = normalizeCustomFieldGroupsOverlay();
 const definitions = definitionsForOverlay(defaultOverlay);
 
@@ -396,13 +370,11 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const customFieldGroupOperationDefinitions = keyed(definitions);
-export const customFieldGroupsOperationDefinitions = customFieldGroupOperationDefinitions;
 export const customFieldGroupArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const customFieldGroupsArgumentSchemas = customFieldGroupArgumentSchemas;
 export const customFieldGroupResponseValidators = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [
@@ -411,7 +383,6 @@ export const customFieldGroupResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, CustomFieldGroupResponseValidator>>;
-export const customFieldGroupsResponseValidators = customFieldGroupResponseValidators;
 
 export function customFieldGroupOperationDefinition(
   operationId: unknown,
@@ -424,8 +395,6 @@ export function customFieldGroupOperationDefinition(
   }
   return definition;
 }
-
-export const customFieldGroupsOperationDefinition = customFieldGroupOperationDefinition;
 
 function definitionPath(definition: CustomFieldGroupOperationDefinition): string {
   return operationIdentityFromId(definition.id).path;
@@ -530,8 +499,6 @@ export function composeCustomFieldGroupOperation(
   };
 }
 
-export const composeCustomFieldGroupsOperation = composeCustomFieldGroupOperation;
-
 export function composeCustomFieldGroupsRegistry(
   registry: Registry,
   overlayInput: unknown = customFieldGroupsOverlayProjection,
@@ -547,8 +514,6 @@ export function composeCustomFieldGroupsRegistry(
   }
   return { ...registry, operations };
 }
-
-export const composeCustomFieldGroupRegistry = composeCustomFieldGroupsRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -792,8 +757,6 @@ export function compileCustomFieldGroupsRequest(
   };
 }
 
-export const compileCustomFieldGroupRequest = compileCustomFieldGroupsRequest;
-
 function jsonMediaType(mediaType: string | null | undefined): boolean {
   if (mediaType === null || mediaType === undefined) return false;
   const value = mediaType.toLowerCase().split(';', 1)[0] ?? '';
@@ -1013,8 +976,6 @@ export function parseCustomFieldGroupsResponse(
   return successResult(definition.id, parsed.data);
 }
 
-export const parseCustomFieldGroupResponse = parseCustomFieldGroupsResponse;
-
 function effectiveDefinition(
   definition: CustomFieldGroupOperationDefinition,
   composedOperation: RegistryOperation | undefined,
@@ -1124,8 +1085,6 @@ export function createCustomFieldGroupsWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createCustomFieldGroupWorkflowHandlers = createCustomFieldGroupsWorkflowHandlers;
-
 export const customFieldGroupsMutationFieldExtractors: Readonly<
   Record<string, MutationFieldExtractor>
 > = Object.freeze({
@@ -1134,7 +1093,6 @@ export const customFieldGroupsMutationFieldExtractors: Readonly<
   [customFieldGroupsDeleteByIdId]: () =>
     normalizeMutatedFieldPaths([CUSTOM_FIELD_GROUPS_DELETE_ACTION_FIELD_PATH]),
 });
-export const customFieldGroupMutationFieldExtractors = customFieldGroupsMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors =
   customFieldGroupsMutationFieldExtractors;
 
@@ -1143,7 +1101,6 @@ export type CustomFieldGroupsComposition = {
   readonly customWorkflowHandlers: CustomFieldGroupWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type CustomFieldGroupComposition = CustomFieldGroupsComposition;
 
 export function composeCustomFieldGroups(
   registry: Registry,
@@ -1163,7 +1120,4 @@ export function composeCustomFieldGroups(
   });
 }
 
-export const composeCustomFieldGroup = composeCustomFieldGroups;
-export const composeCustomFieldGroupOperations = composeCustomFieldGroups;
-export const composeCustomFieldGroupsOperations = composeCustomFieldGroups;
 export const customFieldGroupsNormalizedOverlay = defaultOverlay;

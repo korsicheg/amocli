@@ -49,13 +49,7 @@ describe('file and entity attachment routes', () => {
         executor,
         stdin: stdin(),
       });
-      const canonical = await runCli(['call', id, '--stdin', ...policy], {
-        executor,
-        stdin: stdin(),
-      });
       expect(route.exitCode, id).toBe(0);
-      expect(route).toEqual(canonical);
-      expect(calls.at(-1)).toEqual(calls.at(-2));
       expect(calls.at(-1)).toMatchObject({ operationId: id, arguments: input });
       const help = JSON.parse(runCli([group, action, '--help', '--json']).stdout ?? '') as {
         effects: unknown[];

@@ -22,7 +22,6 @@ const mainEntityTypeSchema: JsonSchema = {
 };
 
 export const entityFilesEntityTypeSchema: JsonSchema = mainEntityTypeSchema;
-export const entityFileEntityTypeSchema = entityFilesEntityTypeSchema;
 
 export const entityFilesEntityIdSchema: JsonSchema = {
   type: 'integer',
@@ -30,10 +29,8 @@ export const entityFilesEntityIdSchema: JsonSchema = {
   minimum: 1,
   maximum: MAX_SAFE_INTEGER,
 };
-export const entityFileEntityIdSchema = entityFilesEntityIdSchema;
 
 export const entityFilesFileUuidSchema = fileUuidSchema;
-export const entityFileUuidSchema = entityFilesFileUuidSchema;
 
 export const entityFilesRelationIdSchema: JsonSchema = {
   type: 'integer',
@@ -41,10 +38,8 @@ export const entityFilesRelationIdSchema: JsonSchema = {
   minimum: 1,
   maximum: MAX_SAFE_INTEGER,
 };
-export const entityFileRelationIdSchema = entityFilesRelationIdSchema;
 
 export const entityFilesBeforeIdSchema = entityFilesRelationIdSchema;
-export const entityFileBeforeIdSchema = entityFilesBeforeIdSchema;
 
 export const entityFilesLimitSchema: JsonSchema = {
   type: 'integer',
@@ -52,7 +47,6 @@ export const entityFilesLimitSchema: JsonSchema = {
   minimum: 1,
   maximum: ENTITY_FILES_COLLECTION_MAX,
 };
-export const entityFileLimitSchema = entityFilesLimitSchema;
 
 function objectSchema(
   properties: Readonly<Record<string, JsonSchema>>,
@@ -115,7 +109,6 @@ function opaqueJsonSchemaAtDepth(depth: number): JsonSchema {
 }
 
 export const entityFilesOpaqueJsonSchema = opaqueJsonSchemaAtDepth(0);
-export const entityFileOpaqueJsonSchema = entityFilesOpaqueJsonSchema;
 
 const entityFileLinkSchema = objectSchema(
   { file_uuid: entityFilesFileUuidSchema, id: entityFilesRelationIdSchema },
@@ -124,7 +117,6 @@ const entityFileLinkSchema = objectSchema(
 );
 
 export const entityFilesLinkSchema = entityFileLinkSchema;
-export const entityFileLinkResponseSchema = entityFileLinkSchema;
 
 const entityFilesLinksSchema = objectSchema({}, [], entityFilesOpaqueJsonSchema, {
   maxProperties: ENTITY_FILES_MAX_PROPERTIES,
@@ -142,8 +134,6 @@ export const entityFilesGetResponseSchema: JsonSchema = objectSchema(
   ['_embedded', '_links'],
   entityFilesOpaqueJsonSchema,
 );
-export const entityFilesResponseSchema = entityFilesGetResponseSchema;
-export const entityFileResponseSchema = entityFilesGetResponseSchema;
 
 export const entityFilesGetId = canonicalOperationId({
   product: 'amocrm',
@@ -151,12 +141,8 @@ export const entityFilesGetId = canonicalOperationId({
   method: 'GET',
   path: ENTITY_FILES_PATH,
 });
-export const entityFileGetId = entityFilesGetId;
-export const EntityFiles_get = entityFilesGetId;
-export const EntityFile_get = entityFilesGetId;
 
 export const entityFilesOperationIds = Object.freeze({ EntityFiles_get: entityFilesGetId });
-export const entityFileOperationIds = entityFilesOperationIds;
 
 export type EntityFilesReadOverlayOperation = {
   readonly id: OperationId;
@@ -168,8 +154,6 @@ export const entityFilesReadOverlayOperations: Readonly<
 > = Object.freeze({
   [entityFilesGetId]: { id: entityFilesGetId, rawBody: false },
 });
-export const entityFileReadOverlayOperations = entityFilesReadOverlayOperations;
-export const entityFilesOverlayOperations = entityFilesReadOverlayOperations;
 
 export const entityFilesReadOverlayProjection = Object.freeze({
   schema_version: 1 as const,
@@ -224,12 +208,8 @@ export const entityFilesReadOverlayProjection = Object.freeze({
   },
 });
 
-export const entityFileReadOverlayProjection = entityFilesReadOverlayProjection;
-export const entityFilesOverlayProjection = entityFilesReadOverlayProjection;
 export const entityFilesReadOverlay = Object.freeze({
   schemaVersion: 1 as const,
   source: 'specs/overlays/files/entity-attachments/read/operations.json',
   operations: entityFilesReadOverlayOperations,
 });
-export const entityFileReadOverlay = entityFilesReadOverlay;
-export const entityFilesOverlay = entityFilesReadOverlay;

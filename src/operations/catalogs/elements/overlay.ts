@@ -149,12 +149,6 @@ export const catalogElementsCreateId = canonicalOperationId({
   path: CATALOG_ELEMENTS_PATH,
 });
 
-export const CatalogElements_list = catalogElementsListId;
-export const CatalogElements_getById = catalogElementsGetByIdId;
-export const CatalogElements_update = catalogElementsUpdateId;
-export const CatalogElements_updateById = catalogElementsUpdateByIdId;
-export const CatalogElements_create = catalogElementsCreateId;
-
 export const catalogElementsOperationIds = Object.freeze({
   CatalogElements_list: catalogElementsListId,
   CatalogElements_getById: catalogElementsGetByIdId,
@@ -162,7 +156,6 @@ export const catalogElementsOperationIds = Object.freeze({
   CatalogElements_updateById: catalogElementsUpdateByIdId,
   CatalogElements_create: catalogElementsCreateId,
 });
-export const catalogElementOperationIds = catalogElementsOperationIds;
 
 export type CatalogElementsOverlayOperation = {
   readonly id: OperationId;
@@ -211,8 +204,3 @@ export const catalogElementsOverlayProjection = Object.freeze({
     },
   },
 });
-
-export const catalogElementOverlayProjection = catalogElementsOverlayProjection;
-export const catalogElementsOverlay = catalogElementsOverlayProjection;
-export const catalogElementOverlay = catalogElementsOverlayProjection;
-export const catalogElementsOverlayOperationIds = catalogElementsOperationIds;

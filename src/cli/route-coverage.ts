@@ -43,12 +43,3 @@ export function routeCoverage(
     missing: effective.filter((id) => !targets.has(id)),
   };
 }
-
-/** Fail open for legacy discovery when a route is missing or inconsistent. */
-export function hasCompleteRouteCoverage(registry: Registry): boolean {
-  try {
-    return routeCoverage(registry).missing.length === 0;
-  } catch {
-    return false;
-  }
-}

@@ -36,10 +36,7 @@ import type {
 import { validateJsonValue } from '../../../registry/validator.js';
 import type { BoundedHttpResponse, TransportRequest } from '../../../transport/client.js';
 import {
-  DEFAULT_ROLES_BATCH_MAX,
-  PROJECT_ROLES_BATCH_MAX,
-  ROLES_CREATE_BATCH_MAX,
-  ROLES_MAX_BATCH_SIZE,
+  ROLES_WRITE_BATCH_MAX,
   ROLES_MAX_REQUEST_ID_LENGTH,
   ROLES_MAX_RIGHTS_PROPERTIES,
   ROLES_MAX_TEXT_LENGTH,
@@ -52,45 +49,24 @@ import {
 } from './overlay.js';
 
 export {
-  DEFAULT_ROLES_BATCH_MAX,
-  PROJECT_ROLES_BATCH_MAX,
-  ROLES_BATCH_MAX,
-  ROLES_CREATE_BATCH_MAX,
-  ROLES_MAX_BATCH_SIZE,
   ROLES_MAX_REQUEST_ID_LENGTH,
   ROLES_MAX_RIGHTS_DEPTH,
   ROLES_MAX_RIGHTS_PROPERTIES,
   ROLES_MAX_TEXT_LENGTH,
-  Roles_create,
-  Roles_deleteById,
-  Roles_updateById,
-  roleCreateBodySchema,
-  roleCreateId,
   roleCreateNameSchema,
   roleCreateRequestIdSchema,
-  roleDeleteByIdId,
   rolesDeleteByIdId,
-  roleOperationIds,
   roleRightsSchema,
-  roleUpdateByIdBodySchema,
-  roleUpdateByIdId,
-  roleUpdateNameSchema,
-  roleUpdateRequestIdSchema,
   rolesCreateBodySchema,
   rolesCreateId,
-  rolesCreateRequestBodySchema,
-  rolesMutationOperationIds,
-  rolesMutationOverlayOperations,
   rolesUpdateByIdBodySchema,
   rolesUpdateByIdId,
   rolesWriteOperationIds,
-  roleWriteOverlayOperations,
   rolesWriteOverlayOperations,
   rolesWriteOverlayProjection,
   rolesWriteRightsDefinitions,
   rolesWriteRightsPropertySchema,
   rolesWriteRightsSchema,
-  rolesUpdateByIdRequestBodySchema,
 } from './overlay.js';
 
 const MAX_SAFE_ID = Number.MAX_SAFE_INTEGER;
@@ -139,7 +115,7 @@ function objectSchema(
   };
 }
 
-function arraySchema(item: JsonSchema, minItems = 0, maxItems = ROLES_MAX_BATCH_SIZE): JsonSchema {
+function arraySchema(item: JsonSchema, minItems = 0, maxItems = ROLES_WRITE_BATCH_MAX): JsonSchema {
   return { type: 'array', minItems, maxItems, items: item };
 }
 
@@ -205,7 +181,7 @@ const rolesCreateResponseSchema: JsonSchema = withRightsDefinitions(
   objectSchema(
     {
       _embedded: objectSchema(
-        { roles: arraySchema(roleCreateResponseItemSchema, 1, ROLES_CREATE_BATCH_MAX) },
+        { roles: arraySchema(roleCreateResponseItemSchema, 1, ROLES_WRITE_BATCH_MAX) },
         ['roles'],
         true,
         ROLES_MAX_RIGHTS_PROPERTIES,
@@ -253,11 +229,10 @@ const rolesDeleteResponseSchema: JsonSchema = objectSchema(
 );
 
 export const roleCreateResponseSchema = rolesCreateResponseSchema;
-export const rolesCreateResponseProjectionSchema = rolesCreateResponseSchema;
+
 export const rolesUpdateByIdResponseSchema = rolesUpdateResponseSchema;
-export const roleUpdateByIdResponseSchema = rolesUpdateResponseSchema;
+
 export const rolesDeleteByIdResponseSchema = rolesDeleteResponseSchema;
-export const roleDeleteByIdResponseSchema = rolesDeleteResponseSchema;
 
 const createResponse: RegistryResponseProjection = {
   mediaType: JSON_MEDIA_TYPE,
@@ -281,14 +256,9 @@ export type RolesWriteOperationDefinition = {
   };
   readonly response: RegistryResponseProjection;
 };
-export type RoleWriteOperationDefinition = RolesWriteOperationDefinition;
-export type RolesMutationOperationDefinition = RolesWriteOperationDefinition;
 export type RolesWriteResponseValidator = (value: unknown) => ValidationResult;
-export type RoleWriteResponseValidator = RolesWriteResponseValidator;
 export type RolesWriteWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type RoleWriteWorkflowHandlers = RolesWriteWorkflowHandlers;
 export type RolesWriteHandlerOptions = { readonly maxBatchSize?: number };
-export type RoleWriteHandlerOptions = RolesWriteHandlerOptions;
 
 const roleIdParameter: RegistryParameter = {
   name: 'id',
@@ -364,9 +334,6 @@ export function normalizeRolesWriteOverlay(
   return normalized;
 }
 
-export const normalizeRoleWriteOverlay = normalizeRolesWriteOverlay;
-export const normalizeRolesMutationOverlay = normalizeRolesWriteOverlay;
-
 const defaultOverlay = normalizeRolesWriteOverlay();
 const definitions = definitionsForOverlay(defaultOverlay);
 
@@ -379,19 +346,12 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const rolesWriteOperationDefinitions = keyed(definitions);
-export const rolesMutationOperationDefinitions = rolesWriteOperationDefinitions;
-export const roleWriteOperationDefinitions = rolesWriteOperationDefinitions;
-export const roleOperationDefinitions = rolesWriteOperationDefinitions;
-export const rolesOperationDefinitions = rolesWriteOperationDefinitions;
 
 export const rolesWriteArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const rolesMutationArgumentSchemas = rolesWriteArgumentSchemas;
-export const roleArgumentSchemas = rolesWriteArgumentSchemas;
-export const rolesArgumentSchemas = rolesWriteArgumentSchemas;
 
 export const rolesWriteResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -401,9 +361,6 @@ export const rolesWriteResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, RolesWriteResponseValidator>>;
-export const rolesMutationResponseValidators = rolesWriteResponseValidators;
-export const roleResponseValidators = rolesWriteResponseValidators;
-export const rolesResponseValidators = rolesWriteResponseValidators;
 
 export function rolesWriteOperationDefinition(operationId: unknown): RolesWriteOperationDefinition {
   const parsed = OperationIdSchema.safeParse(operationId);
@@ -414,10 +371,6 @@ export function rolesWriteOperationDefinition(operationId: unknown): RolesWriteO
   }
   return definition;
 }
-
-export const roleWriteOperationDefinition = rolesWriteOperationDefinition;
-export const rolesMutationOperationDefinition = rolesWriteOperationDefinition;
-export const roleOperationDefinition = rolesWriteOperationDefinition;
 
 function definitionPath(definition: RolesWriteOperationDefinition): string {
   return operationIdentityFromId(definition.id).path;
@@ -512,9 +465,6 @@ export function composeRolesWriteOperation(
   };
 }
 
-export const composeRoleWriteOperation = composeRolesWriteOperation;
-export const composeRolesMutationOperation = composeRolesWriteOperation;
-
 export function composeRolesWriteRegistry(
   registry: Registry,
   overlayInput: unknown = rolesWriteOverlayProjection,
@@ -530,11 +480,7 @@ export function composeRolesWriteRegistry(
   return { ...registry, operations };
 }
 
-export const composeRoleWriteRegistry = composeRolesWriteRegistry;
-export const composeRolesMutationRegistry = composeRolesWriteRegistry;
-
 export const ROLES_DELETE_ACTION_FIELD_PATH = '/action';
-export const ROLE_DELETE_ACTION_FIELD_PATH = ROLES_DELETE_ACTION_FIELD_PATH;
 
 export function extractRolesWriteMutationFieldPaths(
   argumentsValue: unknown,
@@ -546,17 +492,12 @@ export function extractRolesWriteMutationFieldPaths(
   return normalizeMutatedFieldPaths(collectBodyMutatedFieldPaths(argumentsValue));
 }
 
-export const extractRoleWriteMutationFieldPaths = extractRolesWriteMutationFieldPaths;
-export const rolesMutationFieldPaths = extractRolesWriteMutationFieldPaths;
-
 export const rolesWriteMutationFieldExtractors: Readonly<Record<string, MutationFieldExtractor>> =
   Object.freeze({
     [rolesCreateId]: extractRolesWriteMutationFieldPaths,
     [rolesUpdateByIdId]: extractRolesWriteMutationFieldPaths,
     [rolesDeleteByIdId]: extractRolesWriteMutationFieldPaths,
   });
-export const roleWriteMutationFieldExtractors = rolesWriteMutationFieldExtractors;
-export const rolesMutationFieldExtractors = rolesWriteMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors = rolesWriteMutationFieldExtractors;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -617,7 +558,6 @@ export type RoleRequestIdCorrelation = {
   readonly requestId: string;
   readonly provided: boolean;
 };
-export type RolesRequestIdCorrelation = RoleRequestIdCorrelation;
 export type RolesWriteResponseCorrelation =
   | {
       readonly kind: 'create';
@@ -628,8 +568,6 @@ export type RolesWriteResponseCorrelation =
       readonly kind: 'update-by-id';
       readonly entityId: number;
     };
-export type RoleResponseCorrelation = RolesWriteResponseCorrelation;
-export type RolesResponseCorrelation = RolesWriteResponseCorrelation;
 
 function nextGeneratedRequestId(index: number, reserved: ReadonlySet<string>): string {
   let candidateIndex = index;
@@ -770,11 +708,6 @@ export function compileRolesWriteRequest(
     signal,
   };
 }
-
-export const compileRoleWriteRequest = compileRolesWriteRequest;
-export const compileRolesMutationRequest = compileRolesWriteRequest;
-export const compileRoleRequest = compileRolesWriteRequest;
-export const compileRolesRequest = compileRolesWriteRequest;
 
 function jsonMediaType(mediaType: string | null | undefined): boolean {
   if (mediaType === null || mediaType === undefined) return false;
@@ -968,11 +901,6 @@ export function parseRolesWriteResponse(
   return successResult(definition.id, parsed.data);
 }
 
-export const parseRoleWriteResponse = parseRolesWriteResponse;
-export const parseRolesMutationResponse = parseRolesWriteResponse;
-export const parseRoleResponse = parseRolesWriteResponse;
-export const parseRolesResponse = parseRolesWriteResponse;
-
 function transportMutationFailure(operationId: OperationId): ResultEnvelope {
   return errorResult(
     operationId,
@@ -986,9 +914,9 @@ function transportMutationFailure(operationId: OperationId): ResultEnvelope {
 }
 
 function validatedMaxBatchSize(options: RolesWriteHandlerOptions | undefined): number {
-  const maximum = options?.maxBatchSize ?? DEFAULT_ROLES_BATCH_MAX;
-  if (!Number.isSafeInteger(maximum) || maximum < 1 || maximum > PROJECT_ROLES_BATCH_MAX) {
-    throw new TypeError(`roles-write batch max must be between 1 and ${PROJECT_ROLES_BATCH_MAX}`);
+  const maximum = options?.maxBatchSize ?? ROLES_WRITE_BATCH_MAX;
+  if (!Number.isSafeInteger(maximum) || maximum < 1 || maximum > ROLES_WRITE_BATCH_MAX) {
+    throw new TypeError(`roles-write batch max must be between 1 and ${ROLES_WRITE_BATCH_MAX}`);
   }
   return maximum;
 }
@@ -1052,18 +980,11 @@ export function createRolesWriteWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createRoleWriteWorkflowHandlers = createRolesWriteWorkflowHandlers;
-export const createRolesMutationWorkflowHandlers = createRolesWriteWorkflowHandlers;
-export const createRoleWorkflowHandlers = createRolesWriteWorkflowHandlers;
-export const createRolesWorkflowHandlers = createRolesWriteWorkflowHandlers;
-
 export type RolesWriteComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: RolesWriteWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type RoleWriteComposition = RolesWriteComposition;
-export type RolesMutationComposition = RolesWriteComposition;
 
 export function composeRolesWrite(
   registry: Registry,
@@ -1078,11 +999,3 @@ export function composeRolesWrite(
     mutationFieldExtractors: rolesWriteMutationFieldExtractors,
   });
 }
-
-export const composeRoleWrite = composeRolesWrite;
-export const composeRolesMutation = composeRolesWrite;
-export const composeRolesWriteOperations = composeRolesWrite;
-export const composeRolesMutationOperations = composeRolesWrite;
-export const rolesWriteOverlay = rolesWriteOverlayProjection;
-export const rolesMutationOverlay = rolesWriteOverlayProjection;
-export const roleWriteOverlay = rolesWriteOverlayProjection;

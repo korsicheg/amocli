@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createSingleAccountConfig } from '../../../../src/account/index.js';
 import {
   compileRolesReadRequest,
-  composeRolesRead,
+  composeRolesReadOperations,
   createRolesReadWorkflowHandlers,
   parseRolesReadResponse,
   rolesReadOperationIds,
@@ -86,7 +86,7 @@ describe('role read wire workflows', () => {
 
   it('uses custom read handlers and maps authentication, rights and response failures', async () => {
     const captures: TransportRequest[] = [];
-    const composition = composeRolesRead(generatedRegistry, {
+    const composition = composeRolesReadOperations(generatedRegistry, {
       request: (request, observer) => {
         captures.push(request);
         observer?.onDispatch();
@@ -157,7 +157,7 @@ describe('role read wire workflows', () => {
   });
 
   it('maps a read transport failure to a bounded normalized error without throwing', async () => {
-    const composition = composeRolesRead(generatedRegistry, {
+    const composition = composeRolesReadOperations(generatedRegistry, {
       request: () => Promise.reject(new Error('read connection failed')),
     });
     const operation = composition.registry.operations[get];

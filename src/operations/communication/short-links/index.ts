@@ -36,8 +36,6 @@ import type { BoundedHttpResponse, TransportRequest } from '../../../transport/c
 import {
   SHORT_LINKS_MAX_BATCH_SIZE,
   SHORT_LINKS_MAX_OBJECT_PROPERTIES,
-  SHORT_LINKS_MAX_RESPONSE_ITEMS,
-  SHORT_LINKS_MAX_RESPONSE_LENGTH,
   SHORT_LINKS_MAX_URL_LENGTH,
   SHORT_LINKS_PATH,
   shortLinksCreateBodySchema,
@@ -53,7 +51,6 @@ const HAL_JSON_MEDIA_TYPE = 'application/hal+json';
 const MAX_RESPONSE_NODES = 20_000;
 
 export const shortLinksAvailability = Object.freeze({ ShortLinks_create: 'documented' } as const);
-export const shortLinkAvailability = shortLinksAvailability;
 
 export type ShortLinksOperationDefinition = {
   readonly id: OperationId;
@@ -65,11 +62,8 @@ export type ShortLinksOperationDefinition = {
   readonly response: RegistryResponseProjection;
   readonly risk: RiskClassification;
 };
-export type ShortLinkOperationDefinition = ShortLinksOperationDefinition;
 export type ShortLinksResponseValidator = (value: unknown) => ValidationResult;
-export type ShortLinkResponseValidator = ShortLinksResponseValidator;
 export type ShortLinksWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type ShortLinkWorkflowHandlers = ShortLinksWorkflowHandlers;
 
 export type ShortLinksHandlerOptions = {
   /** Trusted composition-time destination policy; never taken from operation arguments. */
@@ -77,13 +71,11 @@ export type ShortLinksHandlerOptions = {
   /** Trusted composition-time exact destination policy; never taken from operation arguments. */
   readonly allowedDestinationUrls?: readonly string[];
 };
-export type ShortLinkHandlerOptions = ShortLinksHandlerOptions;
 
 export type ShortLinksDestinationPolicy = {
   readonly allowedOrigins: readonly string[];
   readonly allowedUrls: readonly string[];
 };
-export type ShortLinkDestinationPolicy = ShortLinksDestinationPolicy;
 type ShortLinksDestinationPolicyInput = ShortLinksHandlerOptions | ShortLinksDestinationPolicy;
 
 export type ShortLinksResponseCorrelation = {
@@ -91,9 +83,7 @@ export type ShortLinksResponseCorrelation = {
   readonly entityKeys?: readonly string[];
   readonly expectedAccountId?: AccountId;
 };
-export type ShortLinkResponseCorrelation = ShortLinksResponseCorrelation;
 export type ShortLinksResponseContext = ShortLinksResponseCorrelation | number;
-export type ShortLinkResponseContext = ShortLinksResponseContext;
 
 function objectSchema(
   properties: Readonly<Record<string, JsonSchema>>,
@@ -144,19 +134,12 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const shortLinksOperationDefinitions = keyed(definitions);
-export const shortLinkOperationDefinitions = shortLinksOperationDefinitions;
-export const shortLinksMutationOperationDefinitions = shortLinksOperationDefinitions;
-export const shortLinksCreateOperationDefinitions = shortLinksOperationDefinitions;
 export const shortLinksArgumentSchemas = Object.freeze({
   [definition.id]: definition.request.inputSchema,
 }) as Readonly<Record<string, JsonSchema>>;
-export const shortLinkArgumentSchemas = shortLinksArgumentSchemas;
-export const shortLinksCreateArgumentSchemas = shortLinksArgumentSchemas;
 export const shortLinksResponseValidators = Object.freeze({
   [definition.id]: (value: unknown) => validateJsonValue(value, definition.response.schema),
 }) as Readonly<Record<string, ShortLinksResponseValidator>>;
-export const shortLinkResponseValidators = shortLinksResponseValidators;
-export const shortLinksCreateResponseValidators = shortLinksResponseValidators;
 
 export function shortLinksOperationDefinition(operationId: unknown): ShortLinksOperationDefinition {
   const parsed = OperationIdSchema.safeParse(operationId);
@@ -167,8 +150,6 @@ export function shortLinksOperationDefinition(operationId: unknown): ShortLinksO
   }
   return owned;
 }
-export const shortLinkOperationDefinition = shortLinksOperationDefinition;
-export const shortLinksCreateOperationDefinition = shortLinksOperationDefinition;
 
 export function composeShortLinksOperation(
   operation: RegistryOperation,
@@ -218,7 +199,6 @@ export function composeShortLinksOperation(
     response: ownedDefinition.response,
   };
 }
-export const composeShortLinkOperation = composeShortLinksOperation;
 
 function definitionsForOverlay(
   overlay: NormalizedOverlay,
@@ -257,7 +237,6 @@ export function normalizeShortLinksOverlay(
   definitionsForOverlay(normalized);
   return normalized;
 }
-export const normalizeShortLinkOverlay = normalizeShortLinksOverlay;
 
 export function composeShortLinksRegistry(
   registry: Registry,
@@ -274,7 +253,6 @@ export function composeShortLinksRegistry(
   }
   return { ...registry, operations };
 }
-export const composeShortLinkRegistry = composeShortLinksRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -396,7 +374,6 @@ export function normalizeShortLinksDestinationPolicy(
     allowedUrls: Object.freeze([...new Set(urls)].sort()),
   });
 }
-export const normalizeShortLinkDestinationPolicy = normalizeShortLinksDestinationPolicy;
 
 function destinationAllowed(value: URL, policy: ShortLinksDestinationPolicy): boolean {
   return policy.allowedOrigins.includes(value.origin) || policy.allowedUrls.includes(value.href);
@@ -416,7 +393,6 @@ export function isShortLinksDestinationAllowed(
     return false;
   }
 }
-export const isShortLinkDestinationAllowed = isShortLinksDestinationAllowed;
 
 function assertDestinationAllowed(value: unknown, policy: ShortLinksDestinationPolicy): void {
   if (typeof value !== 'string') {
@@ -462,8 +438,6 @@ export function correlateShortLinksArguments(
   }
   return { count: body.length, entityKeys: Object.freeze(keys) };
 }
-export const shortLinksRequestCorrelation = correlateShortLinksArguments;
-export const shortLinkRequestCorrelation = correlateShortLinksArguments;
 
 export function compileShortLinksRequest(
   operationId: unknown,
@@ -518,7 +492,6 @@ export function compileShortLinksRequest(
     signal,
   };
 }
-export const compileShortLinkRequest = compileShortLinksRequest;
 
 function mediaTypeMatches(actual: string | null, expected: string): boolean {
   if (actual === null) return false;
@@ -597,7 +570,7 @@ function generatedShortLinkUrl(value: unknown): string {
   if (
     typeof value !== 'string' ||
     value.length === 0 ||
-    value.length > SHORT_LINKS_MAX_RESPONSE_LENGTH
+    value.length > SHORT_LINKS_MAX_URL_LENGTH
   ) {
     throw new Error('short-link response URL is invalid');
   }
@@ -618,7 +591,7 @@ function assertShortLinksResponseCorrelation(
   context: ShortLinksResponseContext | undefined,
 ): readonly Record<string, unknown>[] {
   const items = responseItems(value);
-  if (items.length === 0 || items.length > SHORT_LINKS_MAX_RESPONSE_ITEMS) {
+  if (items.length === 0 || items.length > SHORT_LINKS_MAX_BATCH_SIZE) {
     throw new Error('short-link response collection is empty or too large');
   }
   const correlation = normalizedCorrelation(context);
@@ -704,7 +677,7 @@ function assertBoundedJsonTree(value: unknown): void {
     active.add(current);
     try {
       if (Array.isArray(current)) {
-        if (current.length > SHORT_LINKS_MAX_RESPONSE_ITEMS) {
+        if (current.length > SHORT_LINKS_MAX_BATCH_SIZE) {
           throw new Error('short-link response array is too large');
         }
         current.forEach((item) => visit(item, depth + 1));
@@ -713,7 +686,7 @@ function assertBoundedJsonTree(value: unknown): void {
           throw new Error('short-link response object is too large');
         }
         Object.entries(current).forEach(([key, item]) => {
-          if (key.length > SHORT_LINKS_MAX_RESPONSE_LENGTH) {
+          if (key.length > SHORT_LINKS_MAX_URL_LENGTH) {
             throw new Error('short-link response key is too long');
           }
           visit(item, depth + 1);
@@ -762,13 +735,10 @@ export function parseShortLinksResponse(
     return invalidResponse(response, 'response-value-invalid');
   }
 }
-export const parseShortLinkResponse = parseShortLinksResponse;
 
 export const shortLinksMutationFieldExtractors: MutationFieldExtractors = Object.freeze({
   [shortLinksCreateId]: collectBodyMutatedFieldPaths,
 });
-export const shortLinkMutationFieldExtractors = shortLinksMutationFieldExtractors;
-export const mutationFieldExtractors = shortLinksMutationFieldExtractors;
 
 function mutationDispatchFailure(): ResultEnvelope {
   return errorResult(
@@ -829,15 +799,12 @@ export function createShortLinksWorkflowHandlers(
   };
   return Object.freeze(handlers);
 }
-export const createShortLinkWorkflowHandlers = createShortLinksWorkflowHandlers;
-export const createShortLinksHandlers = createShortLinksWorkflowHandlers;
 
 export type ShortLinksComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: ShortLinksWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type ShortLinkComposition = ShortLinksComposition;
 
 export function composeShortLinks(
   registry: Registry,
@@ -857,5 +824,3 @@ export function composeShortLinks(
     mutationFieldExtractors: shortLinksMutationFieldExtractors,
   });
 }
-export const composeShortLink = composeShortLinks;
-export const composeShortLinksOperations = composeShortLinks;

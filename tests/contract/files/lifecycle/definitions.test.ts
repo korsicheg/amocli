@@ -2,12 +2,12 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { operationIdentityFromId } from '../../../../src/contracts/operation.js';
 import {
-  Files_delete,
-  Files_uploadSession,
+  filesDeleteId,
+  filesUploadSessionId,
   composeFilesLifecycleRegistry,
   compileFilesDeleteRequest,
-  fileLifecycleArgumentSchemas,
-  fileLifecycleMutationFieldExtractors,
+  filesLifecycleArgumentSchemas,
+  filesLifecycleMutationFieldExtractors,
   fileLifecycleUploadSessionBodySchema,
   filesDeleteResponseSchema,
   filesLifecycleOperationDefinitions,
@@ -48,8 +48,8 @@ function response(body: unknown, status = 200): BoundedHttpResponse {
 describe('Files lifecycle definitions', () => {
   it('owns exactly the upload-session and batch-delete operations from the pinned overlay', () => {
     expect(Object.keys(filesLifecycleOperationDefinitions)).toEqual([
-      Files_uploadSession,
-      Files_delete,
+      filesUploadSessionId,
+      filesDeleteId,
     ]);
     expect(normalizeFilesLifecycleOverlay(overlay).operations).toEqual(
       normalizeFilesLifecycleOverlay().operations,
@@ -62,7 +62,7 @@ describe('Files lifecycle definitions', () => {
       { product: 'amocrm', service: 'files', method: 'POST', path: '/v1.0/sessions' },
       { product: 'amocrm', service: 'files', method: 'DELETE', path: '/v1.0/files' },
     ]);
-    expect(composed.operations[Files_uploadSession]?.metadata).toMatchObject({
+    expect(composed.operations[filesUploadSessionId]?.metadata).toMatchObject({
       implementation: 'custom-workflow',
       verification: 'wire-tested',
       family: 'files',
@@ -75,7 +75,7 @@ describe('Files lifecycle definitions', () => {
         externalEffect: 'internal-crm-change',
       },
     });
-    expect(composed.operations[Files_delete]?.metadata).toMatchObject({
+    expect(composed.operations[filesDeleteId]?.metadata).toMatchObject({
       implementation: 'custom-workflow',
       verification: 'wire-tested',
       family: 'files',
@@ -105,9 +105,9 @@ describe('Files lifecycle definitions', () => {
         fileLifecycleUploadSessionBodySchema,
       ).success,
     ).toBe(false);
-    expect(validateOperationInput(composed, Files_uploadSession, {}).success).toBe(false);
+    expect(validateOperationInput(composed, filesUploadSessionId, {}).success).toBe(false);
     expect(
-      validateOperationInput(composed, Files_uploadSession, {
+      validateOperationInput(composed, filesUploadSessionId, {
         source_path: '/safe/inbox/report.pdf',
         name: 'report.pdf',
         content_type: 'application/pdf',
@@ -115,38 +115,38 @@ describe('Files lifecycle definitions', () => {
       }).success,
     ).toBe(true);
     expect(
-      validateOperationInput(composed, Files_uploadSession, {
+      validateOperationInput(composed, filesUploadSessionId, {
         source_path: '/safe/inbox/report.pdf',
         allowed_local_root: '/safe',
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composed, Files_uploadSession, {
+      validateOperationInput(composed, filesUploadSessionId, {
         source_path: 'https://evil.example/file',
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composed, Files_delete, {
+      validateOperationInput(composed, filesDeleteId, {
         body: [{ uuid: 'file-one' }, { uuid: 'file-two' }],
       }).success,
     ).toBe(true);
     expect(
-      validateOperationInput(composed, Files_delete, {
+      validateOperationInput(composed, filesDeleteId, {
         body: [{ uuid: 'file/one' }],
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composed, Files_delete, {
+      validateOperationInput(composed, filesDeleteId, {
         body: [{ uuid: 'file-one', id: 123 }],
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composed, Files_delete, {
+      validateOperationInput(composed, filesDeleteId, {
         body: [{ uuid: 'file-one' }, { uuid: 'file-one' }],
       }).success,
     ).toBe(true);
-    expect(fileLifecycleArgumentSchemas[Files_uploadSession]).toBeDefined();
-    expect(fileLifecycleArgumentSchemas[Files_delete]).toBeDefined();
+    expect(filesLifecycleArgumentSchemas[filesUploadSessionId]).toBeDefined();
+    expect(filesLifecycleArgumentSchemas[filesDeleteId]).toBeDefined();
   });
 
   it('compiles no-retry DELETE JSON and exposes bounded response projections', () => {
@@ -154,26 +154,26 @@ describe('Files lifecycle definitions', () => {
       { body: [{ uuid: 'file-one' }, { uuid: 'file-two' }] },
       '12345',
       new AbortController().signal,
-      composed.operations[Files_delete],
+      composed.operations[filesDeleteId],
     );
     expect(request).toMatchObject({
       method: 'DELETE',
       path: '/v1.0/files',
       effect: 'delete-or-unlink',
-      operationId: Files_delete,
+      operationId: filesDeleteId,
       headers: { accept: 'application/json', 'content-type': 'application/json' },
       body: '[{"uuid":"file-one"},{"uuid":"file-two"}]',
       accountId: '12345',
     });
     expect(request.retryPolicy).toBeUndefined();
     expect(
-      filesLifecycleResponseValidators[Files_uploadSession]!({
+      filesLifecycleResponseValidators[filesUploadSessionId]!({
         file: { uuid: 'uploaded', version_uuid: 'uploaded-version' },
         bytes_uploaded: 3,
         parts: 1,
       }).success,
     ).toBe(true);
-    expect(filesLifecycleResponseValidators[Files_delete]!(undefined).success).toBe(true);
+    expect(filesLifecycleResponseValidators[filesDeleteId]!(undefined).success).toBe(true);
     expect(filesUploadResponseSchema).toBeDefined();
     expect(filesDeleteResponseSchema).toBe(false);
     expect(() =>
@@ -187,21 +187,21 @@ describe('Files lifecycle definitions', () => {
 
   it('correlates the delete batch and extracts only trusted mutation fields', () => {
     expect(
-      fileLifecycleMutationFieldExtractors[Files_delete]?.(
+      filesLifecycleMutationFieldExtractors[filesDeleteId]?.(
         { body: [{ uuid: 'file-one' }, { uuid: 'file-two' }] },
-        composed.operations[Files_delete]!,
+        composed.operations[filesDeleteId]!,
       ),
     ).toEqual(['/body/uuid']);
     expect(
-      fileLifecycleMutationFieldExtractors[Files_uploadSession]?.(
+      filesLifecycleMutationFieldExtractors[filesUploadSessionId]?.(
         { source_path: '/safe/inbox/report.pdf', name: 'report.pdf', max_parts: 4 },
-        composed.operations[Files_uploadSession]!,
+        composed.operations[filesUploadSessionId]!,
       ),
     ).toEqual(['/name', '/source_path']);
     expect(() =>
-      fileLifecycleMutationFieldExtractors[Files_delete]?.(
+      filesLifecycleMutationFieldExtractors[filesDeleteId]?.(
         { body: [{ uuid: 'file-one', id: 1 }] },
-        composed.operations[Files_delete]!,
+        composed.operations[filesDeleteId]!,
       ),
     ).toThrow(/untrusted/u);
     expect(

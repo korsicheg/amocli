@@ -149,8 +149,6 @@ export const catalogOverlayProjection = {
   },
 } as const;
 
-export const catalogsOverlayProjection = catalogOverlayProjection;
-
 export type CatalogOverlayOperation = {
   readonly id: OperationId;
   readonly rawBody: boolean;
@@ -172,7 +170,3 @@ export const catalogOverlay = Object.freeze({
   source: 'specs/overlays/catalogs/catalogs/operations.json',
   operations: catalogOverlayOperations,
 });
-
-export const catalogsOverlayOperationIds = catalogOverlayOperationIds;
-export const catalogsOverlayOperations = catalogOverlayOperations;
-export const catalogsOverlay = catalogOverlay;

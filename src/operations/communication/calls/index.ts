@@ -37,7 +37,7 @@ import {
   CALLS_MAX_OBJECT_PROPERTIES,
   CALLS_MAX_REQUEST_ID_LENGTH,
   CALLS_MAX_RESPONSE_DEPTH,
-  CALLS_MAX_RESPONSE_ITEMS,
+  CALLS_MAX_BATCH_SIZE,
   CALLS_MAX_TEXT_LENGTH,
   CALLS_PATH,
   callsCreateBodySchema,
@@ -47,35 +47,19 @@ import {
 } from './overlay.js';
 
 export {
-  CALLS_BATCH_MAX,
   CALLS_DIRECTION_VALUES,
-  CALL_DIRECTION_VALUES,
   CALLS_MAX_BATCH_SIZE,
   CALLS_MAX_INT32,
   CALLS_MAX_LINK_PROPERTIES,
   CALLS_MAX_OBJECT_PROPERTIES,
   CALLS_MAX_REQUEST_ID_LENGTH,
   CALLS_MAX_RESPONSE_DEPTH,
-  CALLS_MAX_RESPONSE_ITEMS,
   CALLS_MAX_TEXT_LENGTH,
   CALLS_MIN_INT32,
-  Calls_create,
-  callCreateId,
-  callCreateOperationId,
-  callCreateResponseSchema,
-  callOverlay,
-  callOverlayOperations,
-  callOverlayProjection,
-  callResponseSchema,
   callsCallResponsibleSchema,
   callsCreateBodySchema,
   callsCreateId,
   callsCreateItemSchema,
-  callsCreateOperationId,
-  callsCreateOperationIds,
-  callsCreateOverlayOperations,
-  callsCreateOverlayProjection,
-  callsCreateRequestBodySchema,
   callsDirectionSchema,
   callsInt32Schema,
   callsOperationIds,
@@ -83,13 +67,10 @@ export {
   callsOverlayOperations,
   callsOverlayProjection,
   callsPositiveIdSchema,
-  callsRequestBodySchema,
   callsRequestIdSchema,
   callsResponseSchema,
   callsTimestampSchema,
   callsTextSchema,
-  DEFAULT_CALLS_BATCH_MAX,
-  PROJECT_CALLS_BATCH_MAX,
 } from './overlay.js';
 export * from './overlay.js';
 
@@ -97,7 +78,6 @@ const JSON_MEDIA_TYPE = 'application/json';
 const MAX_RESPONSE_NODES = 20_000;
 
 export const callsAvailability = Object.freeze({ Calls_create: 'documented' } as const);
-export const callAvailability = callsAvailability;
 
 export type CallsOperationDefinition = {
   readonly id: OperationId;
@@ -109,13 +89,9 @@ export type CallsOperationDefinition = {
   readonly response: RegistryResponseProjection;
   readonly risk: RiskClassification;
 };
-export type CallOperationDefinition = CallsOperationDefinition;
 export type CallsResponseValidator = (value: unknown) => ValidationResult;
-export type CallResponseValidator = CallsResponseValidator;
 export type CallsWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type CallWorkflowHandlers = CallsWorkflowHandlers;
 export type CallsHandlerOptions = Record<never, never>;
-export type CallHandlerOptions = CallsHandlerOptions;
 
 function objectSchema(
   properties: Readonly<Record<string, JsonSchema>>,
@@ -166,22 +142,14 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const callsOperationDefinitions = keyed(definitions);
-export const callOperationDefinitions = callsOperationDefinitions;
-export const callsMutationOperationDefinitions = callsOperationDefinitions;
-export const callsCreateOperationDefinitions = callsOperationDefinitions;
-export const callsWriteOperationDefinitions = callsOperationDefinitions;
 
 export const callsArgumentSchemas = Object.freeze({
   [definition.id]: definition.request.inputSchema,
 }) as Readonly<Record<string, JsonSchema>>;
-export const callArgumentSchemas = callsArgumentSchemas;
-export const callsCreateArgumentSchemas = callsArgumentSchemas;
 
 export const callsResponseValidators = Object.freeze({
   [definition.id]: (value: unknown) => validateJsonValue(value, definition.response.schema),
 }) as Readonly<Record<string, CallsResponseValidator>>;
-export const callResponseValidators = callsResponseValidators;
-export const callsCreateResponseValidators = callsResponseValidators;
 
 export function callsOperationDefinition(operationId: unknown): CallsOperationDefinition {
   const parsed = OperationIdSchema.safeParse(operationId);
@@ -190,8 +158,6 @@ export function callsOperationDefinition(operationId: unknown): CallsOperationDe
   if (owned === undefined) throw new TypeError(`calls operation is not defined: ${parsed.data}`);
   return owned;
 }
-export const callOperationDefinition = callsOperationDefinition;
-export const callsCreateOperationDefinition = callsOperationDefinition;
 
 function sameRisk(left: RiskClassification, right: RiskClassification): boolean {
   return (
@@ -244,7 +210,6 @@ export function composeCallsOperation(
     response: ownedDefinition.response,
   };
 }
-export const composeCallOperation = composeCallsOperation;
 
 function definitionsForOverlay(overlay: NormalizedOverlay): readonly CallsOperationDefinition[] {
   const actual = Object.keys(overlay.operations).sort();
@@ -277,7 +242,6 @@ export function normalizeCallsOverlay(input: unknown = callsOverlayProjection): 
   definitionsForOverlay(normalized);
   return normalized;
 }
-export const normalizeCallOverlay = normalizeCallsOverlay;
 
 export function composeCallsRegistry(
   registry: Registry,
@@ -293,7 +257,6 @@ export function composeCallsRegistry(
   }
   return { ...registry, operations };
 }
-export const composeCallRegistry = composeCallsRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -321,9 +284,7 @@ export type CallsResponseCorrelation = {
   readonly requestIds?: readonly (string | undefined)[];
   readonly expectedAccountId?: AccountId;
 };
-export type CallResponseCorrelation = CallsResponseCorrelation;
 export type CallsResponseContext = CallsResponseCorrelation | number;
-export type CallResponseContext = CallsResponseContext;
 
 function normalizedCorrelation(context: CallsResponseContext): CallsResponseCorrelation {
   return typeof context === 'number' ? { count: context } : context;
@@ -357,8 +318,6 @@ export function correlateCallsArguments(argumentsValue: unknown): CallsResponseC
   }
   return { count: body.length, requestIds: Object.freeze(requestIds) };
 }
-export const callsRequestCorrelation = correlateCallsArguments;
-export const callRequestCorrelation = correlateCallsArguments;
 
 export function compileCallsRequest(
   operationId: unknown,
@@ -405,7 +364,6 @@ export function compileCallsRequest(
     signal,
   };
 }
-export const compileCallRequest = compileCallsRequest;
 
 function mediaTypeMatches(actual: string | null, expected: string): boolean {
   if (actual === null) return false;
@@ -557,7 +515,7 @@ function assertBoundedJsonTree(value: unknown): void {
     active.add(current);
     try {
       if (Array.isArray(current)) {
-        if (current.length > CALLS_MAX_RESPONSE_ITEMS)
+        if (current.length > CALLS_MAX_BATCH_SIZE)
           throw new Error('call response array is too large');
         current.forEach((item) => visit(item, depth + 1));
         return;
@@ -623,7 +581,6 @@ export function parseCallsResponse(
   if (!parsed.success) return invalidMutationResponse(owned.id, response, 'response-value-invalid');
   return successResult(owned.id, parsed.data);
 }
-export const parseCallResponse = parseCallsResponse;
 
 function mutationDispatchFailure(operationId: OperationId): ResultEnvelope {
   return errorResult(
@@ -640,8 +597,6 @@ function mutationDispatchFailure(operationId: OperationId): ResultEnvelope {
 export const callsMutationFieldExtractors: MutationFieldExtractors = Object.freeze({
   [callsCreateId]: collectBodyMutatedFieldPaths,
 });
-export const callMutationFieldExtractors = callsMutationFieldExtractors;
-export const mutationFieldExtractors = callsMutationFieldExtractors;
 
 export function createCallsWorkflowHandlers(
   transport: ExecutorTransport,
@@ -689,15 +644,12 @@ export function createCallsWorkflowHandlers(
   }
   return Object.freeze(handlers);
 }
-export const createCallWorkflowHandlers = createCallsWorkflowHandlers;
-export const createCallsHandlers = createCallsWorkflowHandlers;
 
 export type CallsComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: CallsWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type CallComposition = CallsComposition;
 
 export function composeCalls(
   registry: Registry,
@@ -712,6 +664,3 @@ export function composeCalls(
     mutationFieldExtractors: callsMutationFieldExtractors,
   });
 }
-export const composeCall = composeCalls;
-export const composeCallsOperations = composeCalls;
-export const composeCallOperations = composeCalls;

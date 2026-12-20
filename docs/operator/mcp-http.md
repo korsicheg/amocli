@@ -22,12 +22,12 @@ The URL is `http://127.0.0.1:8768/mcp`. You can omit `--host` and `--port` for t
 
 Use a client that supports MCP `2026-07-28` Streamable HTTP. Set the endpoint above and configure `Authorization: Bearer <token>` using your client's secret mechanism. Do not copy the token into shared configuration or use your amoCRM API token as the HTTP token.
 
-This revision carries protocol and client metadata on each request. It does not use a protocol session ID, legacy `initialize`, or a standalone SSE stream. Use stdio with a client that only supports the older handshake. Both transports expose the same tool catalog.
+This revision carries protocol and client metadata on each request. Both transports expose the same tool catalog.
 
 ## Credentials and limits
 
 - Configure exactly one of `AMOCRM_MCP_HTTP_TOKEN_FILE` or `AMOCRM_MCP_HTTP_TOKEN`. The server does not accept a token as a command-line argument.
-- The file path must be absolute. Use a regular file owned by the current user with permissions `0600`. The token file itself must not be a symlink. The file may contain one token and must be at most 8 KiB. Restart the server after rotating its HTTP token.
+- The file path must be absolute. Use a regular file owned by the current user with permissions exactly `0600`. The token file itself must not be a symlink. The file may contain one token and must be at most 8 KiB. Restart the server after rotating its HTTP token.
 - The server checks the endpoint, `Host`, `Origin`, and bearer header before reading the request body. It returns `401` with a bearer challenge for missing or incorrect credentials on valid requests to the endpoint.
 - The HTTP request body limit is 1 MiB. The limit on tool arguments is 64 KiB, separate from the HTTP envelope.
 

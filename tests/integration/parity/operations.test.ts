@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { Client, InMemoryTransport } from '@modelcontextprotocol/client';
 import { afterEach, describe, expect, it } from 'vitest';
 import { runCli } from '../../../src/cli/index.js';
+import { cliPath } from './cli-path.js';
 import {
   ACCOUNT_ID_ENV,
   ACCOUNT_SUBDOMAIN_ENV,
@@ -13,7 +14,7 @@ import {
   operationIdentityFromId,
 } from '../../../src/index.js';
 import type { ExecutorTransport } from '../../../src/executor/types.js';
-import { EntityNotes_pin } from '../../../src/operations/activity/notes/pin-actions/index.js';
+import { entityNotesPinId } from '../../../src/operations/activity/notes/pin-actions/index.js';
 import { companiesUpdateByIdId } from '../../../src/operations/contacts-companies/companies/index.js';
 import { entityLinksOperationDefinitions } from '../../../src/operations/contacts-companies/associations/entity-links/index.js';
 import { leadsCreateId } from '../../../src/operations/leads/basic/index.js';
@@ -201,7 +202,7 @@ const mutationCases = [
     arguments: { uid: 'uid-1', body: { user_id: 1 } },
   },
   {
-    operationId: EntityNotes_pin,
+    operationId: entityNotesPinId,
     arguments: { entity_type: 'leads', id: 7 },
   },
 ] as const;
@@ -323,20 +324,12 @@ describe('coordinator operation composition and CLI/MCP parity', () => {
     const { client, server } = await connectMcp(dependencies);
 
     try {
-      const cliDiscovery = runCli(['operations', 'search', leadsCreateId]);
+      const cliDiscovery = runCli(['leads', 'create', '--help', '--json']);
       const mcpDiscovery = await client.callTool({
         name: 'operations_search',
         arguments: { query: leadsCreateId, limit: 1 },
       });
       expect(cliDiscovery).toMatchObject({ exitCode: 0 });
-      const cliDescription = JSON.parse(cliDiscovery.stdout ?? '') as {
-        readonly operations: readonly [
-          {
-            readonly id: string;
-            readonly implementation: string;
-          },
-        ];
-      };
       const mcpDescription = JSON.parse(textContent(mcpDiscovery)) as {
         readonly value: {
           readonly operations: readonly [
@@ -347,19 +340,13 @@ describe('coordinator operation composition and CLI/MCP parity', () => {
           ];
         };
       };
-      expect(cliDescription.operations[0]?.id).toBe(
-        mcpDescription.value.operations[0]?.operationId,
-      );
-      expect(cliDescription.operations[0]?.implementation).toBe(
-        mcpDescription.value.operations[0]?.implementation,
-      );
+      expect(mcpDescription.value.operations[0]?.operationId).toBe(leadsCreateId);
 
       const cases = [{ operationId: readOperationId, arguments: {} }, ...mutationCases];
       for (const testCase of cases) {
         const cliResult = await runCli(
           [
-            'call',
-            testCase.operationId,
+            ...cliPath(testCase.operationId),
             '--stdin',
             ...(testCase.operationId === readOperationId ? [] : mutationConfirmation),
           ],

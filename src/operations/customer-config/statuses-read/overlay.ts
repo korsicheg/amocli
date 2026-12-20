@@ -3,10 +3,6 @@ import type { JsonSchema } from '../../../registry/types.js';
 
 export const CUSTOMER_STATUSES_PATH = '/api/v4/customers/statuses' as const;
 export const CUSTOMER_STATUS_BY_ID_PATH = '/api/v4/customers/statuses/{id}' as const;
-export const CUSTOMER_STATUS_PATH = CUSTOMER_STATUSES_PATH;
-export const CUSTOMER_STATUSES_LIST_PATH = CUSTOMER_STATUSES_PATH;
-export const CUSTOMER_STATUS_GET_BY_ID_PATH = CUSTOMER_STATUS_BY_ID_PATH;
-export const CUSTOMER_STATUSES_GET_BY_ID_PATH = CUSTOMER_STATUS_BY_ID_PATH;
 
 export const customerStatusesReadOperationIds = Object.freeze({
   CustomerStatuses_list: canonicalOperationId({
@@ -25,28 +21,12 @@ export const customerStatusesReadOperationIds = Object.freeze({
 
 export const customerStatusesListId = customerStatusesReadOperationIds.CustomerStatuses_list;
 export const customerStatusesGetByIdId = customerStatusesReadOperationIds.CustomerStatuses_getById;
-export const customerStatusesListOperationId = customerStatusesListId;
-export const customerStatusesGetByIdOperationId = customerStatusesGetByIdId;
-export const customerStatusListId = customerStatusesListId;
-export const customerStatusGetByIdId = customerStatusesGetByIdId;
-export const customerStatusListOperationId = customerStatusesListId;
-export const customerStatusGetByIdOperationId = customerStatusesGetByIdId;
-export const CustomerStatuses_list = customerStatusesListId;
-export const CustomerStatuses_getById = customerStatusesGetByIdId;
-
-export const customerStatusReadOperationIds = customerStatusesReadOperationIds;
-export const customerStatusesOperationIds = customerStatusesReadOperationIds;
-export const customerStatusOperationIds = customerStatusesReadOperationIds;
-export const customerStatusesReadOperationIdsMap = customerStatusesReadOperationIds;
-export const customerStatusReadOperationIdsMap = customerStatusesReadOperationIds;
-export const statusesReadOperationIds = customerStatusesReadOperationIds;
 
 export type CustomerStatusesReadOverlayOperation = {
   readonly id: OperationId;
   readonly rawBody: false;
   readonly requestBodySchema?: JsonSchema;
 };
-export type CustomerStatusReadOverlayOperation = CustomerStatusesReadOverlayOperation;
 
 export const customerStatusesReadOverlayOperations: Readonly<
   Record<string, CustomerStatusesReadOverlayOperation>
@@ -54,10 +34,6 @@ export const customerStatusesReadOverlayOperations: Readonly<
   [customerStatusesListId]: { id: customerStatusesListId, rawBody: false },
   [customerStatusesGetByIdId]: { id: customerStatusesGetByIdId, rawBody: false },
 });
-
-export const customerStatusReadOverlayOperations = customerStatusesReadOverlayOperations;
-export const customerStatusesOverlayOperations = customerStatusesReadOverlayOperations;
-export const customerStatusOverlayOperations = customerStatusesReadOverlayOperations;
 
 export const customerStatusesReadOverlayProjection = {
   schema_version: 1,
@@ -144,17 +120,8 @@ export const customerStatusesReadOverlayProjection = {
   },
 } as const;
 
-export const customerStatusReadOverlayProjection = customerStatusesReadOverlayProjection;
-export const customerStatusesOverlayProjection = customerStatusesReadOverlayProjection;
-export const customerStatusOverlayProjection = customerStatusesReadOverlayProjection;
-export const customerStatusesReadOverlayOperationIds = customerStatusesReadOperationIds;
-export const customerStatusReadOverlayOperationIds = customerStatusesReadOperationIds;
-
 export const customerStatusesReadOverlay = Object.freeze({
   schemaVersion: 1 as const,
   source: 'specs/overlays/customer-config/statuses-read/operations.json',
   operations: customerStatusesReadOverlayOperations,
 });
-export const customerStatusReadOverlay = customerStatusesReadOverlay;
-export const customerStatusesOverlay = customerStatusesReadOverlay;
-export const customerStatusOverlay = customerStatusesReadOverlay;

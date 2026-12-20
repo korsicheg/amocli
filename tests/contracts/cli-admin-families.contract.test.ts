@@ -56,17 +56,16 @@ it('matches canonical complete-input calls for each discovered route', async () 
       },
     };
     const readFile = () => Promise.resolve(JSON.stringify(input));
-    const canonical = await runCli(['call', id, '--input', 'synthetic.json', '--confirm'], {
-      executor,
-      readFile,
-    });
     const route = await runCli([group, action, '--input', 'synthetic.json', '--confirm'], {
       executor,
       readFile,
     });
-    expect(route, `${group} ${action}`).toEqual(canonical);
     expect(route.exitCode, `${group} ${action}`).toBe(0);
-    expect(calls[1], `${group} ${action}`).toEqual(calls[0]);
+    expect(calls[0], `${group} ${action}`).toMatchObject({
+      operationId: id,
+      arguments: input,
+      confirmationProvided: true,
+    });
   }
 });
 

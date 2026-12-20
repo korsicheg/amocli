@@ -9,13 +9,12 @@ import { validateOperationInput } from '../../../../src/registry/build.js';
 import { normalizeOverlay } from '../../../../src/registry/overlay.js';
 import { validateRegistry } from '../../../../src/registry/validate.js';
 import {
-  DEFAULT_LEADS_BATCH_MAX,
   LEADS_BASIC_BATCH_MAX,
   composeLeadBasic,
   composeLeadBasicRegistry,
   createLeadBasicWorkflowHandlers,
   leadBasicOperationDefinitions,
-  leadsBasicResponseValidators,
+  leadBasicResponseValidators,
   leadsCreateId,
   leadsUpdateByIdId,
   leadsUpdateId,
@@ -243,9 +242,9 @@ describe('lead basic definitions', () => {
         body: Array.from({ length: LEADS_BASIC_BATCH_MAX + 1 }, () => ({ name: 'Lead' })),
       }).success,
     ).toBe(false);
-    expect(DEFAULT_LEADS_BATCH_MAX).toBe(50);
+    expect(LEADS_BASIC_BATCH_MAX).toBe(50);
 
-    const responseValidator = leadsBasicResponseValidators[leadsCreateId];
+    const responseValidator = leadBasicResponseValidators[leadsCreateId];
     expect(responseValidator).toBeDefined();
     expect(
       responseValidator?.({

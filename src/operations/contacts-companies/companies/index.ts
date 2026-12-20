@@ -42,8 +42,6 @@ import {
 } from './overlay.js';
 
 export const COMPANIES_BATCH_MAX = 50;
-export const DEFAULT_COMPANIES_BATCH_MAX = COMPANIES_BATCH_MAX;
-export const PROJECT_COMPANIES_BATCH_MAX = COMPANIES_BATCH_MAX;
 
 const MAX_SAFE_ID = Number.MAX_SAFE_INTEGER;
 const JSON_MEDIA_TYPE = 'application/json';
@@ -75,19 +73,13 @@ export const companyMutationFieldExtractors: Readonly<Record<string, MutationFie
     [companiesUpdateId]: collectBodyMutatedFieldPaths,
     [companiesUpdateByIdId]: collectBodyMutatedFieldPaths,
   });
-export const companiesMutationFieldExtractors = companyMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors = companyMutationFieldExtractors;
-
-export const companyCreateId = companiesCreateId;
-export const companyUpdateId = companiesUpdateId;
-export const companyUpdateByIdId = companiesUpdateByIdId;
 
 export const companyOperationIds = Object.freeze({
   Companies_create: companiesCreateId,
   Companies_update: companiesUpdateId,
   Companies_updateById: companiesUpdateByIdId,
 });
-export const companiesOperationIds = companyOperationIds;
 
 export type CompanyOperationDefinition = {
   readonly id: OperationId;
@@ -106,9 +98,7 @@ export type CompanyOperationDefinition = {
 
 export type CompanyResponseValidator = (value: unknown) => ValidationResult;
 export type CompanyWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type CompaniesWorkflowHandlers = CompanyWorkflowHandlers;
 export type CompanyHandlerOptions = { readonly maxBatchSize?: number };
-export type CompaniesHandlerOptions = CompanyHandlerOptions;
 
 const positiveIdSchema: JsonSchema = {
   type: 'integer',
@@ -255,15 +245,12 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const companyOperationDefinitions = keyed(definitions);
-export const companiesOperationDefinitions = companyOperationDefinitions;
-export const companyMutationOperationDefinitions = companyOperationDefinitions;
 
 export const companyArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const companiesArgumentSchemas = companyArgumentSchemas;
 
 export const companyResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -273,7 +260,6 @@ export const companyResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, CompanyResponseValidator>>;
-export const companiesResponseValidators = companyResponseValidators;
 
 export function companyOperationDefinition(operationId: unknown): CompanyOperationDefinition {
   const parsed = OperationIdSchema.safeParse(operationId);
@@ -284,8 +270,6 @@ export function companyOperationDefinition(operationId: unknown): CompanyOperati
   }
   return definition;
 }
-
-export const companiesOperationDefinition = companyOperationDefinition;
 
 function definitionPath(definition: CompanyOperationDefinition): string {
   return operationIdentityFromId(definition.id).path;
@@ -378,10 +362,6 @@ export function composeCompanyRegistry(
   }
   return { ...registry, operations };
 }
-
-export const composeCompaniesRegistry = composeCompanyRegistry;
-export const composeCompanyMutationsRegistry = composeCompanyRegistry;
-export const composeCompaniesMutationsRegistry = composeCompanyRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -783,9 +763,9 @@ function companyRequestCorrelation(
 }
 
 function validatedMaxBatchSize(options: CompanyHandlerOptions | undefined): number {
-  const value = options?.maxBatchSize ?? DEFAULT_COMPANIES_BATCH_MAX;
-  if (!Number.isSafeInteger(value) || value < 1 || value > PROJECT_COMPANIES_BATCH_MAX) {
-    throw new TypeError(`company batch max must be between 1 and ${PROJECT_COMPANIES_BATCH_MAX}`);
+  const value = options?.maxBatchSize ?? COMPANIES_BATCH_MAX;
+  if (!Number.isSafeInteger(value) || value < 1 || value > COMPANIES_BATCH_MAX) {
+    throw new TypeError(`company batch max must be between 1 and ${COMPANIES_BATCH_MAX}`);
   }
   return value;
 }
@@ -867,16 +847,11 @@ export function createCompanyWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createCompaniesWorkflowHandlers = createCompanyWorkflowHandlers;
-export const createCompanyMutationWorkflowHandlers = createCompanyWorkflowHandlers;
-export const createCompaniesMutationWorkflowHandlers = createCompanyWorkflowHandlers;
-
 export type CompanyComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: CompanyWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type CompaniesComposition = CompanyComposition;
 
 export function composeCompanies(
   registry: Registry,
@@ -891,9 +866,5 @@ export function composeCompanies(
     mutationFieldExtractors: companyMutationFieldExtractors,
   });
 }
-
-export const composeCompanyMutations = composeCompanies;
-export const composeCompaniesMutations = composeCompanies;
-export const composeCompany = composeCompanies;
 
 export const companyOverlay = defaultCompanyOverlay;

@@ -19,9 +19,8 @@ describe('task completion', () => {
     });
     const canonical = await runCli(
       [
-        'call',
-        'tasks.update',
-        '--id',
+        'tasks',
+        'update',
         '12',
         '--body',
         '{"is_completed":true,"result":{"text":"Done"}}',

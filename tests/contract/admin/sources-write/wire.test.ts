@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { createSingleAccountConfig } from '../../../../src/account/index.js';
 import {
-  Sources_create,
-  Sources_delete,
-  Sources_deleteById,
-  Sources_update,
-  Sources_updateById,
+  sourcesCreateId,
+  sourcesDeleteId,
+  sourcesDeleteByIdId,
+  sourcesUpdateId,
+  sourcesUpdateByIdId,
   compileSourcesWriteRequest,
   composeSourcesWrite,
   correlateSourcesCreateArguments,
@@ -55,7 +55,7 @@ function collection(items: readonly Record<string, unknown>[]) {
 describe('sources-write wire workflows', () => {
   it('emits exact methods, paths, JSON bodies, media types, and no write retry', () => {
     const create = compileSourcesWriteRequest(
-      Sources_create,
+      sourcesCreateId,
       { body: [{ name: 'Source', external_id: 'external-1', request_id: 'create-1' }] },
       account.identity.accountId,
       signal,
@@ -64,7 +64,7 @@ describe('sources-write wire workflows', () => {
       method: 'POST',
       path: '/api/v4/sources',
       effect: 'create-or-action',
-      operationId: Sources_create,
+      operationId: sourcesCreateId,
       headers: { accept: 'application/json', 'content-type': 'application/json' },
       body: '[{"name":"Source","external_id":"external-1","request_id":"create-1"}]',
       signal,
@@ -72,7 +72,7 @@ describe('sources-write wire workflows', () => {
     expect(create.retryPolicy).toBeUndefined();
 
     const generated = compileSourcesWriteRequest(
-      Sources_create,
+      sourcesCreateId,
       { body: [{ name: 'Source', external_id: 'external-1' }] },
       account.identity.accountId,
       signal,
@@ -82,7 +82,7 @@ describe('sources-write wire workflows', () => {
     );
 
     const update = compileSourcesWriteRequest(
-      Sources_update,
+      sourcesUpdateId,
       {
         body: [
           { id: 7, name: 'Updated 7', request_id: 'update-7' },
@@ -103,7 +103,7 @@ describe('sources-write wire workflows', () => {
     expect(update.retryPolicy).toBeUndefined();
 
     const updateById = compileSourcesWriteRequest(
-      Sources_updateById,
+      sourcesUpdateByIdId,
       { id: Number.MAX_SAFE_INTEGER, body: { name: 'Updated', request_id: 'update-one' } },
       account.identity.accountId,
       signal,
@@ -119,7 +119,7 @@ describe('sources-write wire workflows', () => {
     expect(updateById.retryPolicy).toBeUndefined();
 
     const remove = compileSourcesWriteRequest(
-      Sources_delete,
+      sourcesDeleteId,
       { body: [{ id: 7 }, { id: 8 }] },
       account.identity.accountId,
       signal,
@@ -135,7 +135,7 @@ describe('sources-write wire workflows', () => {
     expect(remove.retryPolicy).toBeUndefined();
 
     const removeById = compileSourcesWriteRequest(
-      Sources_deleteById,
+      sourcesDeleteByIdId,
       { id: Number.MAX_SAFE_INTEGER },
       account.identity.accountId,
       signal,
@@ -160,14 +160,14 @@ describe('sources-write wire workflows', () => {
     }).correlation;
     expect(
       parseSourcesWriteResponse(
-        Sources_create,
+        sourcesCreateId,
         response(collection([source(2, 'create-2'), source(1, 'create-1')])),
         createCorrelation,
       ),
     ).toMatchObject({ outcome: 'success' });
     expect(
       parseSourcesWriteResponse(
-        Sources_create,
+        sourcesCreateId,
         response(collection([source(2, 'wrong'), source(1, 'create-1')])),
         createCorrelation,
       ),
@@ -184,14 +184,14 @@ describe('sources-write wire workflows', () => {
     }).correlation;
     expect(
       parseSourcesWriteResponse(
-        Sources_update,
+        sourcesUpdateId,
         response(collection([source(8, 'update-2'), source(7, 'update-1')])),
         updateCorrelation,
       ),
     ).toMatchObject({ outcome: 'success' });
     expect(
       parseSourcesWriteResponse(
-        Sources_update,
+        sourcesUpdateId,
         response(collection([source(8, 'update-1'), source(7, 'update-2')])),
         updateCorrelation,
       ),
@@ -201,7 +201,7 @@ describe('sources-write wire workflows', () => {
     });
 
     expect(
-      parseSourcesWriteResponse(Sources_updateById, response(collection([source(42, 'one')])), {
+      parseSourcesWriteResponse(sourcesUpdateByIdId, response(collection([source(42, 'one')])), {
         kind: 'update-by-id',
         responseShape: 'collection',
         entityId: 42,
@@ -209,7 +209,7 @@ describe('sources-write wire workflows', () => {
       }),
     ).toMatchObject({ outcome: 'success' });
     expect(
-      parseSourcesWriteResponse(Sources_updateById, response(collection([source(43, 'one')])), {
+      parseSourcesWriteResponse(sourcesUpdateByIdId, response(collection([source(43, 'one')])), {
         kind: 'update-by-id',
         responseShape: 'collection',
         entityId: 42,
@@ -223,18 +223,18 @@ describe('sources-write wire workflows', () => {
 
   it('requires documented 200 JSON mutation responses and maps known errors separately', () => {
     const empty = { _links: {}, _embedded: {} };
-    expect(parseSourcesWriteResponse(Sources_delete, response(empty))).toMatchObject({
+    expect(parseSourcesWriteResponse(sourcesDeleteId, response(empty))).toMatchObject({
       outcome: 'success',
     });
-    expect(parseSourcesWriteResponse(Sources_deleteById, response(empty))).toMatchObject({
+    expect(parseSourcesWriteResponse(sourcesDeleteByIdId, response(empty))).toMatchObject({
       outcome: 'success',
     });
     for (const operationId of [
-      Sources_create,
-      Sources_update,
-      Sources_updateById,
-      Sources_delete,
-      Sources_deleteById,
+      sourcesCreateId,
+      sourcesUpdateId,
+      sourcesUpdateByIdId,
+      sourcesDeleteId,
+      sourcesDeleteByIdId,
     ]) {
       for (const status of [408, 500, 503]) {
         expect(
@@ -260,19 +260,19 @@ describe('sources-write wire workflows', () => {
       });
     }
     expect(
-      parseSourcesWriteResponse(Sources_create, response({ error: 'invalid' }, 400)),
+      parseSourcesWriteResponse(sourcesCreateId, response({ error: 'invalid' }, 400)),
     ).toMatchObject({
       outcome: 'error',
       error: { code: 'VALIDATION_ERROR', retryability: 'never', status: 400 },
     });
     expect(
-      parseSourcesWriteResponse(Sources_create, response({ error: 'rights' }, 403)),
+      parseSourcesWriteResponse(sourcesCreateId, response({ error: 'rights' }, 403)),
     ).toMatchObject({
       outcome: 'error',
       error: { code: 'AUTHENTICATION_ERROR', details: { reason: 'upstream-rights' } },
     });
     expect(
-      parseSourcesWriteResponse(Sources_create, response({ error: 'busy' }, 429)),
+      parseSourcesWriteResponse(sourcesCreateId, response({ error: 'busy' }, 429)),
     ).toMatchObject({
       outcome: 'error',
       error: { code: 'THROTTLED', retryability: 'never' },
@@ -288,7 +288,7 @@ describe('sources-write wire workflows', () => {
         return Promise.reject(new Error('connection lost after dispatch'));
       },
     });
-    const operation = composition.registry.operations[Sources_deleteById];
+    const operation = composition.registry.operations[sourcesDeleteByIdId];
     if (!operation) throw new Error('source delete operation missing');
     const handlers = createSourcesWriteWorkflowHandlers(
       {
@@ -301,7 +301,7 @@ describe('sources-write wire workflows', () => {
       undefined,
       composition.registry,
     );
-    const output = await handlers[Sources_deleteById]?.({
+    const output = await handlers[sourcesDeleteByIdId]?.({
       operation,
       arguments: { id: 42 },
       accountId: account.identity.accountId,

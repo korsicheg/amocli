@@ -11,8 +11,8 @@ describe('public JSON help', () => {
     for (const hidden of ['ops', 'operations', 'schema', 'call']) {
       expect(jsonRoot.commands.map(({ name }) => name)).not.toContain(hidden);
       expect(root).not.toMatch(new RegExp(`^  ${hidden}\\b`, 'm'));
-      expect(runCli([hidden, '--help']).exitCode).toBe(0);
-      expect(runCli([hidden, '--help', '--json']).exitCode).toBe(0);
+      expect(runCli([hidden, '--help']).exitCode).toBe(2);
+      expect(runCli([hidden, '--help', '--json']).exitCode).toBe(2);
     }
     expect(root).not.toContain('--human');
     expect(root).not.toMatch(/^ {2}--status\s/m);
@@ -52,7 +52,7 @@ describe('public JSON help', () => {
     );
     expect(help('status').effects[0]?.type).toBe('offline');
     const legacy = runCli(['call', 'leads.get', '--help', '--json']);
-    expect(legacy.stdout).toContain('Operation: ["amocrm"');
+    expect(legacy.exitCode).toBe(2);
   });
   it('describes selectors, pagination conflicts, protected writes and composite reads', () => {
     type Field = {

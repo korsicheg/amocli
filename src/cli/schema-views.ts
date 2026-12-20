@@ -1,8 +1,5 @@
-import type { JsonSchema } from '../registry/types.js';
 import { validateJsonValue } from '../registry/validator.js';
 import type { RegistryOperation } from '../registry/types.js';
-
-export type SchemaView = 'required' | 'input-only' | 'example';
 
 const EXAMPLES: Readonly<Record<string, unknown>> = {
   '["amocrm","crm","GET","/api/v4/leads"]': {},
@@ -34,28 +31,4 @@ export function exampleFor(operation: RegistryOperation): unknown {
   return example !== undefined && validateJsonValue(example, operation.request.inputSchema).success
     ? example
     : undefined;
-}
-
-export function requiredInputs(schema: JsonSchema): unknown[] {
-  if (typeof schema === 'boolean' || !Array.isArray(schema.required)) return [];
-  const properties = schema.properties;
-  if (!properties || typeof properties !== 'object' || Array.isArray(properties)) return [];
-  return schema.required
-    .filter((name): name is string => typeof name === 'string')
-    .map((name) => {
-      const child = (properties as Record<string, JsonSchema>)[name];
-      const object = child && typeof child === 'object' ? child : {};
-      const nested = requiredInputs(child ?? true);
-      const items = object.items;
-      const itemRequired =
-        items && (typeof items === 'boolean' || typeof items === 'object') && !Array.isArray(items)
-          ? requiredInputs(items as JsonSchema)
-          : [];
-      return {
-        name,
-        type: object.type ?? 'unknown',
-        ...(nested.length ? { required: nested } : {}),
-        ...(itemRequired.length ? { items: { required: itemRequired } } : {}),
-      };
-    });
 }

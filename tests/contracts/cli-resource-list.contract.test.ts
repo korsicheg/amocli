@@ -184,7 +184,6 @@ describe('lead list and search', () => {
     for (const args of [
       ['leads', 'list'],
       ['leads', 'search'],
-      ['call', 'leads.list'],
     ]) {
       const help = runCli([...args, '--help']);
       expect(help.exitCode).toBe(0);

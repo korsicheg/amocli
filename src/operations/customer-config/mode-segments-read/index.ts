@@ -55,30 +55,12 @@ export {
   CUSTOMER_MODE_VALUES,
   CUSTOMER_SEGMENT_BY_ID_PATH,
   CUSTOMER_SEGMENTS_LIST_PATH,
-  CustomerSegments_getById,
-  CustomerSegments_list,
-  CustomersMode_setMode,
   customerConfigModeSegmentsOperationIds,
   customerConfigModeSegmentsOverlayOperations,
   customerConfigModeSegmentsOverlayProjection,
-  customerConfigOperationIds,
-  customerConfigOverlayOperations,
-  customerConfigOverlayProjection,
   customerModeBodySchema,
-  customerModeId,
-  customerModeOperationIds,
-  customerModeOverlayOperations,
-  customerModeOverlayProjection,
-  customerModeSegmentsOperationIds,
-  customerModeSegmentsOverlayOperations,
-  customerModeSegmentsOverlayProjection,
-  customerModeSetModeId,
-  customerModes,
   customerSegmentsGetByIdId,
   customerSegmentsListId,
-  customerSegmentsOperationIds,
-  customerSegmentsOverlayOperations,
-  customerSegmentsOverlayProjection,
   customersModeSetModeBodySchema,
   customersModeSetModeId,
   type CustomerMode,
@@ -109,18 +91,11 @@ export type CustomerConfigOperationDefinition = {
   readonly response: RegistryResponseProjection;
   readonly risk: RiskClassification;
 };
-export type CustomerModeSegmentsOperationDefinition = CustomerConfigOperationDefinition;
-export type CustomerConfigModeSegmentsOperationDefinition = CustomerConfigOperationDefinition;
 export type CustomerResponseValidator = (value: unknown) => ValidationResult;
-export type CustomerConfigResponseValidator = CustomerResponseValidator;
-export type CustomerModeSegmentsResponseValidator = CustomerResponseValidator;
 export type CustomerConfigModeSegmentsWorkflowHandlers = Readonly<
   Record<string, CustomWorkflowHandler>
 >;
-export type CustomerModeSegmentsWorkflowHandlers = CustomerConfigModeSegmentsWorkflowHandlers;
-export type CustomerConfigWorkflowHandlers = CustomerConfigModeSegmentsWorkflowHandlers;
 export type CustomerConfigHandlerOptions = Record<never, never>;
-export type CustomerModeSegmentsHandlerOptions = CustomerConfigHandlerOptions;
 
 const positiveIdSchema: JsonSchema = {
   type: 'integer',
@@ -285,11 +260,10 @@ const modeResponseSchema = objectSchema(
 );
 
 export const customerSegmentItemResponseSchema = segmentResponseItemSchema;
-export const customerSegmentResponseSchema = segmentResponseItemSchema;
+
 export const customerSegmentListResponseSchema = segmentListResponseSchema;
-export const customerSegmentsResponseSchema = segmentListResponseSchema;
+
 export const customerModeResponseSchema = modeResponseSchema;
-export const customersModeResponseSchema = modeResponseSchema;
 
 const modeRisk: RiskClassification = Object.freeze({
   effect: 'update',
@@ -309,7 +283,7 @@ const readRisk: RiskClassification = Object.freeze({
 });
 
 export const customerModeRisk = modeRisk;
-export const customersModeRisk = modeRisk;
+
 export const customerSegmentsReadRisk = readRisk;
 
 function inputSchema(
@@ -401,21 +375,12 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const customerConfigModeSegmentsOperationDefinitions = keyed(definitions);
-export const customerModeSegmentsOperationDefinitions =
-  customerConfigModeSegmentsOperationDefinitions;
-export const customerConfigOperationDefinitions = customerConfigModeSegmentsOperationDefinitions;
-export const customerModeOperationDefinitions = customerConfigModeSegmentsOperationDefinitions;
-export const customerSegmentsOperationDefinitions = customerConfigModeSegmentsOperationDefinitions;
 
 export const customerConfigModeSegmentsArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const customerModeSegmentsArgumentSchemas = customerConfigModeSegmentsArgumentSchemas;
-export const customerConfigArgumentSchemas = customerConfigModeSegmentsArgumentSchemas;
-export const customerModeArgumentSchemas = customerConfigModeSegmentsArgumentSchemas;
-export const customerSegmentsArgumentSchemas = customerConfigModeSegmentsArgumentSchemas;
 
 export const customerConfigModeSegmentsResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -425,22 +390,12 @@ export const customerConfigModeSegmentsResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, CustomerResponseValidator>>;
-export const customerModeSegmentsResponseValidators = customerConfigModeSegmentsResponseValidators;
-export const customerConfigResponseValidators = customerConfigModeSegmentsResponseValidators;
-export const customerModeResponseValidators = customerConfigModeSegmentsResponseValidators;
-export const customerSegmentsResponseValidators = customerConfigModeSegmentsResponseValidators;
 
 export const customerConfigModeSegmentsMutationFieldExtractors: Readonly<
   Record<string, MutationFieldExtractor>
 > = Object.freeze({
   [customersModeSetModeId]: collectBodyMutatedFieldPaths,
 });
-export const customerModeSegmentsMutationFieldExtractors =
-  customerConfigModeSegmentsMutationFieldExtractors;
-export const customerConfigMutationFieldExtractors =
-  customerConfigModeSegmentsMutationFieldExtractors;
-export const customerModeMutationFieldExtractors =
-  customerConfigModeSegmentsMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors =
   customerConfigModeSegmentsMutationFieldExtractors;
 
@@ -451,11 +406,6 @@ export function normalizeCustomerConfigModeSegmentsOverlay(
   validateOverlay(normalized);
   return normalized;
 }
-
-export const normalizeCustomerModeSegmentsOverlay = normalizeCustomerConfigModeSegmentsOverlay;
-export const normalizeCustomerConfigOverlay = normalizeCustomerConfigModeSegmentsOverlay;
-export const normalizeCustomerModeOverlay = normalizeCustomerConfigModeSegmentsOverlay;
-export const normalizeCustomerSegmentsOverlay = normalizeCustomerConfigModeSegmentsOverlay;
 
 export function customerConfigModeSegmentsOperationDefinition(
   operationId: unknown,
@@ -468,12 +418,6 @@ export function customerConfigModeSegmentsOperationDefinition(
   }
   return definition;
 }
-
-export const customerModeSegmentsOperationDefinition =
-  customerConfigModeSegmentsOperationDefinition;
-export const customerConfigOperationDefinition = customerConfigModeSegmentsOperationDefinition;
-export const customerModeOperationDefinition = customerConfigModeSegmentsOperationDefinition;
-export const customerSegmentsOperationDefinition = customerConfigModeSegmentsOperationDefinition;
 
 function definitionPath(definition: CustomerConfigOperationDefinition): string {
   return operationIdentityFromId(definition.id).path;
@@ -530,11 +474,6 @@ export function composeCustomerConfigModeSegmentsOperation(
   };
 }
 
-export const composeCustomerModeSegmentsOperation = composeCustomerConfigModeSegmentsOperation;
-export const composeCustomerConfigOperation = composeCustomerConfigModeSegmentsOperation;
-export const composeCustomerModeOperation = composeCustomerConfigModeSegmentsOperation;
-export const composeCustomerSegmentsOperation = composeCustomerConfigModeSegmentsOperation;
-
 export function composeCustomerConfigModeSegmentsRegistry(
   registry: Registry,
   overlayInput: unknown = customerConfigModeSegmentsOverlayProjection,
@@ -551,11 +490,6 @@ export function composeCustomerConfigModeSegmentsRegistry(
   }
   return { ...registry, operations };
 }
-
-export const composeCustomerModeSegmentsRegistry = composeCustomerConfigModeSegmentsRegistry;
-export const composeCustomerConfigRegistry = composeCustomerConfigModeSegmentsRegistry;
-export const composeCustomerModeRegistry = composeCustomerConfigModeSegmentsRegistry;
-export const composeCustomerSegmentsRegistry = composeCustomerConfigModeSegmentsRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -627,8 +561,6 @@ const readRetryPolicy: RetryPolicy = Object.freeze(
   }),
 );
 export const customerConfigReadRetryPolicy = readRetryPolicy;
-export const customerModeSegmentsReadRetryPolicy = readRetryPolicy;
-export const customerSegmentsReadRetryPolicy = readRetryPolicy;
 
 export function compileCustomerConfigModeSegmentsRequest(
   operationId: unknown,
@@ -663,11 +595,6 @@ export function compileCustomerConfigModeSegmentsRequest(
   };
   return identity.method === 'GET' ? { ...request, retryPolicy: readRetryPolicy } : request;
 }
-
-export const compileCustomerModeSegmentsRequest = compileCustomerConfigModeSegmentsRequest;
-export const compileCustomerConfigRequest = compileCustomerConfigModeSegmentsRequest;
-export const compileCustomerModeRequest = compileCustomerConfigModeSegmentsRequest;
-export const compileCustomerSegmentsRequest = compileCustomerConfigModeSegmentsRequest;
 
 function mediaTypeMatches(actual: string | null, expected: string): boolean {
   if (actual === null) return false;
@@ -846,11 +773,6 @@ export function parseCustomerConfigModeSegmentsResponse(
   return successResult(definition.id, parsed.data);
 }
 
-export const parseCustomerModeSegmentsResponse = parseCustomerConfigModeSegmentsResponse;
-export const parseCustomerConfigResponse = parseCustomerConfigModeSegmentsResponse;
-export const parseCustomerModeResponse = parseCustomerConfigModeSegmentsResponse;
-export const parseCustomerSegmentsResponse = parseCustomerConfigModeSegmentsResponse;
-
 function mutationTransportFailure(operationId: OperationId, error: unknown): NormalizedError {
   const rawStatus =
     error instanceof Error ? (error as Error & { status?: unknown }).status : undefined;
@@ -1019,21 +941,11 @@ export function createCustomerConfigModeSegmentsWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createCustomerModeSegmentsWorkflowHandlers =
-  createCustomerConfigModeSegmentsWorkflowHandlers;
-export const createCustomerConfigWorkflowHandlers =
-  createCustomerConfigModeSegmentsWorkflowHandlers;
-export const createCustomerModeWorkflowHandlers = createCustomerConfigModeSegmentsWorkflowHandlers;
-export const createCustomerSegmentsWorkflowHandlers =
-  createCustomerConfigModeSegmentsWorkflowHandlers;
-
 export type CustomerConfigModeSegmentsComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: CustomerConfigModeSegmentsWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type CustomerModeSegmentsComposition = CustomerConfigModeSegmentsComposition;
-export type CustomerConfigComposition = CustomerConfigModeSegmentsComposition;
 
 export function composeCustomerConfigModeSegments(
   registry: Registry,
@@ -1053,15 +965,4 @@ export function composeCustomerConfigModeSegments(
   });
 }
 
-export const composeCustomerModeSegments = composeCustomerConfigModeSegments;
-export const composeCustomerConfig = composeCustomerConfigModeSegments;
-export const composeCustomerMode = composeCustomerConfigModeSegments;
-export const composeCustomerSegments = composeCustomerConfigModeSegments;
-export const composeCustomerConfigModeSegmentsOperations = composeCustomerConfigModeSegments;
-
-export const customerConfigModeSegmentsOverlay = customerConfigModeSegmentsOverlayProjection;
-export const customerModeSegmentsOverlay = customerConfigModeSegmentsOverlayProjection;
-export const customerConfigOverlay = customerConfigModeSegmentsOverlayProjection;
-export const customerModeOverlay = customerConfigModeSegmentsOverlayProjection;
-export const customerSegmentsOverlay = customerConfigModeSegmentsOverlayProjection;
 export const customerConfigModeSegmentsNormalizedOverlay = defaultOverlay;

@@ -7,9 +7,9 @@ export const WEBSITE_BUTTONS_ONLINE_CHAT_PATH = `${WEBSITE_BUTTONS_BY_SOURCE_ID_
 
 export const WEBSITE_BUTTONS_MAX_PAGE = 2_147_483_647;
 export const WEBSITE_BUTTONS_MAX_LIST_LIMIT = 250;
-export const WEBSITE_BUTTONS_MAX_RESPONSE_ITEMS = WEBSITE_BUTTONS_MAX_LIST_LIMIT;
+
 export const WEBSITE_BUTTONS_MAX_TEXT_LENGTH = 4096;
-export const WEBSITE_BUTTONS_MAX_URL_LENGTH = WEBSITE_BUTTONS_MAX_TEXT_LENGTH;
+
 export const WEBSITE_BUTTONS_MAX_DOMAIN_LENGTH = 253;
 export const WEBSITE_BUTTONS_MAX_TRUSTED_WEBSITES = 250;
 export const WEBSITE_BUTTONS_MAX_LINK_PROPERTIES = 64;
@@ -96,9 +96,6 @@ export const websiteButtonsUpdateBodySchema: JsonSchema = {
   maxProperties: 1,
 };
 
-export const websiteButtonsCreateRequestBodySchema = websiteButtonsCreateBodySchema;
-export const websiteButtonsUpdateRequestBodySchema = websiteButtonsUpdateBodySchema;
-
 export const websiteButtonsOperationIds = Object.freeze({
   WebsiteButtons_list: canonicalOperationId({
     product: 'amocrm',
@@ -140,29 +137,11 @@ export const websiteButtonsUpdateId = websiteButtonsOperationIds.WebsiteButtons_
 export const websiteButtonsConnectOnlineChatId =
   websiteButtonsOperationIds.WebsiteButtons_connectOnlineChat;
 
-export const WebsiteButtons_list = websiteButtonsListId;
-export const WebsiteButtons_getBySourceId = websiteButtonsGetBySourceIdId;
-export const WebsiteButtons_create = websiteButtonsCreateId;
-export const WebsiteButtons_update = websiteButtonsUpdateId;
-export const WebsiteButtons_connectOnlineChat = websiteButtonsConnectOnlineChatId;
-
-export const websiteButtonListId = websiteButtonsListId;
-export const websiteButtonGetBySourceIdId = websiteButtonsGetBySourceIdId;
-export const websiteButtonCreateId = websiteButtonsCreateId;
-export const websiteButtonUpdateId = websiteButtonsUpdateId;
-export const websiteButtonConnectOnlineChatId = websiteButtonsConnectOnlineChatId;
-export const websiteButtonOperationIds = websiteButtonsOperationIds;
-export const websiteButtonsReadOperationIds = websiteButtonsOperationIds;
-export const websiteButtonsMutationOperationIds = websiteButtonsOperationIds;
-export const websiteButtonReadOperationIds = websiteButtonsOperationIds;
-export const websiteButtonMutationOperationIds = websiteButtonsOperationIds;
-
 export type WebsiteButtonsOverlayOperation = {
   readonly id: OperationId;
   readonly rawBody: false;
   readonly requestBodySchema?: JsonSchema;
 };
-export type WebsiteButtonOverlayOperation = WebsiteButtonsOverlayOperation;
 
 export const websiteButtonsOverlayOperations: Readonly<
   Record<string, WebsiteButtonsOverlayOperation>
@@ -184,8 +163,6 @@ export const websiteButtonsOverlayOperations: Readonly<
     rawBody: false,
   },
 });
-
-export const websiteButtonOverlayOperations = websiteButtonsOverlayOperations;
 
 export const websiteButtonsOverlayProjection = {
   schema_version: 1,
@@ -215,7 +192,7 @@ export const websiteButtonsOverlayProjection = {
     response_behavior: {
       documented_success_status: 200,
       documented_media_type: 'application/json',
-      response_items_max: WEBSITE_BUTTONS_MAX_RESPONSE_ITEMS,
+      response_items_max: WEBSITE_BUTTONS_MAX_LIST_LIMIT,
       opaque_max_properties: WEBSITE_BUTTONS_MAX_OPAQUE_PROPERTIES,
       opaque_max_depth: WEBSITE_BUTTONS_MAX_OPAQUE_DEPTH,
       script_max_length: WEBSITE_BUTTONS_MAX_SCRIPT_LENGTH,
@@ -259,10 +236,9 @@ export const websiteButtonsOverlayProjection = {
     [websiteButtonsConnectOnlineChatId]: { rawBody: false },
   },
 } as const;
-export const websiteButtonOverlayProjection = websiteButtonsOverlayProjection;
+
 export const websiteButtonsOverlay = Object.freeze({
   schemaVersion: 1 as const,
   source: 'specs/overlays/admin/website-buttons/operations.json',
   operations: websiteButtonsOverlayOperations,
 });
-export const websiteButtonOverlay = websiteButtonsOverlay;

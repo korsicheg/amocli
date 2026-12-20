@@ -6,11 +6,11 @@ import { generatedRegistry } from '../../../../src/registry/generated/registry.j
 import { normalizeOverlay } from '../../../../src/registry/overlay.js';
 import { validateOperationInput } from '../../../../src/registry/build.js';
 import {
-  Talks_close,
-  Talks_getById,
+  talksCloseId,
+  talksGetByIdId,
   composeTalks,
   normalizeTalksOverlay,
-  talkResponseValidators,
+  talksResponseValidators,
   talksOperationDefinitions,
   talksOverlayProjection,
   talksResponseSchema,
@@ -47,17 +47,17 @@ const talk = {
 
 describe('talks definitions', () => {
   it('owns exactly the evidenced talk routes and consumes the pinned overlay', () => {
-    expect(Object.keys(talksOperationDefinitions)).toEqual([Talks_getById, Talks_close]);
+    expect(Object.keys(talksOperationDefinitions)).toEqual([talksGetByIdId, talksCloseId]);
     expect(normalizeTalksOverlay()).toEqual(normalizeOverlay(overlay, 't20b-talks'));
     expect(talksOverlayProjection).toEqual(overlay);
-    expect(composition.registry.operations[Talks_getById]?.metadata).toMatchObject({
+    expect(composition.registry.operations[talksGetByIdId]?.metadata).toMatchObject({
       family: 'talks',
       availability: 'documented',
       implementation: 'custom-workflow',
       verification: 'wire-tested',
       risk: { effect: 'read', externalEffect: 'none', confirmation: 'never' },
     });
-    expect(composition.registry.operations[Talks_close]?.metadata).toMatchObject({
+    expect(composition.registry.operations[talksCloseId]?.metadata).toMatchObject({
       family: 'talks',
       availability: 'documented',
       implementation: 'custom-workflow',
@@ -74,44 +74,46 @@ describe('talks definitions', () => {
   });
 
   it('bounds IDs, close input, talk identity, embedded references, and additive data', () => {
-    expect(validateOperationInput(composition.registry, Talks_getById, { id: 114 }).success).toBe(
+    expect(validateOperationInput(composition.registry, talksGetByIdId, { id: 114 }).success).toBe(
       true,
     );
-    expect(validateOperationInput(composition.registry, Talks_getById, { id: 0 }).success).toBe(
+    expect(validateOperationInput(composition.registry, talksGetByIdId, { id: 0 }).success).toBe(
       false,
     );
     expect(
-      validateOperationInput(composition.registry, Talks_getById, {
+      validateOperationInput(composition.registry, talksGetByIdId, {
         id: Number.MAX_SAFE_INTEGER + 1,
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composition.registry, Talks_close, {
+      validateOperationInput(composition.registry, talksCloseId, {
         id: 114,
         body: { force_close: true },
       }).success,
     ).toBe(true);
     expect(
-      validateOperationInput(composition.registry, Talks_close, {
+      validateOperationInput(composition.registry, talksCloseId, {
         id: 114,
         body: {},
       }).success,
     ).toBe(true);
     expect(
-      validateOperationInput(composition.registry, Talks_close, {
+      validateOperationInput(composition.registry, talksCloseId, {
         id: 114,
         body: { unexpected: true },
       }).success,
     ).toBe(false);
-    expect(talkResponseValidators[Talks_getById]?.(talk).success).toBe(true);
-    expect(talkResponseValidators[Talks_getById]?.({ ...talk, talk_id: '114' }).success).toBe(
+    expect(talksResponseValidators[talksGetByIdId]?.(talk).success).toBe(true);
+    expect(talksResponseValidators[talksGetByIdId]?.({ ...talk, talk_id: '114' }).success).toBe(
       false,
     );
     expect(
-      talkResponseValidators[Talks_getById]?.({ ...talk, _embedded: { contacts: [{ id: 0 }] } })
+      talksResponseValidators[talksGetByIdId]?.({ ...talk, _embedded: { contacts: [{ id: 0 }] } })
         .success,
     ).toBe(false);
-    expect(talkResponseValidators[Talks_close]?.({ _embedded: {}, _links: {} }).success).toBe(true);
+    expect(talksResponseValidators[talksCloseId]?.({ _embedded: {}, _links: {} }).success).toBe(
+      true,
+    );
     expect(talksResponseSchema).toMatchObject({ type: 'object', maxProperties: 64 });
   });
 
@@ -130,7 +132,7 @@ describe('talks definitions', () => {
       mutationFieldExtractors: composition.mutationFieldExtractors,
     });
     const result = await executor.execute({
-      operationId: Talks_close,
+      operationId: talksCloseId,
       confirmationProvided: true,
       arguments: { id: 114, body: {} },
     });

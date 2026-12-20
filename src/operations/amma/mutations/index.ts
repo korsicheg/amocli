@@ -59,68 +59,29 @@ export { ammaAgentResponseSchema, ammaAgentUuidSchema };
 export {
   AMMA_AGENTS_PATH,
   AMMA_AGENT_BY_ID_PATH,
-  AMMA_AGENT_CREATE_PATH,
-  AMMA_AGENTS_CREATE_PATH,
-  AMMA_AGENT_DELETE_PATH,
-  AMMA_AGENT_DELETE_BY_ID_PATH,
-  AMMA_AGENTS_DELETE_PATH,
-  AMMA_AGENTS_DELETE_BY_ID_PATH,
-  AMMA_AGENT_UPDATE_PATH,
-  AMMA_AGENT_UPDATE_BY_ID_PATH,
-  AMMA_AGENTS_UPDATE_PATH,
-  AMMA_AGENTS_UPDATE_BY_ID_PATH,
   AMMA_AGENTS_CREATE_BATCH_MAX,
   AMMA_AGENT_MCP_HEADER_NAME_MAX_LENGTH,
   AMMA_AGENT_MCP_HEADER_VALUE_MAX_LENGTH,
   AMMA_AGENT_URL_MAX_LENGTH,
-  AmmaAgent_create,
-  AmmaAgent_delete,
-  AmmaAgent_update,
-  AmmaAgents_create,
-  AmmaAgents_delete,
-  AmmaAgents_update,
-  ammaAgentCreate,
-  ammaAgentCreateId,
-  ammaAgentCreateOperationId,
-  ammaAgentDelete,
-  ammaAgentDeleteId,
-  ammaAgentDeleteOperationId,
-  ammaAgentUpdate,
-  ammaAgentUpdateId,
-  ammaAgentUpdateOperationId,
-  ammaAgentMutationOperationIds,
-  ammaAgentWriteOperationIds,
   ammaAgentsCreateId,
-  ammaAgentsCreateOperationId,
-  ammaAgentsCreateRequestBodySchema,
   ammaAgentsDeleteId,
-  ammaAgentsDeleteOperationId,
   ammaAgentsMutationOperationIds,
   ammaAgentsMutationOverlay,
   ammaAgentsMutationOverlayOperations,
   ammaAgentsMutationOverlayProjection,
-  ammaAgentsOperationIds,
   ammaAgentsUpdateId,
-  ammaAgentsUpdateOperationId,
-  ammaAgentsWriteOperationIds,
-  ammaAgentsWriteOverlay,
-  ammaAgentsWriteOverlayProjection,
   ammaAgentCreateItemSchema,
   ammaAgentMcpHeadersSchema,
   ammaAgentMcpRequestSchema,
   ammaAgentMcpTransportRequestSchema,
   ammaAgentMcpUrlSchema,
-  ammaAgentAvatarUrlSchema,
   ammaAgentDescriptionRequestSchema,
   ammaAgentAiInstructionsRequestSchema,
   ammaAgentModelSizeRequestSchema,
   ammaAgentNameRequestSchema,
   ammaAgentSystemPromptRequestSchema,
   ammaAgentUpdateBodySchema,
-  ammaAgentUpdateRequestBodySchema,
   ammaAgentsCreateBodySchema,
-  ammaAgentCreateBodySchema,
-  ammaAgentsUpdateBodySchema,
 } from './overlay.js';
 
 const JSON_MEDIA_TYPE = 'application/json';
@@ -139,14 +100,11 @@ export type AmmaAgentsMutationOriginPolicyInput = {
   readonly allowedMcpOrigins?: readonly string[];
   readonly allowedAvatarOrigins?: readonly string[];
 };
-export type AmmaAgentsOriginPolicyInput = AmmaAgentsMutationOriginPolicyInput;
 export type AmmaAgentsMutationOriginPolicy = {
   readonly allowedMcpOrigins: readonly string[];
   readonly allowedAvatarOrigins: readonly string[];
 };
-export type AmmaAgentsOriginPolicy = AmmaAgentsMutationOriginPolicy;
 export type AmmaAgentsMutationHandlerOptions = AmmaAgentsMutationOriginPolicyInput;
-export type AmmaAgentsWriteHandlerOptions = AmmaAgentsMutationHandlerOptions;
 
 export type AmmaAgentsMutationOperationDefinition = {
   readonly id: OperationId;
@@ -157,12 +115,8 @@ export type AmmaAgentsMutationOperationDefinition = {
   };
   readonly response: RegistryResponseProjection;
 };
-export type AmmaAgentsWriteOperationDefinition = AmmaAgentsMutationOperationDefinition;
-export type AmmaAgentMutationOperationDefinition = AmmaAgentsMutationOperationDefinition;
 export type AmmaAgentsMutationResponseValidator = (value: unknown) => ValidationResult;
-export type AmmaAgentsWriteResponseValidator = AmmaAgentsMutationResponseValidator;
 export type AmmaAgentsMutationWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type AmmaAgentsWriteWorkflowHandlers = AmmaAgentsMutationWorkflowHandlers;
 
 function objectSchema(
   properties: Readonly<Record<string, JsonSchema>>,
@@ -222,7 +176,6 @@ const deletedAgentResponseSchema = EMPTY_OBJECT_SCHEMA;
 export const ammaAgentsCreateResponseSchema = createdAgentsResponseSchema;
 export const ammaAgentsUpdateResponseSchema = updatedAgentResponseSchema;
 export const ammaAgentsDeleteResponseSchema = deletedAgentResponseSchema;
-export const ammaAgentsMutationResponseSchema = updatedAgentResponseSchema;
 
 const createResponse: RegistryResponseProjection = {
   mediaType: JSON_MEDIA_TYPE,
@@ -264,9 +217,6 @@ const deleteRisk: RiskClassification = Object.freeze({
 export const ammaAgentsCreateRisk = createRisk;
 export const ammaAgentsUpdateRisk = updateRisk;
 export const ammaAgentsDeleteRisk = deleteRisk;
-export const ammaAgentCreateRisk = createRisk;
-export const ammaAgentUpdateRisk = updateRisk;
-export const ammaAgentDeleteRisk = deleteRisk;
 
 function jsonBody(schema: JsonSchema): RegistryRequestBody {
   return {
@@ -367,14 +317,11 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const ammaAgentsMutationOperationDefinitions = keyed(definitions);
-export const ammaAgentsWriteOperationDefinitions = ammaAgentsMutationOperationDefinitions;
-export const ammaAgentMutationOperationDefinitions = ammaAgentsMutationOperationDefinitions;
-export const ammaAgentsOperationDefinitions = ammaAgentsMutationOperationDefinitions;
+
 export const ammaAgentsMutationArgumentSchemas = Object.freeze(
   Object.fromEntries(definitions.map((item) => [item.id, item.request.inputSchema])),
 ) as Readonly<Record<string, JsonSchema>>;
-export const ammaAgentsWriteArgumentSchemas = ammaAgentsMutationArgumentSchemas;
-export const ammaAgentsArgumentSchemas = ammaAgentsMutationArgumentSchemas;
+
 export const ammaAgentsMutationResponseValidators = Object.freeze(
   Object.fromEntries(
     definitions.map((item) => [
@@ -383,8 +330,6 @@ export const ammaAgentsMutationResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, AmmaAgentsMutationResponseValidator>>;
-export const ammaAgentsWriteResponseValidators = ammaAgentsMutationResponseValidators;
-export const ammaAgentsResponseValidators = ammaAgentsMutationResponseValidators;
 
 export function ammaAgentsMutationOperationDefinition(
   operationId: unknown,
@@ -397,8 +342,6 @@ export function ammaAgentsMutationOperationDefinition(
   }
   return definition;
 }
-export const ammaAgentsWriteOperationDefinition = ammaAgentsMutationOperationDefinition;
-export const ammaAgentMutationOperationDefinition = ammaAgentsMutationOperationDefinition;
 
 function definitionPath(definition: AmmaAgentsMutationOperationDefinition): string {
   return operationIdentityFromId(definition.id).path;
@@ -431,6 +374,12 @@ export function composeAmmaAgentsMutationOperation(
   const identity = operationIdentityFromId(definition.id);
   const sourceRisk = operation.metadata.risk;
   const risk = expectedRisk(definition.id);
+  const inventoryRisk =
+    sourceRisk.confirmation === 'required' &&
+    sourceRisk.externalEffect === 'account-configuration-change';
+  const composedRisk =
+    sourceRisk.confirmation === risk.confirmation &&
+    sourceRisk.externalEffect === risk.externalEffect;
   if (
     !operation.dispatchable ||
     identity.product !== 'amocrm' ||
@@ -451,9 +400,8 @@ export function composeAmmaAgentsMutationOperation(
     sourceRisk.effect !== risk.effect ||
     sourceRisk.level !== 'high' ||
     sourceRisk.blastRadius !== 'account' ||
-    sourceRisk.confirmation !== 'required' ||
     sourceRisk.reversible !== risk.reversible ||
-    sourceRisk.externalEffect !== 'account-configuration-change'
+    (!inventoryRisk && !composedRisk)
   ) {
     throw new Error(`Amma agent mutation risk or path is not owned: ${definition.id}`);
   }
@@ -474,8 +422,6 @@ export function composeAmmaAgentsMutationOperation(
     response: definition.response,
   };
 }
-export const composeAmmaAgentMutationOperation = composeAmmaAgentsMutationOperation;
-export const composeAmmaAgentsWriteOperation = composeAmmaAgentsMutationOperation;
 
 export function normalizeAmmaAgentsMutationOverlay(
   input: unknown = ammaAgentsMutationOverlayProjection,
@@ -484,8 +430,6 @@ export function normalizeAmmaAgentsMutationOverlay(
   definitionsForOverlay(normalized);
   return normalized;
 }
-export const normalizeAmmaAgentsWriteOverlay = normalizeAmmaAgentsMutationOverlay;
-export const normalizeAmmaAgentMutationOverlay = normalizeAmmaAgentsMutationOverlay;
 
 export function composeAmmaAgentsMutationRegistry(
   registry: Registry,
@@ -502,8 +446,6 @@ export function composeAmmaAgentsMutationRegistry(
   }
   return { ...registry, operations };
 }
-export const composeAmmaAgentsWriteRegistry = composeAmmaAgentsMutationRegistry;
-export const composeAmmaAgentMutationRegistry = composeAmmaAgentsMutationRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
@@ -664,7 +606,6 @@ export function normalizeAmmaAgentsOriginPolicy(
     allowedAvatarOrigins: originValues(input.allowedAvatarOrigins, 'avatar origin allowlist'),
   });
 }
-export const normalizeAmmaOriginPolicy = normalizeAmmaAgentsOriginPolicy;
 
 function assertAllowlistedUrl(
   value: unknown,
@@ -849,8 +790,6 @@ export function compileAmmaAgentsMutationRequest(
     signal,
   };
 }
-export const compileAmmaAgentsWriteRequest = compileAmmaAgentsMutationRequest;
-export const compileAmmaAgentMutationRequest = compileAmmaAgentsMutationRequest;
 
 export const AMMA_AGENT_MCP_REPLACEMENT_FIELD_PATH = '/body/mcp';
 export const AMMA_AGENT_MCP_HEADER_REMOVAL_FIELD_PATH = '/body/mcp/headers';
@@ -871,21 +810,17 @@ export function extractAmmaAgentsMutationFieldPaths(
   }
   return normalizeMutatedFieldPaths(fields);
 }
-export const extractAmmaAgentMutationFieldPaths = extractAmmaAgentsMutationFieldPaths;
 export const ammaAgentsMutationFieldExtractors: Readonly<Record<string, MutationFieldExtractor>> =
   Object.freeze({
     [ammaAgentsCreateId]: extractAmmaAgentsMutationFieldPaths,
     [ammaAgentsUpdateId]: extractAmmaAgentsMutationFieldPaths,
     [ammaAgentsDeleteId]: extractAmmaAgentsMutationFieldPaths,
   });
-export const ammaAgentsWriteMutationFieldExtractors = ammaAgentsMutationFieldExtractors;
-export const ammaAgentMutationFieldExtractors = ammaAgentsMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors = ammaAgentsMutationFieldExtractors;
 
 export type AmmaAgentsMutationResponseCorrelation =
   | { readonly kind: 'create'; readonly count: number }
   | { readonly kind: 'update'; readonly id: string };
-export type AmmaAgentsWriteResponseCorrelation = AmmaAgentsMutationResponseCorrelation;
 
 function jsonMediaType(value: string | null): boolean {
   return value !== null && value.toLowerCase().split(';', 1)[0]?.trim() === JSON_MEDIA_TYPE;
@@ -1040,8 +975,6 @@ export function parseAmmaAgentsMutationResponse(
     ? successResult(definition.id, parsed.data)
     : invalidMutationResponse(definition.id, response, 'response-value-invalid');
 }
-export const parseAmmaAgentsWriteResponse = parseAmmaAgentsMutationResponse;
-export const parseAmmaAgentMutationResponse = parseAmmaAgentsMutationResponse;
 
 function transportMutationFailure(error: unknown): NormalizedError {
   const rawStatus =
@@ -1134,15 +1067,12 @@ export function createAmmaAgentsMutationWorkflowHandlers(
   }
   return Object.freeze(handlers);
 }
-export const createAmmaAgentsWriteWorkflowHandlers = createAmmaAgentsMutationWorkflowHandlers;
-export const createAmmaAgentMutationWorkflowHandlers = createAmmaAgentsMutationWorkflowHandlers;
 
 export type AmmaAgentsMutationComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: AmmaAgentsMutationWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type AmmaAgentsWriteComposition = AmmaAgentsMutationComposition;
 
 export function composeAmmaAgentsMutation(
   registry: Registry,
@@ -1161,5 +1091,3 @@ export function composeAmmaAgentsMutation(
     mutationFieldExtractors: ammaAgentsMutationFieldExtractors,
   });
 }
-export const composeAmmaAgentsWrite = composeAmmaAgentsMutation;
-export const composeAmmaAgentMutation = composeAmmaAgentsMutation;

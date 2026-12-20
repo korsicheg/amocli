@@ -20,15 +20,6 @@ export const sourcesReadOperationIds = Object.freeze({
 
 export const sourcesListId = sourcesReadOperationIds.Sources_list;
 export const sourcesGetByIdId = sourcesReadOperationIds.Sources_getById;
-export const sourceListId = sourcesListId;
-export const sourceGetByIdId = sourcesGetByIdId;
-export const Sources_list = sourcesListId;
-export const Sources_getById = sourcesGetByIdId;
-
-export const sourceOperationIds = sourcesReadOperationIds;
-export const sourcesOperationIds = sourcesReadOperationIds;
-export const sourcesReadOperationIdsMap = sourcesReadOperationIds;
-export const sourceReadOperationIds = sourcesReadOperationIds;
 
 export type SourcesReadOverlayOperation = {
   readonly id: OperationId;
@@ -120,20 +111,8 @@ export const sourcesReadOverlayProjection = {
   },
 } as const;
 
-export const sourceReadOverlayProjection = sourcesReadOverlayProjection;
-export const sourceOverlayProjection = sourcesReadOverlayProjection;
-export const sourcesOverlayProjection = sourcesReadOverlayProjection;
-export const sourcesReadOverlayOperationIds = sourcesReadOperationIds;
-export const sourceReadOverlayOperationIds = sourcesReadOperationIds;
-export const sourceOverlayOperationIds = sourcesReadOperationIds;
-export const sourceReadOverlayOperations = sourcesReadOverlayOperations;
-export const sourceOverlayOperations = sourcesReadOverlayOperations;
-export const sourcesOverlayOperations = sourcesReadOverlayOperations;
 export const sourceOverlay = Object.freeze({
   schemaVersion: 1 as const,
   source: 'specs/overlays/admin/sources-read/operations.json',
   operations: sourcesReadOverlayOperations,
 });
-export const sourceReadOverlay = sourceOverlay;
-export const sourcesReadOverlay = sourceOverlay;
-export const sourcesOverlay = sourceOverlay;

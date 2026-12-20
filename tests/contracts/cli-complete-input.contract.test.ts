@@ -24,7 +24,7 @@ it('accepts a complete search object like the canonical list call', async () => 
   const stdin = async function* () {
     yield await Promise.resolve('{"query":"synthetic"}');
   };
-  const canonical = await runCli(['call', id, '--stdin'], { executor, stdin: stdin() });
+  const canonical = await runCli(['leads', 'list', '--stdin'], { executor, stdin: stdin() });
   const search = await runCli(['leads', 'search', '--stdin'], { executor, stdin: stdin() });
   expect(search).toEqual(canonical);
   expect(calls[1]).toEqual(calls[0]);
@@ -89,7 +89,7 @@ it('routes every named operation with schema-valid complete arguments like its c
       },
     };
     const readFile = () => Promise.resolve(JSON.stringify(input));
-    const canonical = await runCli(['call', id, '--input', 'synthetic.json', '--confirm'], {
+    const canonical = await runCli([group!, action!, '--input', 'synthetic.json', '--confirm'], {
       executor,
       readFile,
     });

@@ -34,23 +34,10 @@ import type { BoundedHttpResponse, TransportRequest } from '../../../transport/c
 import { usersGetByIdId, usersListId, usersReadOverlayProjection } from './overlay.js';
 
 export {
-  Users_getById,
-  Users_list,
-  userGetByIdId,
-  userListId,
   userOperationIds,
-  userOverlayOperationIds,
-  userOverlayOperations,
-  userOverlayProjection,
-  userReadOverlayProjection,
   usersGetByIdId,
   usersListId,
-  usersOperationIds,
-  usersOverlay,
-  usersOverlayProjection,
   usersReadOperationIds,
-  usersReadOverlay,
-  usersReadOverlayOperationIds,
   usersReadOverlayOperations,
   usersReadOverlayProjection,
 } from './overlay.js';
@@ -78,17 +65,10 @@ export type UserOperationDefinition = {
   readonly response: RegistryResponseProjection;
 };
 
-export type UsersReadOperationDefinition = UserOperationDefinition;
-export type UsersOperationDefinition = UserOperationDefinition;
 export type UserResponseValidator = (value: unknown) => ValidationResult;
-export type UsersReadResponseValidator = UserResponseValidator;
-export type UsersResponseValidator = UserResponseValidator;
 export type UserWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
 export type UsersReadWorkflowHandlers = UserWorkflowHandlers;
-export type UsersWorkflowHandlers = UserWorkflowHandlers;
 export type UserHandlerOptions = Record<never, never>;
-export type UsersReadHandlerOptions = UserHandlerOptions;
-export type UsersHandlerOptions = UserHandlerOptions;
 
 const positiveIdSchema: JsonSchema = {
   type: 'integer',
@@ -345,16 +325,12 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const userOperationDefinitions = keyed(definitions);
-export const usersReadOperationDefinitions = userOperationDefinitions;
-export const usersOperationDefinitions = userOperationDefinitions;
 
 export const userArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const usersReadArgumentSchemas = userArgumentSchemas;
-export const usersArgumentSchemas = userArgumentSchemas;
 
 export const userResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -364,8 +340,6 @@ export const userResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, UserResponseValidator>>;
-export const usersReadResponseValidators = userResponseValidators;
-export const usersResponseValidators = userResponseValidators;
 
 export function userOperationDefinition(operationId: unknown): UserOperationDefinition {
   const parsed = OperationIdSchema.safeParse(operationId);
@@ -375,9 +349,6 @@ export function userOperationDefinition(operationId: unknown): UserOperationDefi
     throw new TypeError(`user operation is not defined: ${parsed.data}`);
   return definition;
 }
-
-export const usersReadOperationDefinition = userOperationDefinition;
-export const usersOperationDefinition = userOperationDefinition;
 
 function definitionPath(definition: UserOperationDefinition): string {
   return operationIdentityFromId(definition.id).path;
@@ -420,9 +391,6 @@ export function composeUserOperation(
   };
 }
 
-export const composeUsersReadOperation = composeUserOperation;
-export const composeUsersOperation = composeUserOperation;
-
 export function normalizeUsersReadOverlay(
   input: unknown = usersReadOverlayProjection,
 ): NormalizedOverlay {
@@ -441,9 +409,6 @@ export function normalizeUsersReadOverlay(
   return normalized;
 }
 
-export const normalizeUserOverlay = normalizeUsersReadOverlay;
-export const normalizeUsersOverlay = normalizeUsersReadOverlay;
-
 export function composeUsersReadRegistry(
   registry: Registry,
   overlayInput: unknown = usersReadOverlayProjection,
@@ -457,9 +422,6 @@ export function composeUsersReadRegistry(
   }
   return { ...registry, operations };
 }
-
-export const composeUserRegistry = composeUsersReadRegistry;
-export const composeUsersRegistry = composeUsersReadRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -515,8 +477,6 @@ const readRetryPolicy: RetryPolicy = Object.freeze(
 );
 
 export const usersReadRetryPolicy = readRetryPolicy;
-export const userReadRetryPolicy = readRetryPolicy;
-export const usersRetryPolicy = readRetryPolicy;
 
 export function compileUsersReadRequest(
   operationId: unknown,
@@ -552,9 +512,6 @@ export function compileUsersReadRequest(
     signal,
   };
 }
-
-export const compileUserRequest = compileUsersReadRequest;
-export const compileUsersRequest = compileUsersReadRequest;
 
 function jsonMediaType(mediaType: string | null | undefined): boolean {
   if (mediaType === null || mediaType === undefined) return false;
@@ -692,9 +649,6 @@ export function parseUsersReadResponse(
   return successResult(definition.id, parsed.data);
 }
 
-export const parseUserResponse = parseUsersReadResponse;
-export const parseUsersResponse = parseUsersReadResponse;
-
 export function createUsersReadWorkflowHandlers(
   transport: ExecutorTransport,
   _options?: UserHandlerOptions,
@@ -741,15 +695,10 @@ export function createUsersReadWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createUserWorkflowHandlers = createUsersReadWorkflowHandlers;
-export const createUsersWorkflowHandlers = createUsersReadWorkflowHandlers;
-
 export type UsersReadComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: UsersReadWorkflowHandlers;
 };
-export type UserComposition = UsersReadComposition;
-export type UsersComposition = UsersReadComposition;
 
 export function composeUsersRead(
   registry: Registry,
@@ -763,9 +712,3 @@ export function composeUsersRead(
     customWorkflowHandlers: createUsersReadWorkflowHandlers(transport, options, composedRegistry),
   });
 }
-
-export const composeUsers = composeUsersRead;
-export const composeUser = composeUsersRead;
-export const composeUserReads = composeUsersRead;
-export const composeUsersReadOperations = composeUsersRead;
-export const userOverlay = usersReadOverlayProjection;

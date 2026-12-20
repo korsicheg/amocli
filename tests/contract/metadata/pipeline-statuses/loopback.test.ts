@@ -7,10 +7,10 @@ import { createSingleAccountConfig } from '../../../../src/account/index.js';
 import type { CredentialMaterial, CredentialProvider } from '../../../../src/contracts/index.js';
 import { createOperationExecutor } from '../../../../src/executor/index.js';
 import {
-  PipelineStatuses_create,
-  PipelineStatuses_deleteById,
-  PipelineStatuses_update,
-  PipelineStatuses_updateById,
+  pipelineStatusesCreateId,
+  pipelineStatusesDeleteByIdId,
+  pipelineStatusesUpdateId,
+  pipelineStatusesUpdateByIdId,
   composePipelineStatuses,
 } from '../../../../src/operations/metadata/pipeline-statuses/index.js';
 import { generatedRegistry } from '../../../../src/registry/generated/registry.js';
@@ -147,22 +147,22 @@ describe('pipeline status mutation production workflow loopback', () => {
 
     try {
       const update = await executor.execute({
-        operationId: PipelineStatuses_update,
+        operationId: pipelineStatusesUpdateId,
         confirmationProvided: true,
         arguments: { pipeline_id: 10, body: [{ id: 501, name: 'Qualified' }] },
       });
       const updateById = await executor.execute({
-        operationId: PipelineStatuses_updateById,
+        operationId: pipelineStatusesUpdateByIdId,
         confirmationProvided: true,
         arguments: { pipeline_id: 10, id: 501, body: { name: 'Qualified v2' } },
       });
       const create = await executor.execute({
-        operationId: PipelineStatuses_create,
+        operationId: pipelineStatusesCreateId,
         confirmationProvided: true,
         arguments: { pipeline_id: 10, body: [{ name: 'New status', sort: 1 }] },
       });
       const remove = await executor.execute({
-        operationId: PipelineStatuses_deleteById,
+        operationId: pipelineStatusesDeleteByIdId,
         confirmationProvided: true,
         arguments: { pipeline_id: 10, id: 502 },
       });

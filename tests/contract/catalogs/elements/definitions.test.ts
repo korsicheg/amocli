@@ -5,7 +5,7 @@ import {
   catalogElementArgumentSchemas,
   catalogElementMutationFieldExtractors,
   catalogElementOperationDefinitions,
-  catalogElementOperationIds,
+  catalogElementsOperationIds,
   catalogElementResponseValidators,
   catalogElementsCreateId,
   catalogElementsGetByIdId,
@@ -71,8 +71,8 @@ const element = {
   _links: { self: { href: '/api/v4/catalogs/9/elements/701' } },
 };
 
-function definition(name: keyof typeof catalogElementOperationIds) {
-  const item = catalogElementOperationDefinitions[catalogElementOperationIds[name]];
+function definition(name: keyof typeof catalogElementsOperationIds) {
+  const item = catalogElementOperationDefinitions[catalogElementsOperationIds[name]];
   if (item === undefined) throw new Error(`missing catalog element definition ${name}`);
   return item;
 }

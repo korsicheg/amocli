@@ -35,8 +35,6 @@ import { leadComplexOverlayProjection, leadsCreateComplexId } from './overlay.js
 export { leadsCreateComplexId } from './overlay.js';
 
 export const LEADS_COMPLEX_BATCH_MAX = 50;
-export const DEFAULT_LEADS_COMPLEX_BATCH_MAX = LEADS_COMPLEX_BATCH_MAX;
-export const PROJECT_LEADS_COMPLEX_BATCH_MAX = LEADS_COMPLEX_BATCH_MAX;
 
 export const leadComplexMutationFieldExtractors: Readonly<Record<string, MutationFieldExtractor>> =
   Object.freeze({
@@ -215,13 +213,11 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const leadComplexOperationDefinitions = keyed(leadComplexDefinitions);
-export const leadsComplexOperationDefinitions = leadComplexOperationDefinitions;
 export const leadComplexArgumentSchemas = Object.freeze(
   Object.fromEntries(
     leadComplexDefinitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const leadsComplexArgumentSchemas = leadComplexArgumentSchemas;
 export const leadComplexResponseValidators = Object.freeze(
   Object.fromEntries(
     leadComplexDefinitions.map((definition) => [
@@ -230,7 +226,6 @@ export const leadComplexResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, LeadComplexResponseValidator>>;
-export const leadsComplexResponseValidators = leadComplexResponseValidators;
 
 export function leadComplexOperationDefinition(
   operationId: unknown,
@@ -545,11 +540,9 @@ export function parseLeadComplexResponse(
 }
 
 function validatedMaxBatchSize(options: LeadComplexHandlerOptions | undefined): number {
-  const value = options?.maxBatchSize ?? DEFAULT_LEADS_COMPLEX_BATCH_MAX;
-  if (!Number.isSafeInteger(value) || value < 1 || value > PROJECT_LEADS_COMPLEX_BATCH_MAX) {
-    throw new TypeError(
-      `lead-complex batch max must be between 1 and ${PROJECT_LEADS_COMPLEX_BATCH_MAX}`,
-    );
+  const value = options?.maxBatchSize ?? LEADS_COMPLEX_BATCH_MAX;
+  if (!Number.isSafeInteger(value) || value < 1 || value > LEADS_COMPLEX_BATCH_MAX) {
+    throw new TypeError(`lead-complex batch max must be between 1 and ${LEADS_COMPLEX_BATCH_MAX}`);
   }
   return value;
 }
@@ -617,8 +610,6 @@ export function createLeadComplexWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createLeadsComplexWorkflowHandlers = createLeadComplexWorkflowHandlers;
-
 export type LeadComplexComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: LeadComplexWorkflowHandlers;
@@ -638,6 +629,3 @@ export function composeLeadComplex(
     mutationFieldExtractors: leadComplexMutationFieldExtractors,
   });
 }
-
-export const composeLeadsComplex = composeLeadComplex;
-export const composeLeadsComplexRegistry = composeLeadComplexRegistry;

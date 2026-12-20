@@ -41,8 +41,6 @@ export const WEBHOOK_EVENT_KEYS = Object.freeze([
 ] as const);
 
 export type WebhookEvent = (typeof WEBHOOK_EVENT_KEYS)[number];
-export const webhookEventKeys = WEBHOOK_EVENT_KEYS;
-export const webhookEvents = WEBHOOK_EVENT_KEYS;
 
 const destinationSyntaxSchema: JsonSchema = {
   type: 'string',
@@ -120,19 +118,11 @@ export const webhooksUnsubscribeId = canonicalOperationId({
   path: '/api/v4/webhooks',
 });
 
-export const webhookListId = webhooksListId;
-export const webhookSubscribeId = webhooksSubscribeId;
-export const webhookUnsubscribeId = webhooksUnsubscribeId;
-export const Webhooks_list = webhooksListId;
-export const Webhooks_subscribe = webhooksSubscribeId;
-export const Webhooks_unsubscribe = webhooksUnsubscribeId;
-
 export const webhookOperationIds = Object.freeze({
   Webhooks_list: webhooksListId,
   Webhooks_subscribe: webhooksSubscribeId,
   Webhooks_unsubscribe: webhooksUnsubscribeId,
 });
-export const webhooksOperationIds = webhookOperationIds;
 
 export type WebhookOverlayOperation = {
   readonly id: OperationId;
@@ -195,10 +185,8 @@ export const webhooksOverlayProjection = {
   },
 } as const;
 
-export const webhookOverlayProjection = webhooksOverlayProjection;
 export const webhookOverlay = Object.freeze({
   schemaVersion: 1 as const,
   source: 'specs/overlays/integrations/webhooks/operations.json',
   operations: webhookOverlayOperations,
 });
-export const webhooksOverlay = webhookOverlay;

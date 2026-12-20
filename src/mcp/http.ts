@@ -239,7 +239,6 @@ export function tokenMatches(candidate: string, expectedDigest: Buffer): boolean
 export async function loadTokenDigest(source: McpHttpTokenSource): Promise<Buffer> {
   if (source.kind === 'environment') return tokenDigest(assertOpaqueToken(source.token));
   try {
-    // Strict HTTP policy: exact 0600 with a bounded read.
     return tokenDigest(assertOpaqueToken(await readBoundedSecureTokenFile(source.path)));
   } catch (error) {
     if (error instanceof SecureTokenFileError) {

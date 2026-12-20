@@ -123,7 +123,7 @@ describe('pipeline status output', () => {
         environment: {
           AMOCRM_ACCOUNT_ID: '456',
           AMOCRM_SUBDOMAIN: 'example',
-          AMOCRM_ACCESS_TOKEN: 'synthetic-runtime-token',
+          AMOCRM_TOKEN: 'synthetic-runtime-token',
         },
         stateDirectory: directory,
         fetch: (input) => {

@@ -295,9 +295,6 @@ export const companyOverlayProjection = {
   },
 } as const;
 
-export const companiesOverlayProjection = companyOverlayProjection;
-export const companiesMutationOverlayProjection = companyOverlayProjection;
-
 export type CompanyOverlayProjection = typeof companyOverlayProjection;
 
 const responseCustomFieldValueSchema = customFieldValueSchema;

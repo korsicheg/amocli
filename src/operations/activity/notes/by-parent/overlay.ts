@@ -253,5 +253,3 @@ export const noteByParentOverlayProjection = Object.freeze({
   schema_version: 1 as const,
   operations: entityNotesByParentOverlayOperations,
 });
-
-export const noteOverlay = noteByParentOverlayProjection;

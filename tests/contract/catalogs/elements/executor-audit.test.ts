@@ -3,8 +3,8 @@ import { createSingleAccountConfig } from '../../../../src/account/index.js';
 import { createMemoryAuditSink } from '../../../../src/audit/index.js';
 import { createOperationExecutor } from '../../../../src/executor/index.js';
 import {
-  CatalogElements_update,
-  CatalogElements_list,
+  catalogElementsUpdateId,
+  catalogElementsListId,
   composeCatalogElements,
 } from '../../../../src/operations/catalogs/elements/index.js';
 import { generatedRegistry } from '../../../../src/registry/generated/registry.js';
@@ -83,7 +83,7 @@ describe('catalog element executor and audit outcomes', () => {
         createCorrelationId: () => `catalog-element-${testCase.reason}`,
       });
       const result = await executor.execute({
-        operationId: CatalogElements_update,
+        operationId: catalogElementsUpdateId,
         confirmationProvided: true,
         arguments: { catalog_id: 9, body: [{ id: 701, name: 'Updated', request_id: 'u1' }] },
       });
@@ -139,7 +139,7 @@ describe('catalog element executor and audit outcomes', () => {
         createCorrelationId: () => 'catalog-element-read-transport-failure',
       });
       const result = await executor.execute({
-        operationId: CatalogElements_list,
+        operationId: catalogElementsListId,
         arguments: { catalog_id: 9 },
       });
 

@@ -8,9 +8,9 @@ import {
   type FilesServiceClient,
 } from '../../../../src/files/client/index.js';
 import {
-  Files_get,
-  Files_getOne,
-  Files_updateOne,
+  filesGetId,
+  filesGetOneId,
+  filesUpdateOneId,
   composeFilesMetadataRegistry,
   createFilesMetadataWorkflowHandlers,
   type FilesMetadataService,
@@ -73,8 +73,8 @@ describe('Files metadata workflow wire contract', () => {
     try {
       const handlers = createFilesMetadataWorkflowHandlers(client, account, composed);
       let dispatches = 0;
-      const result = await handlers[Files_getOne]!({
-        operation: composed.operations[Files_getOne]!,
+      const result = await handlers[filesGetOneId]!({
+        operation: composed.operations[filesGetOneId]!,
         arguments: { uuid: 'file-uuid' },
         accountId: account.identity.accountId,
         signal: new AbortController().signal,
@@ -104,8 +104,8 @@ describe('Files metadata workflow wire contract', () => {
     });
     try {
       const handlers = createFilesMetadataWorkflowHandlers(client, account, composed);
-      const result = await handlers[Files_updateOne]!({
-        operation: composed.operations[Files_updateOne]!,
+      const result = await handlers[filesUpdateOneId]!({
+        operation: composed.operations[filesUpdateOneId]!,
         arguments: { uuid: 'file-uuid', body: { name: 'renamed' } },
         accountId: account.identity.accountId,
         signal: new AbortController().signal,
@@ -135,8 +135,8 @@ describe('Files metadata workflow wire contract', () => {
     try {
       const handlers = createFilesMetadataWorkflowHandlers(client, account, composed);
       const execute = (argumentsValue: unknown) =>
-        handlers[Files_get]!({
-          operation: composed.operations[Files_get]!,
+        handlers[filesGetId]!({
+          operation: composed.operations[filesGetId]!,
           arguments: argumentsValue,
           accountId: account.identity.accountId,
           signal: new AbortController().signal,
@@ -174,8 +174,8 @@ describe('Files metadata workflow wire contract', () => {
         configurable: true,
         value: () => Promise.reject(new Error('mutable transport bypass')),
       });
-      const result = await handlers[Files_getOne]!({
-        operation: composed.operations[Files_getOne]!,
+      const result = await handlers[filesGetOneId]!({
+        operation: composed.operations[filesGetOneId]!,
         arguments: { uuid: 'file-uuid' },
         accountId: account.identity.accountId,
         signal: new AbortController().signal,

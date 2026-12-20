@@ -39,14 +39,14 @@ describe('operator documentation artifacts', () => {
     const deferredRows = (deferredSection.split('## Use the live surface')[0] ?? '')
       .split('\n')
       .filter((line) => line.startsWith('| `["'));
-    expect(deferredRows).toHaveLength(5);
+    expect(deferredRows).toHaveLength(4);
     expect(deferredRows.every((line) => /\|\s+(?:yes|no)\s+\|\s+no\s+\|/u.test(line))).toBe(true);
     expect(operationIndexStats(composedRegistry)).toMatchObject({
-      total: 167,
+      total: 166,
       included: 162,
       effectiveCallable: 160,
       includedDescriptors: 2,
-      deferred: 5,
+      deferred: 4,
     });
   });
 
@@ -84,11 +84,11 @@ describe('operator documentation artifacts', () => {
     expect(synthetic.metadata.implementation).toBe('missing');
     expect(synthetic.dispatchable).toBe(true);
     expect(stats).toMatchObject({
-      total: 168,
+      total: 167,
       included: 163,
       effectiveCallable: 160,
       includedDescriptors: 2,
-      deferred: 5,
+      deferred: 4,
     });
   });
 });

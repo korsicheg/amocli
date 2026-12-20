@@ -4,8 +4,7 @@ import type { JsonSchema } from '../../../registry/types.js';
 export const WIDGETS_PATH = '/api/v4/widgets';
 export const WIDGETS_MAX_PAGE = 2_147_483_647;
 export const WIDGETS_MAX_LIST_LIMIT = 250;
-export const WIDGETS_MAX_RESPONSE_ITEMS = WIDGETS_MAX_LIST_LIMIT;
-export const WIDGETS_COLLECTION_MAX = WIDGETS_MAX_RESPONSE_ITEMS;
+
 export const WIDGETS_MAX_CODE_LENGTH = 128;
 export const WIDGETS_MAX_TEXT_LENGTH = 4096;
 export const WIDGETS_MAX_PROPERTY_NAME_LENGTH = 256;
@@ -44,7 +43,6 @@ export const widgetsOpaqueObjectSchema: JsonSchema = {
 };
 
 export const widgetsInstallBodySchema: JsonSchema = widgetsOpaqueObjectSchema;
-export const widgetsInstallRequestBodySchema = widgetsInstallBodySchema;
 
 export const widgetsListId = canonicalOperationId({
   product: 'amocrm',
@@ -71,30 +69,12 @@ export const widgetsUninstallId = canonicalOperationId({
   path: '/api/v4/widgets/{widget_code}',
 });
 
-export const widgetListId = widgetsListId;
-export const widgetGetByCodeId = widgetsGetByCodeId;
-export const widgetInstallId = widgetsInstallId;
-export const widgetUninstallId = widgetsUninstallId;
-export const widgetsListOperationId = widgetsListId;
-export const widgetsGetByCodeOperationId = widgetsGetByCodeId;
-export const widgetsInstallOperationId = widgetsInstallId;
-export const widgetsUninstallOperationId = widgetsUninstallId;
-export const widgetListOperationId = widgetsListId;
-export const widgetGetByCodeOperationId = widgetsGetByCodeId;
-export const widgetInstallOperationId = widgetsInstallId;
-export const widgetUninstallOperationId = widgetsUninstallId;
-export const Widgets_list = widgetsListId;
-export const Widgets_getByCode = widgetsGetByCodeId;
-export const Widgets_install = widgetsInstallId;
-export const Widgets_uninstall = widgetsUninstallId;
-
 export const widgetOperationIds = Object.freeze({
   Widgets_list: widgetsListId,
   Widgets_getByCode: widgetsGetByCodeId,
   Widgets_install: widgetsInstallId,
   Widgets_uninstall: widgetsUninstallId,
 });
-export const widgetsOperationIds = widgetOperationIds;
 
 export type WidgetOverlayOperation = {
   readonly id: OperationId;
@@ -113,7 +93,6 @@ export const widgetsOverlayOperations: Readonly<Record<string, WidgetOverlayOper
     },
     [widgetsUninstallId]: { id: widgetsUninstallId, rawBody: false },
   });
-export const widgetOverlayOperations = widgetsOverlayOperations;
 
 export const widgetsOverlayProjection = {
   schema_version: 1,
@@ -161,10 +140,8 @@ export const widgetsOverlayProjection = {
   },
 } as const;
 
-export const widgetOverlayProjection = widgetsOverlayProjection;
 export const widgetOverlay = Object.freeze({
   schemaVersion: 1 as const,
   source: 'specs/overlays/integrations/widgets/operations.json',
   operations: widgetsOverlayOperations,
 });
-export const widgetsOverlay = widgetOverlay;

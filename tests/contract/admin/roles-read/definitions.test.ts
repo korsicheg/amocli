@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { operationIdentityFromId } from '../../../../src/contracts/operation.js';
 import {
-  composeRolesRead,
+  composeRolesReadOperations,
   normalizeRolesReadOverlay,
   roleOperationDefinitions,
   roleResponseValidators,
@@ -14,7 +14,7 @@ import { generatedRegistry } from '../../../../src/registry/generated/registry.j
 import { validateOperationInput } from '../../../../src/registry/build.js';
 import { normalizeOverlay } from '../../../../src/registry/overlay.js';
 
-const composition = composeRolesRead(generatedRegistry, {
+const composition = composeRolesReadOperations(generatedRegistry, {
   request: () => Promise.reject(new Error('unused transport')),
 });
 const overlay = JSON.parse(

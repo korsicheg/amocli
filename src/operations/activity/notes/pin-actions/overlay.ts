@@ -49,9 +49,6 @@ export const entityNotesUnpinId = canonicalOperationId({
   path: '/api/v4/{entity_type}/notes/{id}/unpin',
 });
 
-export const EntityNotes_pin = entityNotesPinId;
-export const EntityNotes_unpin = entityNotesUnpinId;
-
 export const entityNotesPinActionOperationIds = Object.freeze({
   EntityNotes_pin: entityNotesPinId,
   EntityNotes_unpin: entityNotesUnpinId,
@@ -76,6 +73,3 @@ export const notePinActionsOverlayProjection = Object.freeze({
   schema_version: 1 as const,
   operations: notePinActionOverlayOperations,
 });
-
-export const entityNotesPinActionsOverlayProjection = notePinActionsOverlayProjection;
-export const notePinActionsOverlay = notePinActionsOverlayProjection;

@@ -44,33 +44,11 @@ import {
 } from './overlay.js';
 
 export {
-  PipelineStatuses_create,
-  PipelineStatuses_deleteById,
-  PipelineStatuses_update,
-  PipelineStatuses_updateById,
-  pipelineStatusCreateBodySchema,
-  pipelineStatusCreateId,
-  pipelineStatusDeleteByIdId,
-  pipelineStatusDescriptionSchema,
-  pipelineStatusCreateItemSchema,
-  pipelineStatusMutationOperationIds,
-  pipelineStatusMutationOverlayProjection,
-  pipelineStatusOperationIds,
-  pipelineStatusOverlay,
   pipelineStatusOverlayOperations,
-  pipelineStatusOverlayProjection,
-  pipelineStatusUpdateBodySchema,
-  pipelineStatusUpdateByIdBodySchema,
-  pipelineStatusUpdateByIdId,
-  pipelineStatusUpdateId,
-  pipelineStatusUpdateItemSchema,
   pipelineStatusesCreateBodySchema,
   pipelineStatusesCreateId,
   pipelineStatusesDeleteByIdId,
-  pipelineStatusesMutationOverlayProjection,
   pipelineStatusesOperationIds,
-  pipelineStatusesOverlay,
-  pipelineStatusesOverlayOperations,
   pipelineStatusesOverlayProjection,
   pipelineStatusesUpdateBodySchema,
   pipelineStatusesUpdateByIdBodySchema,
@@ -84,7 +62,6 @@ const JSON_MEDIA_TYPE = 'application/json';
 const GENERATED_REQUEST_ID_PREFIX = 'amocli-t14b-';
 
 export const PIPELINE_STATUSES_DELETE_ACTION_FIELD_PATH = '/action';
-export const PIPELINE_STATUS_DELETE_ACTION_FIELD_PATH = PIPELINE_STATUSES_DELETE_ACTION_FIELD_PATH;
 
 const timestampSchema: JsonSchema = {
   type: 'integer',
@@ -202,12 +179,9 @@ export type PipelineStatusOperationDefinition = {
   readonly response: RegistryResponseProjection;
 };
 
-export type PipelineStatusesOperationDefinition = PipelineStatusOperationDefinition;
 export type PipelineStatusResponseValidator = (value: unknown) => ValidationResult;
 export type PipelineStatusesWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type PipelineStatusWorkflowHandlers = PipelineStatusesWorkflowHandlers;
 export type PipelineStatusesHandlerOptions = Record<never, never>;
-export type PipelineStatusHandlerOptions = PipelineStatusesHandlerOptions;
 
 const pipelineStatusOperationIdList = [
   pipelineStatusesUpdateId,
@@ -306,8 +280,6 @@ export function normalizePipelineStatusesOverlay(
   return normalized;
 }
 
-export const normalizePipelineStatusOverlay = normalizePipelineStatusesOverlay;
-
 const defaultOverlay = normalizePipelineStatusesOverlay();
 const definitions = definitionsForOverlay(defaultOverlay);
 
@@ -321,14 +293,12 @@ function keyed<T extends { readonly id: string }>(
 
 export const pipelineStatusOperationDefinitions = keyed(definitions);
 export const pipelineStatusesOperationDefinitions = pipelineStatusOperationDefinitions;
-export const pipelineStatusMutationOperationDefinitions = pipelineStatusOperationDefinitions;
 
 export const pipelineStatusArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const pipelineStatusesArgumentSchemas = pipelineStatusArgumentSchemas;
 
 export const pipelineStatusResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -338,7 +308,6 @@ export const pipelineStatusResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, PipelineStatusResponseValidator>>;
-export const pipelineStatusesResponseValidators = pipelineStatusResponseValidators;
 
 export function pipelineStatusOperationDefinition(
   operationId: unknown,
@@ -351,8 +320,6 @@ export function pipelineStatusOperationDefinition(
   }
   return definition;
 }
-
-export const pipelineStatusesOperationDefinition = pipelineStatusOperationDefinition;
 
 function expectedRisk(operationId: OperationId): {
   readonly method: 'POST' | 'PATCH' | 'DELETE';
@@ -438,8 +405,6 @@ export function composePipelineStatusOperation(
   };
 }
 
-export const composePipelineStatusesOperation = composePipelineStatusOperation;
-
 export function composePipelineStatusesRegistry(
   registry: Registry,
   overlayInput: unknown = pipelineStatusesOverlayProjection,
@@ -456,8 +421,6 @@ export function composePipelineStatusesRegistry(
   return { ...registry, operations };
 }
 
-export const composePipelineStatusRegistry = composePipelineStatusesRegistry;
-
 export const pipelineStatusMutationFieldExtractors: Readonly<
   Record<string, MutationFieldExtractor>
 > = Object.freeze({
@@ -467,7 +430,6 @@ export const pipelineStatusMutationFieldExtractors: Readonly<
   [pipelineStatusesDeleteByIdId]: () =>
     normalizeMutatedFieldPaths([PIPELINE_STATUSES_DELETE_ACTION_FIELD_PATH]),
 });
-export const pipelineStatusesMutationFieldExtractors = pipelineStatusMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors =
   pipelineStatusMutationFieldExtractors;
 
@@ -647,8 +609,6 @@ export function compilePipelineStatusesRequest(
   };
 }
 
-export const compilePipelineStatusRequest = compilePipelineStatusesRequest;
-
 function jsonMediaType(mediaType: string | null | undefined): boolean {
   if (mediaType === null || mediaType === undefined) return false;
   const value = mediaType.toLowerCase().split(';', 1)[0] ?? '';
@@ -825,8 +785,6 @@ export function parsePipelineStatusesResponse(
   return successResult(definition.id, parsed.data);
 }
 
-export const parsePipelineStatusResponse = parsePipelineStatusesResponse;
-
 export function createPipelineStatusesWorkflowHandlers(
   transport: ExecutorTransport,
   _options?: PipelineStatusesHandlerOptions,
@@ -887,14 +845,11 @@ export function createPipelineStatusesWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createPipelineStatusWorkflowHandlers = createPipelineStatusesWorkflowHandlers;
-
 export type PipelineStatusesComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: PipelineStatusesWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type PipelineStatusComposition = PipelineStatusesComposition;
 
 export function composePipelineStatuses(
   registry: Registry,
@@ -913,7 +868,3 @@ export function composePipelineStatuses(
     mutationFieldExtractors: pipelineStatusMutationFieldExtractors,
   });
 }
-
-export const composePipelineStatus = composePipelineStatuses;
-export const composePipelineStatusOperations = composePipelineStatuses;
-export const composePipelineStatusesOperations = composePipelineStatuses;

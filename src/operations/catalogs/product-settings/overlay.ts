@@ -1,7 +1,6 @@
 import { canonicalOperationId, type OperationId } from '../../../contracts/operation.js';
 
 export const PRODUCT_SETTINGS_PATH = '/api/v4/catalogs/products/settings';
-export const PRODUCTS_SETTINGS_PATH = PRODUCT_SETTINGS_PATH;
 
 export const productsSettingsId = canonicalOperationId({
   product: 'amocrm',
@@ -17,16 +16,10 @@ export const productsUpdateSettingsId = canonicalOperationId({
   path: PRODUCT_SETTINGS_PATH,
 });
 
-export const Products_settings = productsSettingsId;
-export const Products_updateSettings = productsUpdateSettingsId;
-export const productSettingsGetId = productsSettingsId;
-export const productSettingsUpdateId = productsUpdateSettingsId;
-
 export const productSettingsOperationIds = Object.freeze({
   Products_settings: productsSettingsId,
   Products_updateSettings: productsUpdateSettingsId,
 });
-export const productsSettingsOperationIds = productSettingsOperationIds;
 
 export type ProductSettingsOverlayOperation = {
   readonly id: OperationId;
@@ -39,7 +32,6 @@ export const productSettingsOverlayOperations: Readonly<
   [productsSettingsId]: { id: productsSettingsId, rawBody: false },
   [productsUpdateSettingsId]: { id: productsUpdateSettingsId, rawBody: false },
 });
-export const productsSettingsOverlayOperations = productSettingsOverlayOperations;
 
 export const productSettingsEvidence = Object.freeze({
   conflict:
@@ -69,7 +61,7 @@ export const productSettingsOverlayProjection = Object.freeze({
     registry: 'composeProductSettingsRegistry',
     handlers: 'none',
     extractors: 'none',
-    status: 'descriptor-only; deferred to ',
+    status: 'descriptor-only',
   },
   operations: {
     [productsSettingsId]: { rawBody: false },
@@ -77,10 +69,8 @@ export const productSettingsOverlayProjection = Object.freeze({
   },
 });
 
-export const productsSettingsOverlayProjection = productSettingsOverlayProjection;
 export const productSettingsOverlay = Object.freeze({
   schemaVersion: 1 as const,
   source: 'specs/overlays/catalogs/product-settings/operations.json',
   operations: productSettingsOverlayOperations,
 });
-export const productsOverlay = productSettingsOverlay;

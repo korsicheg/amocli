@@ -66,20 +66,8 @@ export {
   LOSS_REASONS_MAX_REQUEST_ID_LENGTH,
   LOSS_REASONS_MAX_STRING_LENGTH,
   LOSS_REASONS_PATH,
-  LossReasons_add,
-  LossReasons_deleteOne,
-  LossReasons_get,
-  LossReasons_getOne,
-  LossReasons_update,
-  LossReasons_updateOne,
   lossReasonAddBodySchema,
   lossReasonAddItemSchema,
-  lossReasonAddId,
-  lossReasonCreateBodySchema,
-  lossReasonCreateItemSchema,
-  lossReasonDeleteOneId,
-  lossReasonGetId,
-  lossReasonGetOneId,
   lossReasonIdSchema,
   lossReasonNameSchema,
   lossReasonRequestIdSchema,
@@ -87,10 +75,7 @@ export {
   lossReasonUpdateBodySchema,
   lossReasonUpdateItemSchema,
   lossReasonUpdateOneBodySchema,
-  lossReasonUpdateId,
-  lossReasonUpdateOneId,
   lossReasonsAddId,
-  lossReasonsCreateId,
   lossReasonsDeleteOneId,
   lossReasonsGetId,
   lossReasonsGetOneId,
@@ -228,11 +213,7 @@ export const lossReasonListResponseSchema = lossReasonCollectionResponseSchema;
 export const lossReasonMutationResponseSchemaProjection = lossReasonMutationResponseSchema;
 export const lossReasonEntityResponseProjection = lossReasonEntityResponseSchema;
 export const lossReasonMutationEntityResponseProjection = lossReasonMutationEntityResponseSchema;
-export const lossReasonsGetResponseSchema = lossReasonListResponseSchema;
-export const lossReasonsGetOneResponseSchema = lossReasonEntityResponseSchema;
-export const lossReasonsUpdateResponseSchema = lossReasonMutationResponseSchema;
-export const lossReasonsUpdateOneResponseSchema = lossReasonMutationEntityResponseSchema;
-export const lossReasonsAddResponseSchema = lossReasonMutationResponseSchema;
+
 export const lossReasonsDeleteOneResponseSchema = emptyResponseSchema;
 
 export type LossReasonOperationDefinition = {
@@ -244,12 +225,10 @@ export type LossReasonOperationDefinition = {
   };
   readonly response: RegistryResponseProjection;
 };
-export type LossReasonsOperationDefinition = LossReasonOperationDefinition;
 export type LossReasonResponseValidator = (value: unknown) => ValidationResult;
 export type LossReasonWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
 export type LossReasonsWorkflowHandlers = LossReasonWorkflowHandlers;
 export type LossReasonHandlerOptions = Record<never, never>;
-export type LossReasonsHandlerOptions = LossReasonHandlerOptions;
 
 const limitSchema: JsonSchema = {
   type: 'integer',
@@ -258,9 +237,9 @@ const limitSchema: JsonSchema = {
   maximum: LOSS_REASONS_COLLECTION_MAX,
 };
 export const lossReasonPageSchema = pageSchema;
-export const lossReasonsPageSchema = pageSchema;
+
 export const lossReasonLimitSchema = limitSchema;
-export const lossReasonsLimitSchema = limitSchema;
+
 const pathIdParameter: RegistryParameter = {
   name: 'id',
   location: 'path',
@@ -431,34 +410,16 @@ export function normalizeLossReasonsOverlay(
   return normalized;
 }
 
-export const normalizeLossReasonOverlay = normalizeLossReasonsOverlay;
-
 const defaultOverlay = normalizeLossReasonsOverlay();
 const effectiveDefinitions = definitionsForOverlay(defaultOverlay);
 
 export const lossReasonOperationDefinitions = keyed(effectiveDefinitions);
-export const lossReasonsOperationDefinitions = lossReasonOperationDefinitions;
-export const lossReasonGetOperationId = lossReasonsGetId;
-export const lossReasonGetOneOperationId = lossReasonsGetOneId;
-export const lossReasonUpdateOperationId = lossReasonsUpdateId;
-export const lossReasonUpdateOneOperationId = lossReasonsUpdateOneId;
-export const lossReasonAddOperationId = lossReasonsAddId;
-export const lossReasonDeleteOneOperationId = lossReasonsDeleteOneId;
-export const lossReasonsGetOperationId = lossReasonsGetId;
-export const lossReasonsGetOneOperationId = lossReasonsGetOneId;
-export const lossReasonsUpdateOperationId = lossReasonsUpdateId;
-export const lossReasonsUpdateOneOperationId = lossReasonsUpdateOneId;
-export const lossReasonsAddOperationId = lossReasonsAddId;
-export const lossReasonsDeleteOneOperationId = lossReasonsDeleteOneId;
-export const lossReasonMutationOperationDefinitions = lossReasonOperationDefinitions;
-export const lossReasonsMutationOperationDefinitions = lossReasonsOperationDefinitions;
 
 export const lossReasonArgumentSchemas = Object.freeze(
   Object.fromEntries(
     effectiveDefinitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const lossReasonsArgumentSchemas = lossReasonArgumentSchemas;
 
 export const lossReasonResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -468,7 +429,6 @@ export const lossReasonResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, LossReasonResponseValidator>>;
-export const lossReasonsResponseValidators = lossReasonResponseValidators;
 
 export function lossReasonOperationDefinition(operationId: unknown): LossReasonOperationDefinition {
   const parsed = OperationIdSchema.safeParse(operationId);
@@ -479,8 +439,6 @@ export function lossReasonOperationDefinition(operationId: unknown): LossReasonO
   }
   return definition;
 }
-
-export const lossReasonsOperationDefinition = lossReasonOperationDefinition;
 
 function expectedRisk(operationId: OperationId): {
   readonly method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
@@ -577,8 +535,6 @@ export function composeLossReasonOperation(
   };
 }
 
-export const composeLossReasonsOperation = composeLossReasonOperation;
-
 export function composeLossReasonsRegistry(
   registry: Registry,
   overlayInput: unknown = lossReasonsOverlayProjection,
@@ -594,10 +550,8 @@ export function composeLossReasonsRegistry(
   return { ...registry, operations };
 }
 
-export const composeLossReasonRegistry = composeLossReasonsRegistry;
-
 export const LOSS_REASONS_DELETE_ACTION_FIELD_PATH = '/action';
-export const LOSS_REASON_DELETE_ACTION_FIELD_PATH = LOSS_REASONS_DELETE_ACTION_FIELD_PATH;
+
 export const lossReasonsMutationFieldExtractors: Readonly<Record<string, MutationFieldExtractor>> =
   Object.freeze({
     [lossReasonsUpdateId]: collectBodyMutatedFieldPaths,
@@ -606,7 +560,6 @@ export const lossReasonsMutationFieldExtractors: Readonly<Record<string, Mutatio
     [lossReasonsDeleteOneId]: () =>
       normalizeMutatedFieldPaths([LOSS_REASONS_DELETE_ACTION_FIELD_PATH]),
   });
-export const lossReasonMutationFieldExtractors = lossReasonsMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors = lossReasonsMutationFieldExtractors;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -772,7 +725,6 @@ export const lossReasonsReadRetryPolicy: RetryPolicy = Object.freeze(
     honorRetryAfter: true,
   }),
 );
-export const lossReasonReadRetryPolicy = lossReasonsReadRetryPolicy;
 
 export function compileLossReasonsRequest(
   operationId: unknown,
@@ -810,8 +762,6 @@ export function compileLossReasonsRequest(
     ...(identity.method === 'GET' ? { retryPolicy: lossReasonsReadRetryPolicy } : {}),
   };
 }
-
-export const compileLossReasonRequest = compileLossReasonsRequest;
 
 function jsonMediaType(mediaType: string | null | undefined): boolean {
   if (mediaType === null || mediaType === undefined) return false;
@@ -1051,8 +1001,6 @@ export function parseLossReasonsResponse(
   return successResult(definition.id, parsed.data);
 }
 
-export const parseLossReasonResponse = parseLossReasonsResponse;
-
 export function createLossReasonsWorkflowHandlers(
   transport: ExecutorTransport,
   _options?: LossReasonHandlerOptions,
@@ -1117,14 +1065,11 @@ export function createLossReasonsWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createLossReasonWorkflowHandlers = createLossReasonsWorkflowHandlers;
-
 export type LossReasonsComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: LossReasonsWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type LossReasonComposition = LossReasonsComposition;
 
 export function composeLossReasons(
   registry: Registry,
@@ -1140,6 +1085,4 @@ export function composeLossReasons(
   });
 }
 
-export const composeLossReason = composeLossReasons;
-export const composeLossReasonsOperations = composeLossReasons;
 export const lossReasonsNormalizedOverlay = defaultOverlay;

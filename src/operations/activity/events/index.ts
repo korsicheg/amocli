@@ -113,10 +113,8 @@ export type EventOperationDefinition = {
   readonly response: RegistryResponseProjection;
 };
 
-export type EventsOperationDefinition = EventOperationDefinition;
 export type EventResponseValidator = (value: unknown) => ValidationResult;
 export type EventWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type EventsWorkflowHandlers = EventWorkflowHandlers;
 
 function nullable(schema: JsonSchema): JsonSchema {
   return { anyOf: [schema, { type: 'null' }] };
@@ -659,7 +657,6 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const eventOperationDefinitions = keyed(eventDefinitions);
-export const eventsOperationDefinitions = eventOperationDefinitions;
 
 const argumentSchemas: Record<string, JsonSchema> = {};
 const responseValidators: Record<string, EventResponseValidator> = {};
@@ -669,16 +666,13 @@ for (const definition of eventDefinitions) {
     validateJsonValue(value, definition.response.schema);
 }
 export const eventArgumentSchemas = Object.freeze(argumentSchemas);
-export const eventsArgumentSchemas = eventArgumentSchemas;
 export const eventResponseValidators = Object.freeze(responseValidators);
-export const eventsResponseValidators = eventResponseValidators;
 
 export const eventOperationIds = Object.freeze({
   Events_list: eventListId,
   Events_getById: eventGetByIdId,
   Events_listTypes: eventListTypesId,
 });
-export const eventsOperationIds = eventOperationIds;
 
 export function eventOperationDefinition(operationId: unknown): EventOperationDefinition {
   const parsed = OperationIdSchema.safeParse(operationId);
@@ -688,7 +682,6 @@ export function eventOperationDefinition(operationId: unknown): EventOperationDe
     throw new TypeError(`event operation is not defined: ${parsed.data}`);
   return definition;
 }
-export const eventsOperationDefinition = eventOperationDefinition;
 
 export function composeEventOperation(
   operation: RegistryOperation,
@@ -736,7 +729,6 @@ export function composeEventRegistry(registry: Registry): Registry {
   }
   return { ...registry, operations };
 }
-export const composeEventsRegistry = composeEventRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -1037,13 +1029,10 @@ export function createEventWorkflowHandlers(transport: ExecutorTransport): Event
   return Object.freeze(handlers);
 }
 
-export const createEventsWorkflowHandlers = createEventWorkflowHandlers;
-
 export type EventComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: EventWorkflowHandlers;
 };
-export type EventsComposition = EventComposition;
 
 export function composeEvents(registry: Registry, transport: ExecutorTransport): EventComposition {
   return Object.freeze({

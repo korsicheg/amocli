@@ -59,12 +59,7 @@ export {
   TALKS_MAX_RESPONSE_DEPTH,
   TALKS_MAX_RESPONSE_ITEMS,
   TALKS_MAX_TEXT_LENGTH,
-  Talks_close,
-  Talks_getById,
-  talkCloseId,
   talkEmptyResponseSchema,
-  talkGetByIdId,
-  talkOperationIds,
   talksCloseBodySchema,
   talksCloseId,
   talksGetByIdId,
@@ -73,10 +68,6 @@ export {
   talksOverlayOperations,
   talksOverlayProjection,
   talksResponseSchema,
-  talkOverlay,
-  talkOverlayOperations,
-  talkOverlayProjection,
-  talkResponseSchema,
 } from './overlay.js';
 export * from './overlay.js';
 
@@ -88,7 +79,6 @@ export const talksAvailability = Object.freeze({
   Talks_getById: 'documented',
   Talks_close: 'documented',
 } as const);
-export const talkAvailability = talksAvailability;
 
 export type TalksOperationDefinition = {
   readonly id: OperationId;
@@ -100,13 +90,9 @@ export type TalksOperationDefinition = {
   readonly response: RegistryResponseProjection;
   readonly risk: RiskClassification;
 };
-export type TalkOperationDefinition = TalksOperationDefinition;
 export type TalksResponseValidator = (value: unknown) => ValidationResult;
-export type TalkResponseValidator = TalksResponseValidator;
 export type TalksWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type TalkWorkflowHandlers = TalksWorkflowHandlers;
 export type TalksHandlerOptions = Record<never, never>;
-export type TalkHandlerOptions = TalksHandlerOptions;
 
 const positiveIdSchema: JsonSchema = {
   type: 'integer',
@@ -203,17 +189,13 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const talksOperationDefinitions = keyed(definitions);
-export const talkOperationDefinitions = talksOperationDefinitions;
 export const talksReadOperationDefinitions = keyed([definitions[0]!]);
 export const talksMutationOperationDefinitions = keyed([definitions[1]!]);
-export const talkReadOperationDefinitions = talksReadOperationDefinitions;
-export const talkMutationOperationDefinitions = talksMutationOperationDefinitions;
 export const talksArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const talkArgumentSchemas = talksArgumentSchemas;
 export const talksResponseValidators = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [
@@ -222,7 +204,6 @@ export const talksResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, TalksResponseValidator>>;
-export const talkResponseValidators = talksResponseValidators;
 
 export function talksOperationDefinition(operationId: unknown): TalksOperationDefinition {
   const parsed = OperationIdSchema.safeParse(operationId);
@@ -232,7 +213,6 @@ export function talksOperationDefinition(operationId: unknown): TalksOperationDe
     throw new TypeError(`talks operation is not defined: ${parsed.data}`);
   return definition;
 }
-export const talkOperationDefinition = talksOperationDefinition;
 
 function sameRisk(left: RiskClassification, right: RiskClassification): boolean {
   return (
@@ -288,7 +268,6 @@ export function composeTalksOperation(
     response: definition.response,
   };
 }
-export const composeTalkOperation = composeTalksOperation;
 
 function definitionsForOverlay(overlay: NormalizedOverlay): readonly TalksOperationDefinition[] {
   const actual = Object.keys(overlay.operations).sort();
@@ -339,7 +318,6 @@ export function normalizeTalksOverlay(input: unknown = talksOverlayProjection): 
   definitionsForOverlay(normalized);
   return normalized;
 }
-export const normalizeTalkOverlay = normalizeTalksOverlay;
 
 export function composeTalksRegistry(
   registry: Registry,
@@ -354,7 +332,6 @@ export function composeTalksRegistry(
   }
   return { ...registry, operations };
 }
-export const composeTalkRegistry = composeTalksRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -413,7 +390,6 @@ const readRetryPolicy: RetryPolicy = Object.freeze(
   }),
 );
 export const talksReadRetryPolicy = readRetryPolicy;
-export const talkReadRetryPolicy = readRetryPolicy;
 
 export function compileTalksRequest(
   operationId: unknown,
@@ -463,7 +439,6 @@ export function compileTalksRequest(
     signal,
   };
 }
-export const compileTalkRequest = compileTalksRequest;
 
 function jsonMediaType(mediaType: string | null | undefined): boolean {
   if (mediaType === null || mediaType === undefined) return false;
@@ -672,7 +647,6 @@ export function parseTalksResponse(
     return invalidResponse(definition.id, response, mutation, 'response-value-invalid');
   return successResult(definition.id, parsed.data);
 }
-export const parseTalkResponse = parseTalksResponse;
 
 function readTransportFailure(error: unknown): NormalizedError {
   const rawStatus =
@@ -716,8 +690,6 @@ function mutationDispatchFailure(operationId: OperationId): ResultEnvelope {
 export const talksMutationFieldExtractors: MutationFieldExtractors = Object.freeze({
   [talksCloseId]: collectBodyMutatedFieldPaths,
 });
-export const talkMutationFieldExtractors = talksMutationFieldExtractors;
-export const mutationFieldExtractors = talksMutationFieldExtractors;
 
 export function createTalksWorkflowHandlers(
   transport: ExecutorTransport,
@@ -783,14 +755,12 @@ export function createTalksWorkflowHandlers(
   }
   return Object.freeze(handlers);
 }
-export const createTalkWorkflowHandlers = createTalksWorkflowHandlers;
 
 export type TalksComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: TalksWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type TalkComposition = TalksComposition;
 
 export function composeTalks(
   registry: Registry,
@@ -805,6 +775,3 @@ export function composeTalks(
     mutationFieldExtractors: talksMutationFieldExtractors,
   });
 }
-export const composeTalk = composeTalks;
-export const composeTalksOperations = composeTalks;
-export const composeTalkOperations = composeTalks;

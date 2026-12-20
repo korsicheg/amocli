@@ -47,48 +47,16 @@ import {
 } from './overlay.js';
 
 export {
-  CUSTOMER_TRANSACTION_CREATE_PATH,
-  CUSTOMER_TRANSACTION_DELETE_PATH,
   CUSTOMER_TRANSACTIONS_BATCH_MAX,
   CUSTOMER_TRANSACTIONS_CREATE_PATH,
-  CUSTOMER_TRANSACTIONS_DELETE_BY_ID_PATH,
   CUSTOMER_TRANSACTIONS_DELETE_PATH,
-  CustomerTransactions_create,
-  CustomerTransactions_deleteById,
-  customerTransactionCreate,
-  customerTransactionCreateBodySchema,
-  customerTransactionCreateItemSchema,
-  customerTransactionCreateOperationId,
-  customerTransactionDeleteById,
-  customerTransactionDeleteByIdId,
-  customerTransactionDeleteByIdOperationId,
-  customerTransactionOperationIds,
-  customerTransactionOverlay,
-  customerTransactionOverlayProjection,
-  customerTransactionsCreate,
   customerTransactionsCreateBodySchema,
   customerTransactionsCreateItemSchema,
   customerTransactionsCreateId,
-  customerTransactionsCreateOperationId,
-  customerTransactionsDeleteById,
   customerTransactionsDeleteByIdId,
-  customerTransactionsDeleteByIdOperationId,
-  customerTransactionsOperationIds,
   customerTransactionsWriteOperationIds,
   customerTransactionsWriteOverlayOperations,
   customerTransactionsWriteOverlayProjection,
-  transactionCreate,
-  transactionCreateItemSchema,
-  transactionCreateOperationId,
-  transactionDeleteByIdOperationId,
-  transactionOperationIds,
-  transactionWriteOverlay,
-  transactionWriteOverlayProjection,
-  transactionsCreateOperationId,
-  transactionsDeleteByIdOperationId,
-  transactionsOperationIds,
-  transactionsWriteOverlay,
-  transactionsWriteOverlayProjection,
 } from './overlay.js';
 
 const MAX_SAFE_ID = Number.MAX_SAFE_INTEGER;
@@ -107,20 +75,11 @@ export type CustomerTransactionsWriteOperationDefinition = {
   readonly response: RegistryResponseProjection;
 };
 
-export type CustomerTransactionWriteOperationDefinition =
-  CustomerTransactionsWriteOperationDefinition;
-export type TransactionWriteOperationDefinition = CustomerTransactionsWriteOperationDefinition;
 export type CustomerTransactionsWriteResponseValidator = (value: unknown) => ValidationResult;
-export type CustomerTransactionWriteResponseValidator = CustomerTransactionsWriteResponseValidator;
-export type TransactionWriteResponseValidator = CustomerTransactionsWriteResponseValidator;
 export type CustomerTransactionsWriteWorkflowHandlers = Readonly<
   Record<string, CustomWorkflowHandler>
 >;
-export type CustomerTransactionWriteWorkflowHandlers = CustomerTransactionsWriteWorkflowHandlers;
-export type TransactionWriteWorkflowHandlers = CustomerTransactionsWriteWorkflowHandlers;
 export type CustomerTransactionsWriteHandlerOptions = { readonly maxBatchSize?: number };
-export type CustomerTransactionWriteHandlerOptions = CustomerTransactionsWriteHandlerOptions;
-export type TransactionWriteHandlerOptions = CustomerTransactionsWriteHandlerOptions;
 
 const positiveIdSchema: JsonSchema = {
   type: 'integer',
@@ -179,13 +138,8 @@ const emptyResponseSchema: JsonSchema = {
 };
 
 export const customerTransactionsCreateResponseSchema = transactionCreateResponseSchema;
-export const customerTransactionCreateResponseSchema = transactionCreateResponseSchema;
-export const transactionCreateResponseSchemaProjection = transactionCreateResponseSchema;
-export const transactionsCreateResponseSchema = transactionCreateResponseSchema;
+
 export const customerTransactionsDeleteResponseSchema = emptyResponseSchema;
-export const customerTransactionDeleteResponseSchema = emptyResponseSchema;
-export const transactionDeleteResponseSchema = emptyResponseSchema;
-export const transactionsDeleteResponseSchema = emptyResponseSchema;
 
 function objectSchema(
   properties: Readonly<Record<string, JsonSchema>>,
@@ -282,31 +236,12 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const customerTransactionsWriteOperationDefinitions = keyed(definitions);
-export const customerTransactionsOperationDefinitions =
-  customerTransactionsWriteOperationDefinitions;
-export const customerTransactionOperationDefinitions =
-  customerTransactionsWriteOperationDefinitions;
-export const customerTransactionWriteOperationDefinitions =
-  customerTransactionsWriteOperationDefinitions;
-export const transactionOperationDefinitions = customerTransactionsWriteOperationDefinitions;
-export const transactionWriteOperationDefinitions = customerTransactionsWriteOperationDefinitions;
-export const transactionsOperationDefinitions = customerTransactionsWriteOperationDefinitions;
-export const transactionsWriteOperationDefinitions = customerTransactionsWriteOperationDefinitions;
-export const customerTransactionsMutationOperationDefinitions =
-  customerTransactionsWriteOperationDefinitions;
 
 export const customerTransactionsWriteArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const customerTransactionsArgumentSchemas = customerTransactionsWriteArgumentSchemas;
-export const customerTransactionArgumentSchemas = customerTransactionsWriteArgumentSchemas;
-export const transactionArgumentSchemas = customerTransactionsWriteArgumentSchemas;
-export const transactionsArgumentSchemas = customerTransactionsWriteArgumentSchemas;
-export const customerTransactionWriteArgumentSchemas = customerTransactionsWriteArgumentSchemas;
-export const transactionWriteArgumentSchemas = customerTransactionsWriteArgumentSchemas;
-export const transactionsWriteArgumentSchemas = customerTransactionsWriteArgumentSchemas;
 
 export const customerTransactionsWriteResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -316,18 +251,8 @@ export const customerTransactionsWriteResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, CustomerTransactionsWriteResponseValidator>>;
-export const customerTransactionsResponseValidators = customerTransactionsWriteResponseValidators;
-export const customerTransactionResponseValidators = customerTransactionsWriteResponseValidators;
-export const transactionResponseValidators = customerTransactionsWriteResponseValidators;
-export const transactionsResponseValidators = customerTransactionsWriteResponseValidators;
-export const customerTransactionWriteResponseValidators =
-  customerTransactionsWriteResponseValidators;
-export const transactionWriteResponseValidators = customerTransactionsWriteResponseValidators;
-export const transactionsWriteResponseValidators = customerTransactionsWriteResponseValidators;
 
 export const CUSTOMER_TRANSACTION_DELETE_ACTION_FIELD_PATH = '/action';
-export const CUSTOMER_TRANSACTIONS_DELETE_ACTION_FIELD_PATH =
-  CUSTOMER_TRANSACTION_DELETE_ACTION_FIELD_PATH;
 
 function extractCustomerTransactionsMutationFieldPaths(
   argumentsValue: unknown,
@@ -345,12 +270,6 @@ export const customerTransactionsWriteMutationFieldExtractors: Readonly<
   [customerTransactionsCreateId]: extractCustomerTransactionsMutationFieldPaths,
   [customerTransactionsDeleteByIdId]: extractCustomerTransactionsMutationFieldPaths,
 });
-export const customerTransactionMutationFieldExtractors =
-  customerTransactionsWriteMutationFieldExtractors;
-export const transactionWriteMutationFieldExtractors =
-  customerTransactionsWriteMutationFieldExtractors;
-export const transactionsWriteMutationFieldExtractors =
-  customerTransactionsWriteMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors =
   customerTransactionsWriteMutationFieldExtractors;
 
@@ -365,11 +284,6 @@ export function customerTransactionsWriteOperationDefinition(
   }
   return definition;
 }
-
-export const customerTransactionWriteOperationDefinition =
-  customerTransactionsWriteOperationDefinition;
-export const transactionWriteOperationDefinition = customerTransactionsWriteOperationDefinition;
-export const transactionsWriteOperationDefinition = customerTransactionsWriteOperationDefinition;
 
 function definitionPath(definition: CustomerTransactionsWriteOperationDefinition): string {
   return operationIdentityFromId(definition.id).path;
@@ -394,10 +308,6 @@ export function normalizeCustomerTransactionsWriteOverlay(
   }
   return normalized;
 }
-
-export const normalizeCustomerTransactionWriteOverlay = normalizeCustomerTransactionsWriteOverlay;
-export const normalizeTransactionWriteOverlay = normalizeCustomerTransactionsWriteOverlay;
-export const normalizeTransactionsWriteOverlay = normalizeCustomerTransactionsWriteOverlay;
 
 export function composeCustomerTransactionsWriteOperation(
   operation: RegistryOperation,
@@ -444,10 +354,6 @@ export function composeCustomerTransactionsWriteOperation(
   };
 }
 
-export const composeCustomerTransactionWriteOperation = composeCustomerTransactionsWriteOperation;
-export const composeTransactionWriteOperation = composeCustomerTransactionsWriteOperation;
-export const composeTransactionsWriteOperation = composeCustomerTransactionsWriteOperation;
-
 export function composeCustomerTransactionsWriteRegistry(
   registry: Registry,
   overlayInput: unknown = customerTransactionsWriteOverlayProjection,
@@ -464,10 +370,6 @@ export function composeCustomerTransactionsWriteRegistry(
   }
   return { ...registry, operations };
 }
-
-export const composeCustomerTransactionWriteRegistry = composeCustomerTransactionsWriteRegistry;
-export const composeTransactionWriteRegistry = composeCustomerTransactionsWriteRegistry;
-export const composeTransactionsWriteRegistry = composeCustomerTransactionsWriteRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -619,10 +521,6 @@ export function compileCustomerTransactionsWriteRequest(
   };
 }
 
-export const compileCustomerTransactionWriteRequest = compileCustomerTransactionsWriteRequest;
-export const compileTransactionWriteRequest = compileCustomerTransactionsWriteRequest;
-export const compileTransactionsWriteRequest = compileCustomerTransactionsWriteRequest;
-
 function mediaTypeMatches(actual: string | null, expected: string): boolean {
   if (actual === null) return false;
   const normalized = actual.split(';', 1)[0]?.trim().toLowerCase();
@@ -766,12 +664,6 @@ export function parseCustomerTransactionsWriteResponse(
   return successResult(definition.id, parsed.data);
 }
 
-export const parseCustomerTransactionWriteResponse = parseCustomerTransactionsWriteResponse;
-export const parseTransactionWriteResponse = parseCustomerTransactionsWriteResponse;
-export const parseTransactionsWriteResponse = parseCustomerTransactionsWriteResponse;
-export const parseCustomerTransactionsResponse = parseCustomerTransactionsWriteResponse;
-export const parseCustomerTransactionResponse = parseCustomerTransactionsWriteResponse;
-
 function transportFailure(error: unknown): NormalizedError {
   const rawStatus =
     error instanceof Error ? (error as Error & { status?: unknown }).status : undefined;
@@ -878,20 +770,11 @@ export function createCustomerTransactionsWriteWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createCustomerTransactionWriteWorkflowHandlers =
-  createCustomerTransactionsWriteWorkflowHandlers;
-export const createTransactionWriteWorkflowHandlers =
-  createCustomerTransactionsWriteWorkflowHandlers;
-export const createTransactionsWriteWorkflowHandlers =
-  createCustomerTransactionsWriteWorkflowHandlers;
-
 export type CustomerTransactionsWriteComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: CustomerTransactionsWriteWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type CustomerTransactionWriteComposition = CustomerTransactionsWriteComposition;
-export type TransactionWriteComposition = CustomerTransactionsWriteComposition;
 
 export function composeCustomerTransactionsWrite(
   registry: Registry,
@@ -911,13 +794,4 @@ export function composeCustomerTransactionsWrite(
   });
 }
 
-export const composeCustomerTransactionWrite = composeCustomerTransactionsWrite;
-export const composeTransactionWrite = composeCustomerTransactionsWrite;
-export const composeTransactionsWrite = composeCustomerTransactionsWrite;
-export const composeCustomerTransactionsMutation = composeCustomerTransactionsWrite;
-export const composeCustomerTransactionMutation = composeCustomerTransactionsWrite;
-
-export const customerTransactionsWriteOverlay = customerTransactionsWriteOverlayProjection;
 export const customerTransactionsNormalizedOverlay = normalizeCustomerTransactionsWriteOverlay();
-export const customerTransactionsOverlay = customerTransactionsWriteOverlayProjection;
-export const transactionOverlay = customerTransactionsWriteOverlayProjection;

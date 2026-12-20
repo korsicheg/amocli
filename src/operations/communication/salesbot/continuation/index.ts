@@ -52,7 +52,6 @@ export {
   WIDGET_BOT_CONTINUE_MAX_DEPTH,
   WIDGET_BOT_CONTINUE_MAX_OBJECT_PROPERTIES,
   WIDGET_BOT_CONTINUE_MAX_TEXT_LENGTH,
-  WidgetBotContinue_continue,
   widgetBotContinueBodySchema,
   widgetBotContinueDataSchema,
   widgetBotContinueEmptyResponseSchema,
@@ -61,13 +60,6 @@ export {
   widgetBotContinueOverlay,
   widgetBotContinueOverlayOperations,
   widgetBotContinueOverlayProjection,
-  widgetBotContinuationBodySchema,
-  widgetBotContinuationEmptyResponseSchema,
-  widgetBotContinuationId,
-  widgetBotContinuationOperationIds,
-  widgetBotContinuationOverlay,
-  widgetBotContinuationOverlayOperations,
-  widgetBotContinuationOverlayProjection,
 } from './overlay.js';
 export * from './overlay.js';
 
@@ -80,7 +72,6 @@ const TARGET_KEY_PATTERN =
 export const widgetBotContinueAvailability = Object.freeze({
   WidgetBotContinue_continue: 'documented',
 } as const);
-export const widgetBotContinuationAvailability = widgetBotContinueAvailability;
 
 export type WidgetBotContinueOperationDefinition = {
   readonly id: OperationId;
@@ -92,11 +83,8 @@ export type WidgetBotContinueOperationDefinition = {
   readonly response: RegistryResponseProjection;
   readonly risk: RiskClassification;
 };
-export type WidgetBotContinuationOperationDefinition = WidgetBotContinueOperationDefinition;
 export type WidgetBotContinueResponseValidator = (value: unknown) => ValidationResult;
-export type WidgetBotContinuationResponseValidator = WidgetBotContinueResponseValidator;
 export type WidgetBotContinueWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type WidgetBotContinuationWorkflowHandlers = WidgetBotContinueWorkflowHandlers;
 
 export type WidgetBotContinueHandlerOptions = {
   readonly allowedTargetOrigins?: readonly string[];
@@ -104,7 +92,6 @@ export type WidgetBotContinueHandlerOptions = {
   readonly allowedCallbackOrigins?: readonly string[];
   readonly allowedCallbackUrls?: readonly string[];
 };
-export type WidgetBotContinuationHandlerOptions = WidgetBotContinueHandlerOptions;
 
 export type WidgetBotContinueTargetPolicy = {
   readonly allowedOrigins: readonly string[];
@@ -182,15 +169,12 @@ const definition: WidgetBotContinueOperationDefinition = {
 export const widgetBotContinueOperationDefinitions = Object.freeze({
   [definition.id]: definition,
 });
-export const widgetBotContinuationOperationDefinitions = widgetBotContinueOperationDefinitions;
 export const widgetBotContinueArgumentSchemas = Object.freeze({
   [definition.id]: definition.request.inputSchema,
 }) as Readonly<Record<string, JsonSchema>>;
-export const widgetBotContinuationArgumentSchemas = widgetBotContinueArgumentSchemas;
 export const widgetBotContinueResponseValidators = Object.freeze({
   [definition.id]: (value: unknown) => validateJsonValue(value, definition.response.schema),
 }) as Readonly<Record<string, WidgetBotContinueResponseValidator>>;
-export const widgetBotContinuationResponseValidators = widgetBotContinueResponseValidators;
 
 export function widgetBotContinueOperationDefinition(
   operationId: unknown,
@@ -202,7 +186,6 @@ export function widgetBotContinueOperationDefinition(
   }
   return definition;
 }
-export const widgetBotContinuationOperationDefinition = widgetBotContinueOperationDefinition;
 
 export function composeWidgetBotContinueOperation(
   operation: RegistryOperation,
@@ -251,7 +234,6 @@ export function composeWidgetBotContinueOperation(
     response: ownedDefinition.response,
   };
 }
-export const composeWidgetBotContinuationOperation = composeWidgetBotContinueOperation;
 
 export function normalizeWidgetBotContinueOverlay(
   input: unknown = widgetBotContinueOverlayProjection,
@@ -269,7 +251,6 @@ export function normalizeWidgetBotContinueOverlay(
   }
   return normalized;
 }
-export const normalizeWidgetBotContinuationOverlay = normalizeWidgetBotContinueOverlay;
 
 export function composeWidgetBotContinueRegistry(
   registry: Registry,
@@ -300,7 +281,6 @@ export function composeWidgetBotContinueRegistry(
   });
   return { ...registry, operations };
 }
-export const composeWidgetBotContinuationRegistry = composeWidgetBotContinueRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -437,7 +417,6 @@ export function normalizeWidgetBotContinueTargetPolicy(
     allowedUrls: Object.freeze([...new Set(urlValues(options))].sort()),
   });
 }
-export const normalizeWidgetBotContinuationTargetPolicy = normalizeWidgetBotContinueTargetPolicy;
 
 function targetAllowed(value: URL, policy: WidgetBotContinueTargetPolicy): boolean {
   return policy.allowedOrigins.includes(value.origin) || policy.allowedUrls.includes(value.href);
@@ -457,7 +436,6 @@ export function isWidgetBotContinueTargetAllowed(
     return false;
   }
 }
-export const isWidgetBotContinuationTargetAllowed = isWidgetBotContinueTargetAllowed;
 
 function assertTargetAndCallbackAllowlist(
   value: unknown,
@@ -620,7 +598,6 @@ export function compileWidgetBotContinueRequest(
     signal,
   };
 }
-export const compileWidgetBotContinuationRequest = compileWidgetBotContinueRequest;
 
 function jsonMediaType(mediaType: string | null | undefined): boolean {
   if (mediaType === null || mediaType === undefined) return false;
@@ -716,14 +693,10 @@ export function parseWidgetBotContinueResponse(
   if (!parsed.success) return invalidResponse(response, 'response-value-invalid');
   return successResult(parsedOperation.id, parsed.data);
 }
-export const parseWidgetBotContinuationResponse = parseWidgetBotContinueResponse;
 
 export const widgetBotContinueMutationFieldExtractors: MutationFieldExtractors = Object.freeze({
   [widgetBotContinueId]: collectBodyMutatedFieldPaths,
 });
-export const widgetBotContinuationMutationFieldExtractors =
-  widgetBotContinueMutationFieldExtractors;
-export const mutationFieldExtractors = widgetBotContinueMutationFieldExtractors;
 
 function mutationDispatchFailure(): ResultEnvelope {
   return errorResult(
@@ -776,14 +749,12 @@ export function createWidgetBotContinueWorkflowHandlers(
   };
   return Object.freeze(handlers);
 }
-export const createWidgetBotContinuationWorkflowHandlers = createWidgetBotContinueWorkflowHandlers;
 
 export type WidgetBotContinueComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: WidgetBotContinueWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type WidgetBotContinuationComposition = WidgetBotContinueComposition;
 
 export function composeWidgetBotContinue(
   registry: Registry,
@@ -802,5 +773,3 @@ export function composeWidgetBotContinue(
     mutationFieldExtractors: widgetBotContinueMutationFieldExtractors,
   });
 }
-export const composeWidgetBotContinuation = composeWidgetBotContinue;
-export const composeWidgetBotContinueOperations = composeWidgetBotContinue;

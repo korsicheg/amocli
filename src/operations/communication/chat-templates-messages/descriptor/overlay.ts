@@ -12,8 +12,6 @@ export const chatTemplatesMessagesFamilyId = canonicalOperationId({
 
 export const chatTemplatesMessagesOperationIds = Object.freeze({});
 export const chatTemplatesMessagesNonCallableIds = Object.freeze([chatTemplatesMessagesFamilyId]);
-export const chatTemplatesMessagesDescriptorIds = chatTemplatesMessagesNonCallableIds;
-export const chatTemplatesMessagesNonCallableOperationIds = chatTemplatesMessagesNonCallableIds;
 
 export type ChatTemplatesMessagesOverlayOperation = {
   readonly id: OperationId;

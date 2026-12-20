@@ -216,12 +216,6 @@ export const entityNotesCreateId = canonicalOperationId({
   path: '/api/v4/{entity_type}/notes',
 });
 
-export const EntityNotes_list = entityNotesListId;
-export const EntityNotes_getById = entityNotesGetByIdId;
-export const EntityNotes_update = entityNotesUpdateId;
-export const EntityNotes_updateById = entityNotesUpdateByIdId;
-export const EntityNotes_create = entityNotesCreateId;
-
 export const entityNotesOperationIds = Object.freeze({
   EntityNotes_list: entityNotesListId,
   EntityNotes_getById: entityNotesGetByIdId,
@@ -262,8 +256,3 @@ export const entityNotesOverlayProjection = Object.freeze({
   schema_version: 1 as const,
   operations: entityNotesOverlayOperations,
 });
-
-export const entityNotesOverlay = entityNotesOverlayProjection;
-export const noteByEntityTypeOverlayProjection = entityNotesOverlayProjection;
-export const entityNotesByEntityTypeOverlayProjection = entityNotesOverlayProjection;
-export const noteOverlay = entityNotesOverlayProjection;

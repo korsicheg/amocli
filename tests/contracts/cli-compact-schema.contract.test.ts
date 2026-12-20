@@ -2,35 +2,41 @@ import { describe, expect, it } from 'vitest';
 import { runCli } from '../../src/cli/command.js';
 import { LEAD_ALIASES } from '../../src/cli/catalog.js';
 import { validateJsonValue } from '../../src/registry/validator.js';
+import { composeOperationRegistry } from '../../src/operations/index.js';
+import { generatedRegistry } from '../../src/registry/index.js';
 import { OperationIdSchema } from '../../src/contracts/index.js';
 
-describe('compact schema views', () => {
-  it('shows required inputs for a lead update without the full description', () => {
-    const result = runCli(['schema', 'leads.update', '--required']);
+describe('resource help examples', () => {
+  it.each(LEAD_ALIASES)('publishes schema-valid input for %s', (alias, id) => {
+    const [group, action] = alias.split('.');
+    const result = runCli([group!, action!, '--help', '--json']);
     expect(result.exitCode).toBe(0);
-    expect(JSON.stringify(JSON.parse(result.stdout ?? ''))).toContain('id');
+    const help = JSON.parse(result.stdout!) as {
+      examples?: { input?: unknown }[];
+      exampleUnavailable?: string;
+    };
+    const input = help.examples?.find((example) => example.input !== undefined)?.input;
+    if (input === undefined) expect(help.exampleUnavailable).toBeTruthy();
+    else
+      expect(
+        validateJsonValue(
+          input,
+          composeOperationRegistry(generatedRegistry).operations[id]!.request.inputSchema,
+        ).success,
+      ).toBe(true);
   });
 
-  it('selects the input-only view and rejects conflicting views', () => {
-    const result = runCli(['schema', 'leads.get', '--input-only']);
-    expect(result.exitCode).toBe(0);
-    expect(JSON.parse(result.stdout ?? '')).toMatchObject({ type: 'object', required: ['id'] });
-    expect(runCli(['schema', 'leads.get', '--required', '--example']).exitCode).toBe(2);
-  });
-
-  it('publishes a compact, schema-valid update example while the full view is oversized', async () => {
-    const full = runCli(['schema', 'leads.update']);
-    expect(full.exitCode).toBe(4);
-    expect(full.stdout).toBeUndefined();
-    const example = runCli(['schema', 'leads.update', '--example']);
-    expect(example.exitCode).toBe(0);
-    expect(JSON.parse(example.stdout ?? '')).toEqual({ id: 12345, body: { name: 'Example lead' } });
+  it('passes the update example through dry-run without dispatch', async () => {
+    const help = JSON.parse(runCli(['leads', 'update', '--help', '--json']).stdout!) as {
+      examples: { input?: unknown }[];
+    };
+    const input = help.examples.find((example) => example.input !== undefined)?.input;
+    expect(input).toBeDefined();
     let request: unknown;
     let dispatches = 0;
-    const result = await runCli(['call', 'leads.update', '--stdin', '--dry-run'], {
+    const result = await runCli(['leads', 'update', '--stdin', '--dry-run'], {
       stdin: (async function* () {
-        await Promise.resolve();
-        yield example.stdout!;
+        yield await Promise.resolve(JSON.stringify(input));
       })(),
       runtimeFactory: ({ registry }) => ({
         execute: (value: unknown) => {
@@ -53,40 +59,7 @@ describe('compact schema views', () => {
       }),
     });
     expect(result.exitCode).toBe(0);
-    expect(request).toMatchObject({
-      arguments: { id: 12345, body: { name: 'Example lead' } },
-      dryRun: true,
-    });
+    expect(request).toMatchObject({ arguments: input, dryRun: true });
     expect(dispatches).toBe(0);
   });
-
-  it.each(LEAD_ALIASES)(
-    'publishes a validated example for %s through every schema route',
-    (alias) => {
-      const example = runCli(['schema', alias, '--example']);
-      expect(example.exitCode).toBe(0);
-      for (const prefix of [
-        ['operations', 'schema'],
-        ['operations', 'describe'],
-      ]) {
-        expect(runCli([...prefix, alias, '--example'])).toEqual(example);
-      }
-    },
-  );
-
-  it('explains when no reviewed example is available', () => {
-    const id = '["amocrm","crm","POST","/api/v4/tasks"]';
-    const result = runCli(['schema', id, '--example']);
-    expect(result.exitCode).toBe(2);
-    expect(result.stderr).toContain('No validated example');
-  });
-
-  it.each(['contacts.get', 'users.get', 'statuses.get', 'fields.get'])(
-    'provides a validated simple read example for %s',
-    (alias) => {
-      const result = runCli(['schema', alias, '--example']);
-      expect(result.exitCode).toBe(0);
-      expect(JSON.parse(result.stdout!)).toHaveProperty('id');
-    },
-  );
 });

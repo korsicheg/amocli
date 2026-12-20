@@ -7,10 +7,10 @@ import { createSingleAccountConfig } from '../../../../src/account/index.js';
 import type { CredentialMaterial, CredentialProvider } from '../../../../src/contracts/index.js';
 import { createOperationExecutor } from '../../../../src/executor/index.js';
 import {
-  Widgets_getByCode,
-  Widgets_install,
-  Widgets_list,
-  Widgets_uninstall,
+  widgetsGetByCodeId,
+  widgetsInstallId,
+  widgetsListId,
+  widgetsUninstallId,
   composeWidgets,
 } from '../../../../src/operations/integrations/widgets/index.js';
 import { generatedRegistry } from '../../../../src/registry/generated/registry.js';
@@ -135,28 +135,28 @@ describe('widget production workflow loopback', () => {
 
     try {
       const list = await executor.execute({
-        operationId: Widgets_list,
+        operationId: widgetsListId,
         arguments: { page: 2, limit: 25 },
       });
       const get = await executor.execute({
-        operationId: Widgets_getByCode,
+        operationId: widgetsGetByCodeId,
         arguments: { widget_code: 'demo_widget' },
       });
       const deniedInstall = await executor.execute({
-        operationId: Widgets_install,
+        operationId: widgetsInstallId,
         arguments: { widget_code: 'demo_widget', body: { enabled: true } },
       });
       const install = await executor.execute({
-        operationId: Widgets_install,
+        operationId: widgetsInstallId,
         confirmationProvided: true,
         arguments: { widget_code: 'demo_widget', body: { enabled: true } },
       });
       const deniedUninstall = await executor.execute({
-        operationId: Widgets_uninstall,
+        operationId: widgetsUninstallId,
         arguments: { widget_code: 'demo_widget' },
       });
       const uninstall = await executor.execute({
-        operationId: Widgets_uninstall,
+        operationId: widgetsUninstallId,
         confirmationProvided: true,
         arguments: { widget_code: 'demo_widget' },
       });

@@ -15,6 +15,7 @@ import {
   parseMcpHttpTokenSource,
   tokenMatches,
 } from '../../../src/mcp/http.js';
+import { SECURE_TOKEN_FILE_MAX_BYTES } from '../../../src/secrets/secure-token-file.js';
 
 const cleanups: Array<() => Promise<void>> = [];
 
@@ -195,14 +196,26 @@ describe('MCP HTTP bearer verification', () => {
     expect(await loadTokenDigest({ kind: 'file', path: ownerOnly.path })).toEqual(
       createHash('sha256').update(ownerOnly.value, 'utf8').digest(),
     );
-    // Strict HTTP policy requires exactly 0600: 0400 is owner-only/readable but
-    // still rejected, unlike the legacy CRM contract.
-    for (const mode of [0o400, 0o640, 0o644, 0o604, 0o660, 0o700]) {
+    for (const mode of [0o400, 0o640, 0o644, 0o604, 0o660, 0o700, 0o1600]) {
       const loose = await tokenFile(mode);
       await expect(loadTokenDigest({ kind: 'file', path: loose.path })).rejects.toMatchObject({
         code: 'token-file-insecure',
       });
     }
+  });
+
+  it('accepts the byte limit and rejects an oversized token file', async () => {
+    const file = await tokenFile(0o600);
+    const token = 'x'.repeat(SECURE_TOKEN_FILE_MAX_BYTES);
+    await writeFile(file.path, token);
+    expect(await loadTokenDigest({ kind: 'file', path: file.path })).toEqual(
+      createHash('sha256').update(token).digest(),
+    );
+    await writeFile(file.path, `${token}x`);
+    await expect(loadTokenDigest({ kind: 'file', path: file.path })).rejects.toMatchObject({
+      code: 'token-file-insecure',
+      message: 'token file is too large',
+    });
   });
 
   it('refuses a token path that is not a regular file', async () => {

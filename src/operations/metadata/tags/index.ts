@@ -63,19 +63,15 @@ export {
   TAGS_MAX_REQUEST_ID_LENGTH,
   TAGS_MAX_STRING_LENGTH,
   TAGS_PATH,
-  Tags_create,
-  Tags_list,
   tagColorSchema,
   tagColors,
   tagCreateBodySchema,
-  tagCreateId,
   tagCreateItemSchema,
   tagEntityTypeSchema,
   tagEntityTypes,
   tagFilterSchema,
   tagIdSchema,
   tagLimitSchema,
-  tagListId,
   tagNameSchema,
   tagPageSchema,
   tagRequestIdSchema,
@@ -178,12 +174,7 @@ export const tagsCreateResponseProjection: RegistryResponseProjection = {
   mediaType: JSON_MEDIA_TYPE,
   schema: tagsCreateResponseSchema,
 };
-export const tagsListResponseSchemaProjection = tagsListResponseSchema;
-export const tagsCreateResponseSchemaProjection = tagsCreateResponseSchema;
 export const tagResponseSchema = tagResponseItemSchema;
-export const tagsResponseSchema = tagsListResponseSchema;
-export const tagListResponseSchema = tagsListResponseSchema;
-export const tagCreateResponseSchema = tagsCreateResponseSchema;
 
 export type TagOperationDefinition = {
   readonly id: OperationId;
@@ -194,12 +185,10 @@ export type TagOperationDefinition = {
   };
   readonly response: RegistryResponseProjection;
 };
-export type TagsOperationDefinition = TagOperationDefinition;
 export type TagResponseValidator = (value: unknown) => ValidationResult;
 export type TagWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
 export type TagsWorkflowHandlers = TagWorkflowHandlers;
 export type TagHandlerOptions = Record<never, never>;
-export type TagsHandlerOptions = TagHandlerOptions;
 
 const definitions: readonly TagOperationDefinition[] = [
   {
@@ -327,26 +316,16 @@ export function normalizeTagsOverlay(input: unknown = tagsOverlayProjection): No
   return normalized;
 }
 
-export const normalizeTagOverlay = normalizeTagsOverlay;
-
 const defaultOverlay = normalizeTagsOverlay();
 const effectiveDefinitions = definitionsForOverlay(defaultOverlay);
 
 export const tagOperationDefinitions = keyed(effectiveDefinitions);
-export const tagsOperationDefinitions = tagOperationDefinitions;
-export const tagListOperationId = tagsListId;
-export const tagCreateOperationId = tagsCreateId;
-export const tagsListOperationId = tagsListId;
-export const tagsCreateOperationId = tagsCreateId;
-export const tagMutationOperationDefinitions = tagOperationDefinitions;
-export const tagsMutationOperationDefinitions = tagsOperationDefinitions;
 
 export const tagArgumentSchemas = Object.freeze(
   Object.fromEntries(
     effectiveDefinitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const tagsArgumentSchemas = tagArgumentSchemas;
 
 export const tagResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -356,7 +335,6 @@ export const tagResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, TagResponseValidator>>;
-export const tagsResponseValidators = tagResponseValidators;
 
 export function tagOperationDefinition(operationId: unknown): TagOperationDefinition {
   const parsed = OperationIdSchema.safeParse(operationId);
@@ -366,8 +344,6 @@ export function tagOperationDefinition(operationId: unknown): TagOperationDefini
     throw new TypeError(`tags operation is not defined: ${parsed.data}`);
   return definition;
 }
-
-export const tagsOperationDefinition = tagOperationDefinition;
 
 function expectedRisk(operationId: OperationId): {
   readonly method: 'GET' | 'POST';
@@ -442,8 +418,6 @@ export function composeTagOperation(
   };
 }
 
-export const composeTagsOperation = composeTagOperation;
-
 export function composeTagsRegistry(
   registry: Registry,
   overlayInput: unknown = tagsOverlayProjection,
@@ -458,11 +432,8 @@ export function composeTagsRegistry(
   return { ...registry, operations };
 }
 
-export const composeTagRegistry = composeTagsRegistry;
-
 export const tagsMutationFieldExtractors: Readonly<Record<string, MutationFieldExtractor>> =
   Object.freeze({ [tagsCreateId]: collectBodyMutatedFieldPaths });
-export const tagMutationFieldExtractors = tagsMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors = tagsMutationFieldExtractors;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -603,7 +574,6 @@ export const tagsReadRetryPolicy: RetryPolicy = Object.freeze(
     honorRetryAfter: true,
   }),
 );
-export const tagReadRetryPolicy = tagsReadRetryPolicy;
 
 export function compileTagsRequest(
   operationId: unknown,
@@ -647,8 +617,6 @@ export function compileTagsRequest(
     ...(identity.method === 'GET' ? { retryPolicy: tagsReadRetryPolicy } : {}),
   };
 }
-
-export const compileTagRequest = compileTagsRequest;
 
 function jsonMediaType(mediaType: string | null | undefined): boolean {
   if (mediaType === null || mediaType === undefined) return false;
@@ -860,8 +828,6 @@ export function parseTagsResponse(
   return successResult(definition.id, parsed.data);
 }
 
-export const parseTagResponse = parseTagsResponse;
-
 export function createTagsWorkflowHandlers(
   transport: ExecutorTransport,
   _options?: TagHandlerOptions,
@@ -929,14 +895,11 @@ export function createTagsWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createTagWorkflowHandlers = createTagsWorkflowHandlers;
-
 export type TagsComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: TagsWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type TagComposition = TagsComposition;
 
 export function composeTags(
   registry: Registry,
@@ -952,6 +915,4 @@ export function composeTags(
   });
 }
 
-export const composeTag = composeTags;
-export const composeTagsOperations = composeTags;
 export const tagsNormalizedOverlay = defaultOverlay;

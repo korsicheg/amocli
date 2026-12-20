@@ -70,16 +70,7 @@ export {
   noteTypeKeys,
 };
 
-export const EntityNotesByParent_listByParent = entityNotesByParentListId;
-export const EntityNotesByParent_getByParentId = entityNotesByParentGetByParentIdId;
-export const EntityNotesByParent_updateByParent = entityNotesByParentUpdateId;
-export const EntityNotesByParent_updateByParentId = entityNotesByParentUpdateByParentIdId;
-export const EntityNotesByParent_createByParent = entityNotesByParentCreateId;
-export const noteByParentOperationIds = entityNotesByParentOperationIds;
-
 export const NOTES_BY_PARENT_BATCH_MAX = 50;
-export const DEFAULT_NOTES_BY_PARENT_BATCH_MAX = NOTES_BY_PARENT_BATCH_MAX;
-export const PROJECT_NOTES_BY_PARENT_BATCH_MAX = NOTES_BY_PARENT_BATCH_MAX;
 
 const MAX_SAFE_ID = Number.MAX_SAFE_INTEGER;
 const MAX_FILTER_IDS = 50;
@@ -259,7 +250,6 @@ export type NoteByParentOperationDefinition = {
   readonly response: RegistryResponseProjection;
 };
 
-export type EntityNotesByParentOperationDefinition = NoteByParentOperationDefinition;
 export type NoteByParentResponseValidator = (value: unknown) => ValidationResult;
 export type NoteByParentCreateResponseCorrelation = {
   readonly count: number;
@@ -268,7 +258,6 @@ export type NoteByParentCreateResponseCorrelation = {
 export type NoteByParentResponseCorrelation =
   readonly string[] | NoteByParentCreateResponseCorrelation;
 export type NoteByParentWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type EntityNotesByParentWorkflowHandlers = NoteByParentWorkflowHandlers;
 
 const readRetryPolicy: RetryPolicy = Object.freeze(
   RetryPolicySchema.parse({
@@ -474,8 +463,6 @@ export function normalizeNoteByParentOverlay(
   return normalized;
 }
 
-export const normalizeEntityNotesByParentOverlay = normalizeNoteByParentOverlay;
-
 const defaultOverlay = normalizeNoteByParentOverlay();
 const definitions = definitionsForOverlay(defaultOverlay);
 
@@ -488,8 +475,6 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const noteByParentOperationDefinitions = keyed(definitions);
-export const entityNotesByParentOperationDefinitions = noteByParentOperationDefinitions;
-export const noteOperationDefinitions = noteByParentOperationDefinitions;
 
 const argumentSchemas: Record<string, JsonSchema> = {};
 const responseValidators: Record<string, NoteByParentResponseValidator> = {};
@@ -499,9 +484,7 @@ for (const definition of definitions) {
     validateJsonValue(value, definition.response.schema);
 }
 export const noteByParentArgumentSchemas = Object.freeze(argumentSchemas);
-export const entityNotesByParentArgumentSchemas = noteByParentArgumentSchemas;
 export const noteByParentResponseValidators = Object.freeze(responseValidators);
-export const entityNotesByParentResponseValidators = noteByParentResponseValidators;
 
 export function noteByParentOperationDefinition(
   operationId: unknown,
@@ -513,7 +496,6 @@ export function noteByParentOperationDefinition(
     throw new TypeError(`note-by-parent operation is not defined: ${parsed.data}`);
   return definition;
 }
-export const entityNotesByParentOperationDefinition = noteByParentOperationDefinition;
 
 function definitionForComposedOperation(
   definition: NoteByParentOperationDefinition,
@@ -585,7 +567,6 @@ export function composeNoteByParentRegistry(
   }
   return { ...registry, operations };
 }
-export const composeEntityNotesByParentRegistry = composeNoteByParentRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -796,8 +777,6 @@ export function compileNoteByParentRequest(
   };
 }
 
-export const compileEntityNotesByParentRequest = compileNoteByParentRequest;
-
 function jsonMediaType(mediaType: string | null | undefined): boolean {
   if (mediaType === null || mediaType === undefined) return false;
   const value = mediaType.toLowerCase().split(';', 1)[0] ?? '';
@@ -936,15 +915,14 @@ function assertCreateResponseCorrelation(
   });
 }
 
-function assertLegacyResponseCorrelation(
+function assertUpdateResponseCorrelation(
   notes: readonly Record<string, unknown>[],
   expected: readonly string[],
-  identity: 'request_id' | 'id',
 ): void {
   if (notes.length !== expected.length) {
     throw new Error('note response does not represent every submitted item');
   }
-  const actual = notes.map((item) => item[identity]);
+  const actual = notes.map((item) => item['id']);
   if (actual.some((item) => typeof item !== 'number' && typeof item !== 'string')) {
     throw new Error('note response correlation is missing');
   }
@@ -966,10 +944,10 @@ function assertResponseCorrelation(
     assertCreateResponseCorrelation(notes, expected);
     return;
   }
-  if (isCreateResponseCorrelation(expected)) {
+  if (byRequestId || isCreateResponseCorrelation(expected)) {
     throw new Error('note response correlation is invalid for this operation');
   }
-  assertLegacyResponseCorrelation(notes, expected, byRequestId ? 'request_id' : 'id');
+  assertUpdateResponseCorrelation(notes, expected);
 }
 
 export function parseNoteByParentResponse(
@@ -1050,17 +1028,11 @@ export function parseNoteByParentResponse(
   return successResult(definition.id, parsed.data);
 }
 
-export const parseEntityNotesByParentResponse = parseNoteByParentResponse;
-
 function validatedMaxBatchSize(value: number | undefined): number {
-  const maximum = value ?? DEFAULT_NOTES_BY_PARENT_BATCH_MAX;
-  if (
-    !Number.isSafeInteger(maximum) ||
-    maximum < 1 ||
-    maximum > PROJECT_NOTES_BY_PARENT_BATCH_MAX
-  ) {
+  const maximum = value ?? NOTES_BY_PARENT_BATCH_MAX;
+  if (!Number.isSafeInteger(maximum) || maximum < 1 || maximum > NOTES_BY_PARENT_BATCH_MAX) {
     throw new TypeError(
-      `note-by-parent batch max must be between 1 and ${PROJECT_NOTES_BY_PARENT_BATCH_MAX}`,
+      `note-by-parent batch max must be between 1 and ${NOTES_BY_PARENT_BATCH_MAX}`,
     );
   }
   return maximum;
@@ -1149,8 +1121,6 @@ export function createNoteByParentWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createEntityNotesByParentWorkflowHandlers = createNoteByParentWorkflowHandlers;
-
 const NOTE_CONTROL_FIELDS = new Set([
   'note_type',
   'request_id',
@@ -1208,15 +1178,12 @@ export function extractNoteMutationFieldPaths(argumentsValue: unknown): readonly
   return normalizeMutatedFieldPaths([...fields]);
 }
 
-export const collectNoteMutationFieldPaths = extractNoteMutationFieldPaths;
-
 export const noteByParentMutationFieldExtractors: Readonly<Record<string, MutationFieldExtractor>> =
   Object.freeze({
     [entityNotesByParentUpdateId]: extractNoteMutationFieldPaths,
     [entityNotesByParentUpdateByParentIdId]: extractNoteMutationFieldPaths,
     [entityNotesByParentCreateId]: extractNoteMutationFieldPaths,
   });
-export const entityNotesByParentMutationFieldExtractors = noteByParentMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors = noteByParentMutationFieldExtractors;
 
 export type NoteByParentComposition = {
@@ -1224,7 +1191,6 @@ export type NoteByParentComposition = {
   readonly customWorkflowHandlers: NoteByParentWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type EntityNotesByParentComposition = NoteByParentComposition;
 
 export function composeNoteByParent(
   registry: Registry,
@@ -1244,8 +1210,6 @@ export function composeNoteByParent(
   });
 }
 
-export const composeEntityNotesByParent = composeNoteByParent;
-export const composeEntityNotesByParentOperations = composeNoteByParent;
 export const noteByParentOverlayOperations = entityNotesByParentOverlayOperations;
 
 export const noteByParentSchemas = Object.freeze({

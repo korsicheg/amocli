@@ -40,15 +40,11 @@ import {
   WEBHOOK_MAX_EVENTS,
   WEBHOOK_MAX_SORT,
   WEBHOOK_MIN_SORT,
-  webhookEventKeys,
-  webhookEvents,
-  webhookOverlayProjection,
   webhookOverlayOperations,
   webhookOperationIds,
   webhooksDestinationSchema,
   webhooksListFilterSchema,
   webhooksListId,
-  webhooksOperationIds,
   webhooksOverlayProjection,
   webhooksSettingsSchema,
   webhooksSubscribeId,
@@ -56,12 +52,6 @@ import {
   webhookUnsubscribeBodySchema,
   webhooksUnsubscribeBodySchema,
   webhooksUnsubscribeId,
-  webhookListId,
-  webhookSubscribeId,
-  webhookUnsubscribeId,
-  Webhooks_list,
-  Webhooks_subscribe,
-  Webhooks_unsubscribe,
 } from './overlay.js';
 
 export {
@@ -70,15 +60,11 @@ export {
   WEBHOOK_MAX_EVENTS,
   WEBHOOK_MAX_SORT,
   WEBHOOK_MIN_SORT,
-  webhookEventKeys,
-  webhookEvents,
-  webhookOverlayProjection,
   webhookOverlayOperations,
   webhookOperationIds,
   webhooksDestinationSchema,
   webhooksListFilterSchema,
   webhooksListId,
-  webhooksOperationIds,
   webhooksOverlayProjection,
   webhooksSettingsSchema,
   webhooksSubscribeId,
@@ -86,12 +72,6 @@ export {
   webhookUnsubscribeBodySchema,
   webhooksUnsubscribeBodySchema,
   webhooksUnsubscribeId,
-  webhookListId,
-  webhookSubscribeId,
-  webhookUnsubscribeId,
-  Webhooks_list,
-  Webhooks_subscribe,
-  Webhooks_unsubscribe,
 };
 export type { WebhookEvent } from './overlay.js';
 
@@ -213,10 +193,8 @@ export type WebhookOperationDefinition = {
   readonly response: RegistryResponseProjection;
   readonly risk: RiskClassification;
 };
-export type WebhooksOperationDefinition = WebhookOperationDefinition;
 export type WebhookResponseValidator = (value: unknown) => ValidationResult;
 export type WebhookWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type WebhooksWorkflowHandlers = WebhookWorkflowHandlers;
 
 export type WebhookHandlerOptions = {
   readonly allowedCallbackOrigins?: readonly string[];
@@ -314,14 +292,12 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const webhookOperationDefinitions = keyed(definitions);
-export const webhooksOperationDefinitions = webhookOperationDefinitions;
 
 export const webhookArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const webhooksArgumentSchemas = webhookArgumentSchemas;
 
 export const webhookResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -331,14 +307,12 @@ export const webhookResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, WebhookResponseValidator>>;
-export const webhooksResponseValidators = webhookResponseValidators;
 
 export const webhookMutationFieldExtractors: Readonly<Record<string, MutationFieldExtractor>> =
   Object.freeze({
     [webhooksSubscribeId]: collectBodyMutatedFieldPaths,
     [webhooksUnsubscribeId]: collectBodyMutatedFieldPaths,
   });
-export const webhooksMutationFieldExtractors = webhookMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors = webhookMutationFieldExtractors;
 
 export function webhookOperationDefinition(operationId: unknown): WebhookOperationDefinition {
@@ -350,8 +324,6 @@ export function webhookOperationDefinition(operationId: unknown): WebhookOperati
   }
   return definition;
 }
-
-export const webhooksOperationDefinition = webhookOperationDefinition;
 
 function definitionPath(definition: WebhookOperationDefinition): string {
   return operationIdentityFromId(definition.id).path;
@@ -387,8 +359,6 @@ export function normalizeWebhookOverlay(
   }
   return normalized;
 }
-
-export const normalizeWebhooksOverlay = normalizeWebhookOverlay;
 
 function definitionWithOverlay(
   definition: WebhookOperationDefinition,
@@ -459,8 +429,6 @@ export function composeWebhooksRegistry(
   }
   return { ...registry, operations };
 }
-
-export const composeWebhookRegistry = composeWebhooksRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -980,14 +948,11 @@ export function createWebhookWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createWebhooksWorkflowHandlers = createWebhookWorkflowHandlers;
-
 export type WebhookComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: WebhookWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type WebhooksComposition = WebhookComposition;
 
 export function composeWebhooks(
   registry: Registry,
@@ -1002,5 +967,3 @@ export function composeWebhooks(
     mutationFieldExtractors: webhookMutationFieldExtractors,
   });
 }
-
-export const composeWebhook = composeWebhooks;

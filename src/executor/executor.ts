@@ -2165,9 +2165,6 @@ export async function executeOperationBatch(
   return createOperationExecutor(options).executeBatch(request);
 }
 
-export { OperationExecutorService as OperationExecutor };
-export const createExecutor = createOperationExecutor;
-
 export type {
   CustomWorkflowExecution,
   CustomWorkflowHandler,

@@ -14,7 +14,6 @@ import {
   entityNotesByParentCreateId,
   entityNotesByParentGetByParentIdId,
   entityNotesByParentListId,
-  entityNotesByParentOperationDefinitions,
   entityNotesByParentOperationIds,
   entityNotesByParentUpdateByParentIdId,
   entityNotesByParentUpdateId,
@@ -78,14 +77,13 @@ describe('parent-scoped note definitions', () => {
       'extended_service_message',
       'attachment',
     ]);
-    expect(Object.keys(entityNotesByParentOperationDefinitions)).toEqual([
+    expect(Object.keys(noteByParentOperationDefinitions)).toEqual([
       entityNotesByParentListId,
       entityNotesByParentGetByParentIdId,
       entityNotesByParentUpdateId,
       entityNotesByParentUpdateByParentIdId,
       entityNotesByParentCreateId,
     ]);
-    expect(noteByParentOperationDefinitions).toBe(entityNotesByParentOperationDefinitions);
     expect(normalizeNoteByParentOverlay()).toEqual(
       normalizeOverlay(overlay, 't13c-notes-by-parent'),
     );
@@ -588,7 +586,7 @@ describe('parent-scoped note definitions', () => {
       parseNoteByParentResponse(
         entityNotesByParentCreateId,
         response({ _embedded: { notes: [{ id: 201, request_id: 'one' }] } }),
-        ['one'],
+        { count: 1, requestIds: ['one'] },
       ),
     ).toMatchObject({ outcome: 'success' });
     expect(
@@ -786,7 +784,7 @@ describe('parent-scoped note definitions', () => {
       request: () => Promise.reject(new Error('unused')),
     });
     expect(Object.keys(handlers).sort()).toEqual(
-      Object.keys(entityNotesByParentOperationDefinitions).sort(),
+      Object.keys(noteByParentOperationDefinitions).sort(),
     );
   });
 });

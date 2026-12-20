@@ -10,8 +10,8 @@ import {
   productSettingsOperationDefinitions,
   productSettingsOperationIds,
   productSettingsOverlayProjection,
-  Products_settings,
-  Products_updateSettings,
+  productsSettingsId,
+  productsUpdateSettingsId,
 } from '../../../../src/operations/catalogs/product-settings/index.js';
 import { generatedRegistry } from '../../../../src/registry/generated/registry.js';
 import { normalizeOverlay } from '../../../../src/registry/overlay.js';
@@ -61,7 +61,7 @@ describe('product-settings descriptor', () => {
       }),
     });
     expect(Object.keys(productSettingsOperationDefinitions).sort()).toEqual(
-      [Products_settings, Products_updateSettings].sort(),
+      [productsSettingsId, productsUpdateSettingsId].sort(),
     );
     expect(productSettingsOverlayProjection).toEqual(overlay);
     expect(normalizeOverlay(overlay, 't15c-product-settings').operations).toEqual(
@@ -69,9 +69,9 @@ describe('product-settings descriptor', () => {
     );
     expect(overlay.source_metadata.evidence).toEqual(productSettingsEvidence);
     expect(Object.keys(overlay.operations).sort()).toEqual(
-      [Products_settings, Products_updateSettings].sort(),
+      [productsSettingsId, productsUpdateSettingsId].sort(),
     );
-    for (const operationId of [Products_settings, Products_updateSettings]) {
+    for (const operationId of [productsSettingsId, productsUpdateSettingsId]) {
       const operation = composed.operations[operationId];
       expect(operation).toBeDefined();
       expect(operation).toMatchObject({
@@ -98,55 +98,15 @@ describe('product-settings descriptor', () => {
     }
   });
 
-  it('discovers and describes the descriptor without adding a callable payload', async () => {
-    const searched = await runCli(['operations', 'search', 'product-settings'], {
-      registry: composed,
+  it('does not expose unresolved product settings as callable resources', () => {
+    const root = runCli(['--help', '--json']);
+    const commands = jsonObject(root.stdout)['commands'] as { name: string }[];
+    expect(commands.map(({ name }) => name)).not.toContain('product-settings');
+    expect(composed.operations[productsUpdateSettingsId]).toMatchObject({
+      dispatchable: false,
+      request: { parameters: [], body: null },
+      response: null,
     });
-    expect(searched.exitCode).toBe(0);
-    const searchOutput = jsonObject(searched.stdout);
-    expect(searchOutput).toMatchObject({ command: 'operations.search', count: 2 });
-    expect(searchOutput['operations']).toEqual([
-      {
-        availability: 'documented',
-        family: 'product-settings',
-        id: Products_settings,
-        implementation: 'descriptor',
-        method: 'GET',
-        path: '/api/v4/catalogs/products/settings',
-        scope: 'included',
-        title: 'Get product settings.',
-      },
-      {
-        availability: 'documented',
-        family: 'product-settings',
-        id: Products_updateSettings,
-        implementation: 'descriptor',
-        method: 'PATCH',
-        path: '/api/v4/catalogs/products/settings',
-        scope: 'included',
-        title: 'Update product settings.',
-      },
-    ]);
-
-    const described = await runCli(['operations', 'describe', Products_updateSettings], {
-      registry: composed,
-    });
-    expect(described.exitCode).toBe(0);
-    const describeOutput = jsonObject(described.stdout);
-    expect(describeOutput).toMatchObject({
-      command: 'operations.describe',
-      operation: {
-        id: Products_updateSettings,
-        dispatchable: false,
-        metadata: {
-          implementation: 'descriptor',
-          verification: 'schema-tested',
-        },
-        request: { parameters: [], body: null },
-        response: null,
-      },
-    });
-    expect(describeOutput).not.toHaveProperty('operation.request.body.schema');
   });
 
   it('rejects unavailable descriptors before transport', async () => {
@@ -164,7 +124,7 @@ describe('product-settings descriptor', () => {
     });
 
     const unauthorized = await unauthorizedExecutor.execute({
-      operationId: Products_settings,
+      operationId: productsSettingsId,
       arguments: {},
     });
     expect(unauthorized).toMatchObject({
@@ -181,7 +141,7 @@ describe('product-settings descriptor', () => {
       transport,
     });
     const confirmation = await confirmationExecutor.execute({
-      operationId: Products_updateSettings,
+      operationId: productsUpdateSettingsId,
       arguments: {},
     });
     expect(confirmation).toMatchObject({
@@ -208,9 +168,9 @@ describe('product-settings descriptor', () => {
       transport,
     });
 
-    const read = await executor.execute({ operationId: Products_settings, arguments: {} });
+    const read = await executor.execute({ operationId: productsSettingsId, arguments: {} });
     const update = await executor.execute({
-      operationId: Products_updateSettings,
+      operationId: productsUpdateSettingsId,
       confirmationProvided: true,
       arguments: {},
     });

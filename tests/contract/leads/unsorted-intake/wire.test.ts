@@ -3,9 +3,9 @@ import { createSingleAccountConfig } from '../../../../src/account/index.js';
 import type { ExecutorTransport } from '../../../../src/executor/types.js';
 import {
   composeUnsortedIntake,
-  compileUnsortedRequest,
+  compileUnsortedIntakeRequest,
   createUnsortedIntakeWorkflowHandlers,
-  parseUnsortedResponse,
+  parseUnsortedIntakeResponse,
   unsortedAddId,
   unsortedCreateFormsId,
   unsortedGetId,
@@ -96,7 +96,7 @@ function captureTransport(
 
 describe('unsorted intake wire workflows', () => {
   it('emits exact read filters, pagination, retry policy, and no write retry', () => {
-    const list = compileUnsortedRequest(
+    const list = compileUnsortedIntakeRequest(
       unsortedGetId,
       {
         filter: {
@@ -128,7 +128,7 @@ describe('unsorted intake wire workflows', () => {
       retryableEffects: ['read'],
     });
 
-    const summary = compileUnsortedRequest(
+    const summary = compileUnsortedIntakeRequest(
       unsortedSummaryId,
       { filter: { created_at: { from: 100, to: 200 }, pipeline_id: 42 } },
       account.identity.accountId,
@@ -138,7 +138,7 @@ describe('unsorted intake wire workflows', () => {
       'filter%5Bcreated_at%5D%5Bfrom%5D=100&filter%5Bcreated_at%5D%5Bto%5D=200&filter%5Bpipeline_id%5D=42',
     );
 
-    const add = compileUnsortedRequest(
+    const add = compileUnsortedIntakeRequest(
       unsortedAddId,
       { category: 'sip', body: sipBody },
       account.identity.accountId,
@@ -153,7 +153,7 @@ describe('unsorted intake wire workflows', () => {
     });
     expect(add.retryPolicy).toBeUndefined();
 
-    const forms = compileUnsortedRequest(
+    const forms = compileUnsortedIntakeRequest(
       unsortedCreateFormsId,
       { body: formBody },
       account.identity.accountId,
@@ -222,7 +222,7 @@ describe('unsorted intake wire workflows', () => {
   });
 
   it('rejects response correlation failures and preserves known errors', () => {
-    const mismatch = parseUnsortedResponse(
+    const mismatch = parseUnsortedIntakeResponse(
       unsortedCreateFormsId,
       response({ _embedded: { unsorted: [{ request_id: 'wrong' }] } }),
       ['expected'],
@@ -232,7 +232,7 @@ describe('unsorted intake wire workflows', () => {
       error: { code: 'UPSTREAM_FAILURE', details: { reason: 'response-request-id-unknown' } },
     });
 
-    const duplicate = parseUnsortedResponse(
+    const duplicate = parseUnsortedIntakeResponse(
       unsortedCreateFormsId,
       response({
         _embedded: {
@@ -246,27 +246,31 @@ describe('unsorted intake wire workflows', () => {
       error: { code: 'UPSTREAM_FAILURE', details: { reason: 'response-request-id-duplicate' } },
     });
 
-    expect(parseUnsortedResponse(unsortedGetId, response({ title: 'bad' }, 400))).toMatchObject({
+    expect(
+      parseUnsortedIntakeResponse(unsortedGetId, response({ title: 'bad' }, 400)),
+    ).toMatchObject({
       outcome: 'error',
       error: { code: 'VALIDATION_ERROR', retryability: 'never', status: 400 },
     });
-    expect(parseUnsortedResponse(unsortedGetId, response({ title: 'busy' }, 429))).toMatchObject({
+    expect(
+      parseUnsortedIntakeResponse(unsortedGetId, response({ title: 'busy' }, 429)),
+    ).toMatchObject({
       outcome: 'error',
       error: { code: 'THROTTLED', retryability: 'safe', status: 429 },
     });
     expect(
-      parseUnsortedResponse(unsortedCreateFormsId, response({ title: 'busy' }, 408)),
+      parseUnsortedIntakeResponse(unsortedCreateFormsId, response({ title: 'busy' }, 408)),
     ).toMatchObject({
       outcome: 'error',
       error: { code: 'TIMEOUT', retryability: 'after-reconciliation', status: 408 },
     });
     expect(
-      parseUnsortedResponse(unsortedCreateFormsId, response({ title: 'busy' }, 429)),
+      parseUnsortedIntakeResponse(unsortedCreateFormsId, response({ title: 'busy' }, 429)),
     ).toMatchObject({
       outcome: 'error',
       error: { code: 'THROTTLED', retryability: 'never', status: 429 },
     });
-    expect(parseUnsortedResponse(unsortedCreateFormsId, emptyResponse())).toMatchObject({
+    expect(parseUnsortedIntakeResponse(unsortedCreateFormsId, emptyResponse())).toMatchObject({
       outcome: 'error',
       error: { code: 'UNKNOWN_OUTCOME', retryability: 'after-reconciliation', status: 204 },
     });

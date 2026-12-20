@@ -19,29 +19,6 @@ describe('CLI contract', () => {
       expect(result.exitCode).toBe(2);
       expect(Buffer.byteLength(result.stderr ?? '')).toBeLessThan(2048);
     }
-    for (const args of [
-      ['ops', '--help'],
-      ['ops', 'list', '--help'],
-      ['ops', 'search', '--help'],
-    ]) {
-      expect(runCli(args).exitCode).toBe(0);
-    }
-  });
-
-  it('shows the short name and canonical ID for either form of operation help', () => {
-    const id = '["amocrm","crm","GET","/api/v4/leads/{id}"]';
-    for (const prefix of [
-      ['call'],
-      ['schema'],
-      ['operations', 'describe'],
-      ['operations', 'schema'],
-    ]) {
-      const help = runCli([...prefix, 'leads.get', '--help']);
-      expect(help.exitCode).toBe(0);
-      expect(help.stdout).toContain(`Operation: ${id}`);
-      expect(help.stdout).toContain('Short name: leads.get');
-      expect(help).toEqual(runCli([...prefix, id, '--help']));
-    }
   });
 
   it('shows contextual help before input and runtime initialization', async () => {
@@ -60,16 +37,16 @@ describe('CLI contract', () => {
       },
     };
     for (const args of [
-      ['call', '--stdin', '--help'],
-      ['operations', 'list', '--help'],
-      ['operations', '-h'],
-      ['operations', 'search', '-h'],
+      ['leads', 'get', '--stdin', '--help'],
+      ['leads', 'list', '--help'],
+      ['leads', '-h'],
+      ['leads', 'search', '-h'],
     ]) {
       const result = await runCli(args, options);
       expect(result.exitCode).toBe(0);
       expect(result.stdout).toContain('Usage: amocli');
     }
-    const search = await runCli(['operations', 'search', '--help'], options);
+    const search = await runCli(['leads', 'search', '--help'], options);
     expect(search.stdout).toContain('--query');
     expect(search.stdout).toContain('<query>');
     expect(touched).toBe(false);
@@ -77,7 +54,7 @@ describe('CLI contract', () => {
 
   it('suggests a unique command correction without executing it', async () => {
     let started = false;
-    const result = await runCli(['operations', 'serch'], {
+    const result = await runCli(['leads', 'serch'], {
       runtimeFactory: () => {
         started = true;
         throw new Error('unexpected runtime');
@@ -86,7 +63,7 @@ describe('CLI contract', () => {
     expect(result.exitCode).toBe(2);
     expect(result.stderr).toContain('Did you mean search?');
     expect(started).toBe(false);
-    expect(runCli(['operations', 'sarch', '--help']).stderr).toContain('Did you mean search?');
+    expect(runCli(['leads', 'sarch', '--help']).stderr).toContain('Did you mean search?');
   });
 
   it('supports version offline', () => {
@@ -94,7 +71,7 @@ describe('CLI contract', () => {
   });
 
   it('supports status offline', () => {
-    const result = runCli(['--status']);
+    const result = runCli(['status']);
 
     expect(result.exitCode).toBe(0);
     expect(JSON.parse(result.stdout ?? '')).toMatchObject({
@@ -128,16 +105,11 @@ describe('CLI contract', () => {
   });
 
   it('rejects duplicate options including aliases', () => {
-    expect(runCli(['--status', '--status']).stderr).toContain('Duplicate option: --status');
     expect(runCli(['--help', '-h']).stderr).toContain('Duplicate option: --help');
   });
 
   it('rejects positionals regardless of their position', () => {
-    const leading = runCli(['extra', '--status']);
-    const trailing = runCli(['--status', 'extra']);
-
-    expect(leading).toEqual(trailing);
-    expect(leading.stderr).toContain('Unexpected arguments: extra');
+    expect(runCli(['status', 'extra']).exitCode).toBe(2);
   });
 
   it('rejects unknown options', () => {

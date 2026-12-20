@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { createSingleAccountConfig } from '../../../../src/account/index.js';
 import {
-  Widgets_getByCode,
-  Widgets_install,
-  Widgets_list,
-  Widgets_uninstall,
+  widgetsGetByCodeId,
+  widgetsInstallId,
+  widgetsListId,
+  widgetsUninstallId,
   composeWidgets,
   compileWidgetsRequest,
   createWidgetsWorkflowHandlers,
@@ -38,7 +38,7 @@ function response(
 describe('widget wire workflows', () => {
   it('emits exact list, get, install, and uninstall requests without mutation retries', () => {
     const list = compileWidgetsRequest(
-      Widgets_list,
+      widgetsListId,
       { page: 2, limit: 25 },
       account.identity.accountId,
       signal,
@@ -53,7 +53,7 @@ describe('widget wire workflows', () => {
     expect(list.retryPolicy).toMatchObject({ mode: 'safe-only', maxAttempts: 3 });
 
     const get = compileWidgetsRequest(
-      Widgets_getByCode,
+      widgetsGetByCodeId,
       { widget_code: 'demo_widget' },
       account.identity.accountId,
       signal,
@@ -70,7 +70,7 @@ describe('widget wire workflows', () => {
     });
 
     const install = compileWidgetsRequest(
-      Widgets_install,
+      widgetsInstallId,
       { widget_code: 'demo_widget', body: { settings: { enabled: true }, version: '1' } },
       account.identity.accountId,
       signal,
@@ -85,7 +85,7 @@ describe('widget wire workflows', () => {
     expect(install.retryPolicy).toBeUndefined();
 
     const uninstall = compileWidgetsRequest(
-      Widgets_uninstall,
+      widgetsUninstallId,
       { widget_code: 'demo_widget' },
       account.identity.accountId,
       signal,
@@ -102,100 +102,100 @@ describe('widget wire workflows', () => {
 
   it('preserves HAL-shaped JSON and maps statuses and mutation response failures', () => {
     const listValue = { _embedded: { widgets: [{ code: 'demo_widget', id: 7 }] }, _links: {} };
-    expect(parseWidgetsResponse(Widgets_list, response(listValue))).toMatchObject({
+    expect(parseWidgetsResponse(widgetsListId, response(listValue))).toMatchObject({
       outcome: 'success',
       value: listValue,
     });
     expect(
-      parseWidgetsResponse(Widgets_getByCode, response({ code: 'demo_widget' }), 'demo_widget'),
+      parseWidgetsResponse(widgetsGetByCodeId, response({ code: 'demo_widget' }), 'demo_widget'),
     ).toMatchObject({ outcome: 'success' });
     expect(
       parseWidgetsResponse(
-        Widgets_install,
+        widgetsInstallId,
         response({ code: 'demo_widget', settings: { enabled: true } }),
         { expectedWidgetCode: 'demo_widget' },
       ),
     ).toMatchObject({ outcome: 'success' });
     expect(
-      parseWidgetsResponse(Widgets_uninstall, response({ _embedded: {}, _links: {} })),
+      parseWidgetsResponse(widgetsUninstallId, response({ _embedded: {}, _links: {} })),
     ).toMatchObject({
       outcome: 'success',
     });
-    expect(parseWidgetsResponse(Widgets_uninstall, response(undefined, 204))).toMatchObject({
+    expect(parseWidgetsResponse(widgetsUninstallId, response(undefined, 204))).toMatchObject({
       outcome: 'error',
       error: { code: 'UNKNOWN_OUTCOME', retryability: 'after-reconciliation' },
     });
-    expect(parseWidgetsResponse(Widgets_list, response(undefined))).toMatchObject({
+    expect(parseWidgetsResponse(widgetsListId, response(undefined))).toMatchObject({
       outcome: 'error',
       error: { code: 'UPSTREAM_FAILURE', retryability: 'never' },
     });
-    expect(parseWidgetsResponse(Widgets_list, response({}, 204))).toMatchObject({
+    expect(parseWidgetsResponse(widgetsListId, response({}, 204))).toMatchObject({
       outcome: 'error',
       error: { code: 'UPSTREAM_FAILURE', retryability: 'never' },
     });
-    expect(parseWidgetsResponse(Widgets_getByCode, response(undefined))).toMatchObject({
+    expect(parseWidgetsResponse(widgetsGetByCodeId, response(undefined))).toMatchObject({
       outcome: 'error',
       error: { code: 'UPSTREAM_FAILURE', retryability: 'never' },
     });
-    expect(parseWidgetsResponse(Widgets_getByCode, response({}, 201))).toMatchObject({
+    expect(parseWidgetsResponse(widgetsGetByCodeId, response({}, 201))).toMatchObject({
       outcome: 'error',
       error: { code: 'UPSTREAM_FAILURE', retryability: 'never' },
     });
-    expect(parseWidgetsResponse(Widgets_install, response(undefined))).toMatchObject({
+    expect(parseWidgetsResponse(widgetsInstallId, response(undefined))).toMatchObject({
       outcome: 'error',
       error: { code: 'UNKNOWN_OUTCOME', retryability: 'after-reconciliation' },
     });
-    expect(parseWidgetsResponse(Widgets_install, response({}, 201))).toMatchObject({
+    expect(parseWidgetsResponse(widgetsInstallId, response({}, 201))).toMatchObject({
       outcome: 'error',
       error: { code: 'UNKNOWN_OUTCOME', retryability: 'after-reconciliation' },
     });
-    expect(parseWidgetsResponse(Widgets_install, response({}, 204))).toMatchObject({
+    expect(parseWidgetsResponse(widgetsInstallId, response({}, 204))).toMatchObject({
       outcome: 'error',
       error: { code: 'UNKNOWN_OUTCOME', retryability: 'after-reconciliation' },
     });
-    expect(parseWidgetsResponse(Widgets_uninstall, response(undefined))).toMatchObject({
+    expect(parseWidgetsResponse(widgetsUninstallId, response(undefined))).toMatchObject({
       outcome: 'error',
       error: { code: 'UNKNOWN_OUTCOME' },
     });
-    expect(parseWidgetsResponse(Widgets_uninstall, response({}, 201))).toMatchObject({
+    expect(parseWidgetsResponse(widgetsUninstallId, response({}, 201))).toMatchObject({
       outcome: 'error',
       error: { code: 'UNKNOWN_OUTCOME', retryability: 'after-reconciliation' },
     });
-    expect(parseWidgetsResponse(Widgets_uninstall, response({}, 500))).toMatchObject({
+    expect(parseWidgetsResponse(widgetsUninstallId, response({}, 500))).toMatchObject({
       outcome: 'error',
       error: { code: 'UNKNOWN_OUTCOME', status: 500, retryability: 'after-reconciliation' },
     });
-    expect(parseWidgetsResponse(Widgets_list, response({ error: 'invalid' }, 422))).toMatchObject({
+    expect(parseWidgetsResponse(widgetsListId, response({ error: 'invalid' }, 422))).toMatchObject({
       outcome: 'error',
       error: { code: 'VALIDATION_ERROR', status: 422, retryability: 'never' },
     });
-    expect(parseWidgetsResponse(Widgets_list, response({ error: 'busy' }, 429))).toMatchObject({
+    expect(parseWidgetsResponse(widgetsListId, response({ error: 'busy' }, 429))).toMatchObject({
       outcome: 'error',
       error: { code: 'THROTTLED', status: 429, retryability: 'safe' },
     });
-    expect(parseWidgetsResponse(Widgets_list, response({ error: 'busy' }, 408))).toMatchObject({
+    expect(parseWidgetsResponse(widgetsListId, response({ error: 'busy' }, 408))).toMatchObject({
       outcome: 'error',
       error: { code: 'TIMEOUT', status: 408, retryability: 'safe' },
     });
-    expect(parseWidgetsResponse(Widgets_install, response({ error: 'busy' }, 408))).toMatchObject({
+    expect(parseWidgetsResponse(widgetsInstallId, response({ error: 'busy' }, 408))).toMatchObject({
       outcome: 'error',
       error: { code: 'UNKNOWN_OUTCOME', status: 408, retryability: 'after-reconciliation' },
     });
-    expect(parseWidgetsResponse(Widgets_uninstall, response({ error: 'busy' }, 408))).toMatchObject(
-      {
-        outcome: 'error',
-        error: { code: 'UNKNOWN_OUTCOME', status: 408, retryability: 'after-reconciliation' },
-      },
-    );
     expect(
-      parseWidgetsResponse(Widgets_install, response({ code: 'other_widget' }), {
+      parseWidgetsResponse(widgetsUninstallId, response({ error: 'busy' }, 408)),
+    ).toMatchObject({
+      outcome: 'error',
+      error: { code: 'UNKNOWN_OUTCOME', status: 408, retryability: 'after-reconciliation' },
+    });
+    expect(
+      parseWidgetsResponse(widgetsInstallId, response({ code: 'other_widget' }), {
         expectedWidgetCode: 'demo_widget',
       }),
     ).toMatchObject({
       outcome: 'error',
       error: { code: 'UNKNOWN_OUTCOME', retryability: 'after-reconciliation' },
     });
-    expect(parseWidgetsResponse(Widgets_list, response({}, 200, 'text/plain'))).toMatchObject({
+    expect(parseWidgetsResponse(widgetsListId, response({}, 200, 'text/plain'))).toMatchObject({
       outcome: 'error',
       error: { code: 'UPSTREAM_FAILURE' },
     });
@@ -221,10 +221,10 @@ describe('widget wire workflows', () => {
       undefined,
       composition.registry,
     );
-    const operation = composition.registry.operations[Widgets_install];
+    const operation = composition.registry.operations[widgetsInstallId];
     if (operation === undefined) throw new Error('widget install operation missing');
     let observations = 0;
-    const output = await handlers[Widgets_install]?.({
+    const output = await handlers[widgetsInstallId]?.({
       operation,
       arguments: { widget_code: 'demo_widget', body: { enabled: true } },
       accountId: account.identity.accountId,

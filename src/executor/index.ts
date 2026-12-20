@@ -7,6 +7,6 @@ export type {
   ExecutorDryRunValue,
   MutationFieldExtractor,
   MutationFieldExtractors,
-  OperationExecutionBatchRequest,
-  OperationExecutionRequest,
+  ExecutorBatchRequest,
+  ExecutorRequest,
 } from './types.js';

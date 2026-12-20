@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createSingleAccountConfig } from '../../../../src/account/index.js';
 import {
-  ShortLinks_create,
+  shortLinksCreateId,
   compileShortLinksRequest,
   composeShortLinks,
   correlateShortLinksArguments,
@@ -58,7 +58,7 @@ function argumentsValue(url = 'https://trusted.example/docs/start', entityId = 3
 describe('short-link wire workflows', () => {
   it('emits the exact route, root-array body, HAL response media type and no retry policy', () => {
     const request = compileShortLinksRequest(
-      ShortLinks_create,
+      shortLinksCreateId,
       argumentsValue(),
       account.identity.accountId,
       signal,
@@ -69,7 +69,7 @@ describe('short-link wire workflows', () => {
       method: 'POST',
       path: '/api/v4/short_links',
       effect: 'create-or-action',
-      operationId: ShortLinks_create,
+      operationId: shortLinksCreateId,
       headers: { accept: 'application/hal+json', 'content-type': 'application/json' },
       body: JSON.stringify(argumentsValue().body),
       signal,
@@ -99,7 +99,7 @@ describe('short-link wire workflows', () => {
     ).toBe(false);
     expect(() =>
       compileShortLinksRequest(
-        ShortLinks_create,
+        shortLinksCreateId,
         argumentsValue(),
         account.identity.accountId,
         signal,
@@ -114,7 +114,7 @@ describe('short-link wire workflows', () => {
     ]) {
       expect(() =>
         compileShortLinksRequest(
-          ShortLinks_create,
+          shortLinksCreateId,
           argumentsValue(value),
           account.identity.accountId,
           signal,
@@ -131,7 +131,7 @@ describe('short-link wire workflows', () => {
 
   it('requires a nonempty returned collection and correlates real URLs and metadata', () => {
     expect(
-      parseShortLinksResponse(ShortLinks_create, response(responseValue()), {
+      parseShortLinksResponse(shortLinksCreateId, response(responseValue()), {
         count: 1,
         entityKeys: ['contacts:321'],
         expectedAccountId: '12345',
@@ -141,7 +141,7 @@ describe('short-link wire workflows', () => {
       value: { _embedded: { short_links: [{ url: 'https://amo.sh/ABC123' }] } },
     });
     expect(
-      parseShortLinksResponse(ShortLinks_create, response(responseValue([item(999)])), {
+      parseShortLinksResponse(shortLinksCreateId, response(responseValue([item(999)])), {
         count: 1,
         entityKeys: ['contacts:321'],
         expectedAccountId: '12345',
@@ -150,12 +150,12 @@ describe('short-link wire workflows', () => {
       outcome: 'error',
       error: { code: 'UNKNOWN_OUTCOME', details: { reason: 'response-correlation-invalid' } },
     });
-    expect(parseShortLinksResponse(ShortLinks_create, response({}))).toMatchObject({
+    expect(parseShortLinksResponse(shortLinksCreateId, response({}))).toMatchObject({
       outcome: 'error',
       error: { code: 'UNKNOWN_OUTCOME', retryability: 'after-reconciliation' },
     });
     expect(
-      parseShortLinksResponse(ShortLinks_create, response({ _embedded: { short_links: [] } })),
+      parseShortLinksResponse(shortLinksCreateId, response({ _embedded: { short_links: [] } })),
     ).toMatchObject({
       outcome: 'error',
       error: { code: 'UNKNOWN_OUTCOME', retryability: 'after-reconciliation' },
@@ -164,26 +164,26 @@ describe('short-link wire workflows', () => {
 
   it('requires the documented 200 HAL response and leaves ambiguous mutations unretried', () => {
     expect(
-      parseShortLinksResponse(ShortLinks_create, response(responseValue(), 400)),
+      parseShortLinksResponse(shortLinksCreateId, response(responseValue(), 400)),
     ).toMatchObject({
       outcome: 'error',
       error: { code: 'VALIDATION_ERROR', retryability: 'never', status: 400 },
     });
     expect(
-      parseShortLinksResponse(ShortLinks_create, response(responseValue(), 401)),
+      parseShortLinksResponse(shortLinksCreateId, response(responseValue(), 401)),
     ).toMatchObject({
       outcome: 'error',
       error: { code: 'AUTHENTICATION_ERROR', status: 401 },
     });
     expect(
-      parseShortLinksResponse(ShortLinks_create, response(responseValue(), 429)),
+      parseShortLinksResponse(shortLinksCreateId, response(responseValue(), 429)),
     ).toMatchObject({
       outcome: 'error',
       error: { code: 'THROTTLED', retryability: 'never', status: 429 },
     });
     for (const status of [408, 500, 502, 503, 504]) {
       expect(
-        parseShortLinksResponse(ShortLinks_create, response(responseValue(), status)),
+        parseShortLinksResponse(shortLinksCreateId, response(responseValue(), status)),
       ).toMatchObject({
         outcome: 'error',
         error: { code: 'UNKNOWN_OUTCOME', retryability: 'after-reconciliation', status },
@@ -195,7 +195,7 @@ describe('short-link wire workflows', () => {
       response(responseValue(), 200, 'application/json'),
       response(responseValue([item(321, 12345, 'not-a-url')])),
     ]) {
-      expect(parseShortLinksResponse(ShortLinks_create, invalid)).toMatchObject({
+      expect(parseShortLinksResponse(shortLinksCreateId, invalid)).toMatchObject({
         outcome: 'error',
         error: { code: 'UNKNOWN_OUTCOME', retryability: 'after-reconciliation' },
       });
@@ -215,8 +215,8 @@ describe('short-link wire workflows', () => {
       },
       { allowedDestinationOrigins: ['https://trusted.example'] },
     );
-    const output = await composition.customWorkflowHandlers[ShortLinks_create]?.({
-      operation: composition.registry.operations[ShortLinks_create]!,
+    const output = await composition.customWorkflowHandlers[shortLinksCreateId]?.({
+      operation: composition.registry.operations[shortLinksCreateId]!,
       arguments: argumentsValue(),
       accountId: account.identity.accountId,
       signal,
@@ -235,8 +235,8 @@ describe('short-link wire workflows', () => {
       },
       { allowedDestinationOrigins: ['https://trusted.example'] },
     );
-    const failure = await failureComposition.customWorkflowHandlers[ShortLinks_create]?.({
-      operation: failureComposition.registry.operations[ShortLinks_create]!,
+    const failure = await failureComposition.customWorkflowHandlers[shortLinksCreateId]?.({
+      operation: failureComposition.registry.operations[shortLinksCreateId]!,
       arguments: argumentsValue(),
       accountId: account.identity.accountId,
       signal,

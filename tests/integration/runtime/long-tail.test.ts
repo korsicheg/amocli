@@ -12,13 +12,10 @@ import {
   canonicalOperationId,
   createSingleAccountConfig,
 } from '../../../src/index.js';
-import {
-  AmmaAgents_create,
-  ammaAgentsCreateId,
-} from '../../../src/operations/amma/mutations/index.js';
+import { ammaAgentsCreateId } from '../../../src/operations/amma/mutations/index.js';
 import { entitySubscriptionsId } from '../../../src/operations/integrations/entity-subscribers/index.js';
 import { filesUploadSessionId } from '../../../src/operations/files/lifecycle/index.js';
-import { ShortLinks_create } from '../../../src/operations/communication/short-links/index.js';
+import { shortLinksCreateId } from '../../../src/operations/communication/short-links/index.js';
 import {
   INTEGRATED_DISPATCHABLE_OPERATION_IDS,
   INTEGRATED_OPERATION_IDS,
@@ -87,13 +84,14 @@ describe('long-tail runtime composition', () => {
     expect(registry.operations[ammaAgentsCreateId]?.metadata.risk.externalEffect).toBe(
       'may-contact-recipient',
     );
-    expect(registry.operations[ShortLinks_create]?.metadata.implementation).toBe('custom-workflow');
+    expect(registry.operations[shortLinksCreateId]?.metadata.implementation).toBe(
+      'custom-workflow',
+    );
 
-    const cliList = JSON.parse(runCli(['operations', 'list']).stdout ?? '{}') as {
-      readonly count: number;
-    };
     const mcpRegistry = createDefaultMcpDependencies().registry;
-    expect(cliList.count).toBe(Object.keys(mcpRegistry.operations).length);
+    expect(Object.keys(mcpRegistry.operations).sort()).toEqual(
+      Object.keys(registry.operations).sort(),
+    );
   });
 
   it('does not discover the Files host for offline discovery or dry-run, then uses the bound host once allowed', async () => {
@@ -128,7 +126,7 @@ describe('long-tail runtime composition', () => {
       throw new Error(`unexpected long-tail URL ${String(url)}`);
     };
 
-    const offline = runCli(['operations', 'describe', filesGetId]);
+    const offline = runCli(['files', 'list', '--help', '--json']);
     expect(offline.exitCode).toBe(0);
     expect(requests).toHaveLength(0);
 
@@ -281,7 +279,7 @@ describe('long-tail runtime composition', () => {
     });
 
     const shortLink = await runtime.executor.execute({
-      operationId: ShortLinks_create,
+      operationId: shortLinksCreateId,
       arguments: {
         body: [
           {
@@ -297,7 +295,7 @@ describe('long-tail runtime composition', () => {
     });
 
     const amma = await runtime.executor.execute({
-      operationId: AmmaAgents_create,
+      operationId: ammaAgentsCreateId,
       arguments: {
         body: [
           {

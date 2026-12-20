@@ -48,11 +48,10 @@ import {
   WEBSITE_BUTTONS_MAX_LINK_PROPERTIES,
   WEBSITE_BUTTONS_MAX_OPAQUE_DEPTH,
   WEBSITE_BUTTONS_MAX_OPAQUE_PROPERTIES,
-  WEBSITE_BUTTONS_MAX_RESPONSE_ITEMS,
+  WEBSITE_BUTTONS_MAX_LIST_LIMIT,
   WEBSITE_BUTTONS_MAX_SCRIPT_LENGTH,
   WEBSITE_BUTTONS_MAX_TEXT_LENGTH,
   WEBSITE_BUTTONS_MAX_TRUSTED_WEBSITES,
-  WEBSITE_BUTTONS_MAX_URL_LENGTH,
   websiteButtonsConnectOnlineChatId,
   websiteButtonsCreateId,
   websiteButtonsGetBySourceIdId,
@@ -77,35 +76,16 @@ export {
   WEBSITE_BUTTONS_MAX_LINK_PROPERTIES,
   WEBSITE_BUTTONS_MAX_OPAQUE_DEPTH,
   WEBSITE_BUTTONS_MAX_OPAQUE_PROPERTIES,
-  WEBSITE_BUTTONS_MAX_RESPONSE_ITEMS,
   WEBSITE_BUTTONS_MAX_SCRIPT_LENGTH,
   WEBSITE_BUTTONS_MAX_TEXT_LENGTH,
   WEBSITE_BUTTONS_MAX_TRUSTED_WEBSITES,
-  WEBSITE_BUTTONS_MAX_URL_LENGTH,
-  WebsiteButtons_connectOnlineChat,
-  WebsiteButtons_create,
-  WebsiteButtons_getBySourceId,
-  WebsiteButtons_list,
-  WebsiteButtons_update,
-  websiteButtonConnectOnlineChatId,
-  websiteButtonCreateId,
-  websiteButtonGetBySourceIdId,
-  websiteButtonListId,
-  websiteButtonOperationIds,
-  websiteButtonOverlay,
-  websiteButtonOverlayProjection,
   websiteButtonsConnectOnlineChatId,
   websiteButtonsCreateBodySchema,
   websiteButtonsCreateId,
-  websiteButtonsCreateRequestBodySchema,
   websiteButtonsGetBySourceIdId,
   websiteButtonsLimitSchema,
   websiteButtonsListId,
   websiteButtonsOperationIds,
-  websiteButtonsReadOperationIds,
-  websiteButtonsMutationOperationIds,
-  websiteButtonReadOperationIds,
-  websiteButtonMutationOperationIds,
   websiteButtonsOverlay,
   websiteButtonsOverlayOperations,
   websiteButtonsOverlayProjection,
@@ -116,7 +96,6 @@ export {
   websiteButtonsTrustedWebsiteSchema,
   websiteButtonsUpdateBodySchema,
   websiteButtonsUpdateId,
-  websiteButtonsUpdateRequestBodySchema,
   websiteButtonsOverlayOperations as websiteButtonOverlayOperations,
 } from './overlay.js';
 
@@ -134,13 +113,9 @@ export type WebsiteButtonsOperationDefinition = {
   readonly response: RegistryResponseProjection;
   readonly risk: RiskClassification;
 };
-export type WebsiteButtonOperationDefinition = WebsiteButtonsOperationDefinition;
 export type WebsiteButtonsResponseValidator = (value: unknown) => ValidationResult;
-export type WebsiteButtonResponseValidator = WebsiteButtonsResponseValidator;
 export type WebsiteButtonsWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type WebsiteButtonWorkflowHandlers = WebsiteButtonsWorkflowHandlers;
 export type WebsiteButtonsHandlerOptions = Record<never, never>;
-export type WebsiteButtonHandlerOptions = WebsiteButtonsHandlerOptions;
 
 const positiveIdSchema: JsonSchema = websiteButtonsSourceIdSchema;
 const nullablePipelineIdSchema: JsonSchema = {
@@ -274,15 +249,10 @@ const websiteButtonResponseSchemaDefinition = objectSchema(
 export const websiteButtonsResponseSchema = withOpaqueDefinitions(
   websiteButtonResponseSchemaDefinition,
 );
-export const websiteButtonResponseSchema = websiteButtonsResponseSchema;
 
 const websiteButtonsEmbeddedSchema = objectSchema(
   {
-    website_buttons: arraySchema(
-      websiteButtonsResponseSchema,
-      0,
-      WEBSITE_BUTTONS_MAX_RESPONSE_ITEMS,
-    ),
+    website_buttons: arraySchema(websiteButtonsResponseSchema, 0, WEBSITE_BUTTONS_MAX_LIST_LIMIT),
   },
   ['website_buttons'],
   websiteButtonsOpaqueValueSchema,
@@ -306,7 +276,7 @@ const websiteButtonsCreateResponseSchemaDefinition = objectSchema(
   {
     source_id: positiveIdSchema,
     trusted_websites: arraySchema(
-      { type: 'string', maxLength: WEBSITE_BUTTONS_MAX_URL_LENGTH },
+      { type: 'string', maxLength: WEBSITE_BUTTONS_MAX_TEXT_LENGTH },
       0,
       WEBSITE_BUTTONS_MAX_TRUSTED_WEBSITES,
     ),
@@ -318,7 +288,6 @@ const websiteButtonsCreateResponseSchemaDefinition = objectSchema(
 export const websiteButtonsCreateResponseSchemaBounded = withOpaqueDefinitions(
   websiteButtonsCreateResponseSchemaDefinition,
 );
-export const websiteButtonsCreateResponseSchema = websiteButtonsCreateResponseSchemaBounded;
 
 export const websiteButtonsEmptyResponseSchema = withOpaqueDefinitions(
   objectSchema(
@@ -331,7 +300,6 @@ export const websiteButtonsEmptyResponseSchema = withOpaqueDefinitions(
     WEBSITE_BUTTONS_MAX_OPAQUE_PROPERTIES,
   ),
 );
-export const websiteButtonEmptyResponseSchema = websiteButtonsEmptyResponseSchema;
 
 const listResponse: RegistryResponseProjection = {
   mediaType: JSON_MEDIA_TYPE,
@@ -378,7 +346,6 @@ const updateRisk: RiskClassification = Object.freeze({
 export const websiteButtonsReadRisk = readRisk;
 export const websiteButtonsCreateRisk = createRisk;
 export const websiteButtonsUpdateRisk = updateRisk;
-export const websiteButtonsConnectOnlineChatRisk = createRisk;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -491,7 +458,6 @@ export function normalizeWebsiteButtonsOverlay(
   definitionsForOverlay(normalized);
   return normalized;
 }
-export const normalizeWebsiteButtonOverlay = normalizeWebsiteButtonsOverlay;
 
 const defaultOverlay = normalizeWebsiteButtonsOverlay();
 const definitions = definitionsForOverlay(defaultOverlay);
@@ -505,22 +471,18 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const websiteButtonsOperationDefinitions = keyed(definitions);
-export const websiteButtonOperationDefinitions = websiteButtonsOperationDefinitions;
 export const websiteButtonsReadOperationDefinitions = keyed(
   definitions.filter((definition) => operationIdentityFromId(definition.id).method === 'GET'),
 );
 export const websiteButtonsMutationOperationDefinitions = keyed(
   definitions.filter((definition) => operationIdentityFromId(definition.id).method !== 'GET'),
 );
-export const websiteButtonReadOperationDefinitions = websiteButtonsReadOperationDefinitions;
-export const websiteButtonMutationOperationDefinitions = websiteButtonsMutationOperationDefinitions;
 
 export const websiteButtonsArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const websiteButtonArgumentSchemas = websiteButtonsArgumentSchemas;
 
 export const websiteButtonsResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -530,7 +492,6 @@ export const websiteButtonsResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, WebsiteButtonsResponseValidator>>;
-export const websiteButtonResponseValidators = websiteButtonsResponseValidators;
 
 export function websiteButtonsOperationDefinition(
   operationId: unknown,
@@ -543,7 +504,6 @@ export function websiteButtonsOperationDefinition(
   }
   return definition;
 }
-export const websiteButtonOperationDefinition = websiteButtonsOperationDefinition;
 
 function sameRisk(left: RiskClassification, right: RiskClassification): boolean {
   return (
@@ -596,7 +556,6 @@ export function composeWebsiteButtonsOperation(
     response: definition.response,
   };
 }
-export const composeWebsiteButtonOperation = composeWebsiteButtonsOperation;
 
 export function composeWebsiteButtonsRegistry(
   registry: Registry,
@@ -613,7 +572,6 @@ export function composeWebsiteButtonsRegistry(
   }
   return { ...registry, operations };
 }
-export const composeWebsiteButtonRegistry = composeWebsiteButtonsRegistry;
 
 function assertArguments(value: unknown, schema: JsonSchema): Record<string, unknown> {
   if (!validateJsonValue(value, schema).success || !isRecord(value)) {
@@ -731,7 +689,6 @@ const readRetryPolicy: RetryPolicy = Object.freeze(
   }),
 );
 export const websiteButtonsReadRetryPolicy = readRetryPolicy;
-export const websiteButtonReadRetryPolicy = readRetryPolicy;
 
 export function compileWebsiteButtonsRequest(
   operationId: unknown,
@@ -779,7 +736,6 @@ export function compileWebsiteButtonsRequest(
     signal,
   };
 }
-export const compileWebsiteButtonRequest = compileWebsiteButtonsRequest;
 
 function jsonMediaType(mediaType: string | null | undefined): boolean {
   if (mediaType === null || mediaType === undefined) return false;
@@ -969,7 +925,6 @@ export function parseWebsiteButtonsResponse(
     return invalidResponse(definition.id, response, read, 'response-value-invalid');
   return successResult(definition.id, parsed.data);
 }
-export const parseWebsiteButtonResponse = parseWebsiteButtonsResponse;
 
 function readTransportFailure(error: unknown): NormalizedError {
   const rawStatus =
@@ -1028,7 +983,6 @@ export const websiteButtonsMutationFieldExtractors: Readonly<
   [websiteButtonsUpdateId]: extractWebsiteButtonsMutationFieldPaths,
   [websiteButtonsConnectOnlineChatId]: extractWebsiteButtonsMutationFieldPaths,
 });
-export const websiteButtonMutationFieldExtractors = websiteButtonsMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors =
   websiteButtonsMutationFieldExtractors;
 
@@ -1100,14 +1054,12 @@ export function createWebsiteButtonsWorkflowHandlers(
   }
   return Object.freeze(handlers);
 }
-export const createWebsiteButtonWorkflowHandlers = createWebsiteButtonsWorkflowHandlers;
 
 export type WebsiteButtonsComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: WebsiteButtonsWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type WebsiteButtonComposition = WebsiteButtonsComposition;
 
 export function composeWebsiteButtons(
   registry: Registry,
@@ -1126,5 +1078,3 @@ export function composeWebsiteButtons(
     mutationFieldExtractors: websiteButtonsMutationFieldExtractors,
   });
 }
-export const composeWebsiteButton = composeWebsiteButtons;
-export const composeWebsiteButtonsOperations = composeWebsiteButtons;

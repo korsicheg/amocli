@@ -62,9 +62,6 @@ export const CUSTOMER_TRANSACTIONS_CREATE_PATH =
   '/api/v4/customers/{customer_id}/transactions' as const;
 export const CUSTOMER_TRANSACTIONS_DELETE_PATH =
   '/api/v4/customers/{customer_id}/transactions/{transaction_id}' as const;
-export const CUSTOMER_TRANSACTION_CREATE_PATH = CUSTOMER_TRANSACTIONS_CREATE_PATH;
-export const CUSTOMER_TRANSACTION_DELETE_PATH = CUSTOMER_TRANSACTIONS_DELETE_PATH;
-export const CUSTOMER_TRANSACTIONS_DELETE_BY_ID_PATH = CUSTOMER_TRANSACTIONS_DELETE_PATH;
 
 export const customerTransactionsCreateId = canonicalOperationId({
   product: 'amocrm',
@@ -80,36 +77,10 @@ export const customerTransactionsDeleteByIdId = canonicalOperationId({
   path: CUSTOMER_TRANSACTIONS_DELETE_PATH,
 });
 
-export const customerTransactionCreateId = customerTransactionsCreateId;
-export const customerTransactionDeleteByIdId = customerTransactionsDeleteByIdId;
-export const customerTransactionsCreateOperationId = customerTransactionsCreateId;
-export const customerTransactionsDeleteByIdOperationId = customerTransactionsDeleteByIdId;
-export const customerTransactionCreateOperationId = customerTransactionsCreateId;
-export const customerTransactionDeleteByIdOperationId = customerTransactionsDeleteByIdId;
-export const transactionCreateOperationId = customerTransactionsCreateId;
-export const transactionDeleteByIdOperationId = customerTransactionsDeleteByIdId;
-export const transactionsCreateOperationId = customerTransactionsCreateId;
-export const transactionsDeleteByIdOperationId = customerTransactionsDeleteByIdId;
-export const customerTransactionsCreate = customerTransactionsCreateId;
-export const customerTransactionsDeleteById = customerTransactionsDeleteByIdId;
-export const customerTransactionCreate = customerTransactionsCreateId;
-export const customerTransactionDeleteById = customerTransactionsDeleteByIdId;
-export const transactionCreate = customerTransactionsCreateId;
-export const transactionDeleteById = customerTransactionsDeleteByIdId;
-export const CustomerTransactions_create = customerTransactionsCreateId;
-export const CustomerTransactions_deleteById = customerTransactionsDeleteByIdId;
-
 export const customerTransactionsWriteOperationIds = Object.freeze({
   CustomerTransactions_create: customerTransactionsCreateId,
   CustomerTransactions_deleteById: customerTransactionsDeleteByIdId,
 });
-export const customerTransactionsOperationIds = customerTransactionsWriteOperationIds;
-export const customerTransactionOperationIds = customerTransactionsWriteOperationIds;
-export const customerTransactionsMutationOperationIds = customerTransactionsWriteOperationIds;
-export const transactionWriteOperationIds = customerTransactionsWriteOperationIds;
-export const transactionOperationIds = customerTransactionsWriteOperationIds;
-export const transactionsWriteOperationIds = customerTransactionsWriteOperationIds;
-export const transactionsOperationIds = customerTransactionsWriteOperationIds;
 
 export type CustomerTransactionsWriteOverlayOperation = {
   readonly id: OperationId;
@@ -130,10 +101,6 @@ export const customerTransactionsWriteOverlayOperations: Readonly<
     rawBody: false,
   },
 });
-
-export const customerTransactionOverlayOperations = customerTransactionsWriteOverlayOperations;
-export const transactionsWriteOverlayOperations = customerTransactionsWriteOverlayOperations;
-export const transactionWriteOverlayOperations = customerTransactionsWriteOverlayOperations;
 
 export const customerTransactionsWriteOverlayProjection = {
   schema_version: 1,
@@ -195,20 +162,10 @@ export const customerTransactionsWriteOverlayProjection = {
   },
 } as const;
 
-export const customerTransactionOverlayProjection = customerTransactionsWriteOverlayProjection;
-export const transactionsWriteOverlayProjection = customerTransactionsWriteOverlayProjection;
-export const transactionWriteOverlayProjection = customerTransactionsWriteOverlayProjection;
-
 export const customerTransactionsWriteOverlay = Object.freeze({
   schemaVersion: 1 as const,
   source: 'specs/overlays/customers/transactions-write/operations.json',
   operations: customerTransactionsWriteOverlayOperations,
 });
-export const customerTransactionOverlay = customerTransactionsWriteOverlay;
-export const transactionsWriteOverlay = customerTransactionsWriteOverlay;
-export const transactionWriteOverlay = customerTransactionsWriteOverlay;
 
 export const customerTransactionsCreateItemSchema = transactionCreateItemSchemaDefinition;
-export const customerTransactionCreateItemSchema = transactionCreateItemSchemaDefinition;
-export const transactionCreateItemSchema = transactionCreateItemSchemaDefinition;
-export const customerTransactionCreateBodySchema = customerTransactionsCreateBodySchema;

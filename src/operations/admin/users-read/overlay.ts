@@ -18,14 +18,8 @@ export const usersReadOperationIds = Object.freeze({
 
 export const usersListId = usersReadOperationIds.Users_list;
 export const usersGetByIdId = usersReadOperationIds.Users_getById;
-export const userListId = usersListId;
-export const userGetByIdId = usersGetByIdId;
-export const Users_list = usersListId;
-export const Users_getById = usersGetByIdId;
 
 export const userOperationIds = usersReadOperationIds;
-export const usersOperationIds = usersReadOperationIds;
-export const usersReadOperationIdsMap = usersReadOperationIds;
 
 export type UsersReadOverlayOperation = {
   readonly id: OperationId;
@@ -91,16 +85,8 @@ export const usersReadOverlayProjection = {
   },
 } as const;
 
-export const userReadOverlayProjection = usersReadOverlayProjection;
-export const userOverlayProjection = usersReadOverlayProjection;
-export const usersOverlayProjection = usersReadOverlayProjection;
-export const usersReadOverlayOperationIds = usersReadOperationIds;
-export const userOverlayOperationIds = usersReadOperationIds;
-export const userOverlayOperations = usersReadOverlayOperations;
 export const userOverlay = Object.freeze({
   schemaVersion: 1 as const,
   source: 'specs/overlays/admin/users-read/operations.json',
   operations: usersReadOverlayOperations,
 });
-export const usersReadOverlay = userOverlay;
-export const usersOverlay = userOverlay;

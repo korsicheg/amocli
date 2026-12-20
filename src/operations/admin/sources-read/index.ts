@@ -35,35 +35,16 @@ import { sourcesGetByIdId, sourcesListId, sourcesReadOverlayProjection } from '.
 
 export {
   SOURCES_PATH,
-  Sources_getById,
-  Sources_list,
-  sourceGetByIdId,
-  sourceListId,
-  sourceOperationIds,
   sourceOverlay,
-  sourceOverlayOperationIds,
-  sourceOverlayOperations,
-  sourceOverlayProjection,
-  sourceReadOperationIds,
-  sourceReadOverlayOperationIds,
-  sourceReadOverlayOperations,
-  sourceReadOverlayProjection,
   sourcesGetByIdId,
   sourcesListId,
-  sourcesOperationIds,
-  sourcesOverlay,
-  sourcesOverlayOperations,
-  sourcesOverlayProjection,
   sourcesReadOperationIds,
-  sourcesReadOperationIdsMap,
-  sourcesReadOverlay,
-  sourcesReadOverlayOperationIds,
   sourcesReadOverlayOperations,
   sourcesReadOverlayProjection,
 } from './overlay.js';
 
 export const SOURCES_MAX_RESPONSE_ITEMS = 250;
-export const SOURCES_MAX_FILTER_ITEMS = SOURCES_MAX_RESPONSE_ITEMS;
+
 export const SOURCES_MAX_TEXT_LENGTH = 4096;
 export const SOURCES_MAX_LINK_PROPERTIES = 64;
 export const SOURCES_MAX_OPAQUE_PROPERTIES = 128;
@@ -72,7 +53,7 @@ export const SOURCES_MAX_OPAQUE_DEPTH = 8;
 const MAX_SAFE_ID = Number.MAX_SAFE_INTEGER;
 const MAX_INT32 = 2_147_483_647;
 const MAX_RESPONSE_ITEMS = SOURCES_MAX_RESPONSE_ITEMS;
-const MAX_FILTER_ITEMS = SOURCES_MAX_FILTER_ITEMS;
+const MAX_FILTER_ITEMS = SOURCES_MAX_RESPONSE_ITEMS;
 const MAX_TEXT_LENGTH = SOURCES_MAX_TEXT_LENGTH;
 const MAX_LINK_PROPERTIES = SOURCES_MAX_LINK_PROPERTIES;
 const MAX_OPAQUE_PROPERTIES = SOURCES_MAX_OPAQUE_PROPERTIES;
@@ -92,17 +73,10 @@ export type SourceOperationDefinition = {
   readonly response: RegistryResponseProjection;
 };
 
-export type SourcesReadOperationDefinition = SourceOperationDefinition;
-export type SourcesOperationDefinition = SourceOperationDefinition;
 export type SourceResponseValidator = (value: unknown) => ValidationResult;
-export type SourcesReadResponseValidator = SourceResponseValidator;
-export type SourcesResponseValidator = SourceResponseValidator;
 export type SourceWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
 export type SourcesReadWorkflowHandlers = SourceWorkflowHandlers;
-export type SourcesWorkflowHandlers = SourceWorkflowHandlers;
 export type SourceHandlerOptions = Record<never, never>;
-export type SourcesReadHandlerOptions = SourceHandlerOptions;
-export type SourcesHandlerOptions = SourceHandlerOptions;
 
 export const sourcePositiveIdSchema: JsonSchema = {
   type: 'integer',
@@ -144,8 +118,6 @@ export const sourceExternalIdSchema: JsonSchema = {
     },
   ],
 };
-
-export const sourceExternalIdFilterSchema = sourceExternalIdSchema;
 
 function objectSchema(
   properties: Readonly<Record<string, JsonSchema>>,
@@ -259,9 +231,6 @@ export const sourceResponseSchema: JsonSchema = objectSchema(
   sourceOpaqueJsonValueSchema,
   MAX_OPAQUE_PROPERTIES,
 );
-export const sourceResponseItemSchema = sourceResponseSchema;
-export const sourcesResponseSchema = sourceResponseSchema;
-export const sourcesResponseItemSchema = sourceResponseSchema;
 
 export const sourcesListResponseSchema: JsonSchema = objectSchema(
   {
@@ -278,8 +247,6 @@ export const sourcesListResponseSchema: JsonSchema = objectSchema(
   sourceOpaqueJsonValueSchema,
   MAX_OPAQUE_PROPERTIES,
 );
-export const sourceListResponseSchema = sourcesListResponseSchema;
-export const sourceCollectionResponseSchema = sourcesListResponseSchema;
 
 const sourceEntityResponse: RegistryResponseProjection = {
   mediaType: JSON_MEDIA_TYPE,
@@ -325,16 +292,12 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const sourceOperationDefinitions = keyed(definitions);
-export const sourcesReadOperationDefinitions = sourceOperationDefinitions;
-export const sourcesOperationDefinitions = sourceOperationDefinitions;
 
 export const sourceArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const sourcesReadArgumentSchemas = sourceArgumentSchemas;
-export const sourcesArgumentSchemas = sourceArgumentSchemas;
 
 export const sourceResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -344,8 +307,6 @@ export const sourceResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, SourceResponseValidator>>;
-export const sourcesReadResponseValidators = sourceResponseValidators;
-export const sourcesResponseValidators = sourceResponseValidators;
 
 export function sourceOperationDefinition(operationId: unknown): SourceOperationDefinition {
   const parsed = OperationIdSchema.safeParse(operationId);
@@ -356,9 +317,6 @@ export function sourceOperationDefinition(operationId: unknown): SourceOperation
   }
   return definition;
 }
-
-export const sourcesReadOperationDefinition = sourceOperationDefinition;
-export const sourcesOperationDefinition = sourceOperationDefinition;
 
 function definitionPath(definition: SourceOperationDefinition): string {
   return operationIdentityFromId(definition.id).path;
@@ -409,9 +367,6 @@ export function composeSourceOperation(
   };
 }
 
-export const composeSourcesReadOperation = composeSourceOperation;
-export const composeSourcesOperation = composeSourceOperation;
-
 export function normalizeSourcesReadOverlay(
   input: unknown = sourcesReadOverlayProjection,
 ): NormalizedOverlay {
@@ -430,10 +385,6 @@ export function normalizeSourcesReadOverlay(
   return normalized;
 }
 
-export const normalizeSourceReadOverlay = normalizeSourcesReadOverlay;
-export const normalizeSourcesOverlay = normalizeSourcesReadOverlay;
-export const normalizeSourceOverlay = normalizeSourcesReadOverlay;
-
 export function composeSourcesReadRegistry(
   registry: Registry,
   overlayInput: unknown = sourcesReadOverlayProjection,
@@ -447,9 +398,6 @@ export function composeSourcesReadRegistry(
   }
   return { ...registry, operations };
 }
-
-export const composeSourceRegistry = composeSourcesReadRegistry;
-export const composeSourcesRegistry = composeSourcesReadRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -523,8 +471,6 @@ const readRetryPolicy: RetryPolicy = Object.freeze(
 );
 
 export const sourcesReadRetryPolicy = readRetryPolicy;
-export const sourceReadRetryPolicy = readRetryPolicy;
-export const sourcesRetryPolicy = readRetryPolicy;
 
 export function compileSourcesReadRequest(
   operationId: unknown,
@@ -561,10 +507,6 @@ export function compileSourcesReadRequest(
     signal,
   };
 }
-
-export const compileSourceRequest = compileSourcesReadRequest;
-export const compileSourcesRequest = compileSourcesReadRequest;
-export const compileSourceReadRequest = compileSourcesReadRequest;
 
 function jsonMediaType(mediaType: string | null | undefined): boolean {
   if (mediaType === null || mediaType === undefined) return false;
@@ -715,10 +657,6 @@ export function parseSourcesReadResponse(
   return successResult(definition.id, parsed.data);
 }
 
-export const parseSourceResponse = parseSourcesReadResponse;
-export const parseSourcesResponse = parseSourcesReadResponse;
-export const parseSourceReadResponse = parseSourcesReadResponse;
-
 export function createSourcesReadWorkflowHandlers(
   transport: ExecutorTransport,
   _options?: SourceHandlerOptions,
@@ -765,16 +703,10 @@ export function createSourcesReadWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createSourceWorkflowHandlers = createSourcesReadWorkflowHandlers;
-export const createSourcesWorkflowHandlers = createSourcesReadWorkflowHandlers;
-export const createSourceReadWorkflowHandlers = createSourcesReadWorkflowHandlers;
-
 export type SourcesReadComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: SourcesReadWorkflowHandlers;
 };
-export type SourceComposition = SourcesReadComposition;
-export type SourcesComposition = SourcesReadComposition;
 
 export function composeSourcesReadOperations(
   registry: Registry,
@@ -788,11 +720,3 @@ export function composeSourcesReadOperations(
     customWorkflowHandlers: createSourcesReadWorkflowHandlers(transport, options, composedRegistry),
   });
 }
-
-export const composeSourcesRead = composeSourcesReadOperations;
-export const composeSourcesReads = composeSourcesReadOperations;
-export const composeSources = composeSourcesReadOperations;
-export const composeSource = composeSourcesReadOperations;
-export const composeSourceReads = composeSourcesReadOperations;
-export const composeSourceRead = composeSourcesReadOperations;
-export const sourceReadOverlay = sourcesReadOverlayProjection;

@@ -11,7 +11,7 @@ import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 const execFileAsync = promisify(execFile);
 const sandboxRoot = await realpath(resolve(process.cwd()));
 const expectedVersion = '0.3.3';
-const expectedRegistryRows = 167;
+const expectedRegistryRows = 166;
 const expectedIntegratedOperationCount = 162;
 const expectedDispatchableOperationCount = 160;
 const expectedDescriptorCount = 2;
@@ -179,6 +179,7 @@ async function inspectPackage() {
 
   const registry = packageModule.composeOperationRegistry(packageModule.generatedRegistry);
   const rows = Object.values(registry.operations);
+  assert.equal(rows.length, expectedRegistryRows);
   const integratedIds = [...packageModule.INTEGRATED_OPERATION_IDS];
   const dispatchableIds = [...packageModule.INTEGRATED_DISPATCHABLE_OPERATION_IDS];
   const integratedDispatchable = new Set(dispatchableIds);
@@ -188,6 +189,7 @@ async function inspectPackage() {
   assert.equal(new Set(dispatchableIds).size, expectedDispatchableOperationCount);
   assert.equal(dispatchableIds.length, expectedDispatchableOperationCount);
   assert.equal(descriptorIds.length, expectedDescriptorCount);
+  for (const id of integratedIds) assert.ok(registry.operations[id], `registry omitted ${id}`);
   for (const id of descriptorIds) {
     const operation = registry.operations[id];
     assert.equal(operation?.dispatchable, false, `descriptor ${id} is dispatchable`);
@@ -205,34 +207,23 @@ async function inspectPackage() {
   );
   assert.equal(callableRows.length, expectedDispatchableOperationCount);
   assert.equal(descriptorRows.length, expectedRegistryDescriptorRows);
-  assert.equal(rows.filter((operation) => operation.metadata.scope === 'deferred').length, 5);
+  assert.equal(rows.filter((operation) => operation.metadata.scope === 'deferred').length, 4);
   assert.equal(
     rows.filter((operation) => operation.metadata.operationKind === 'unresolved-operation').length,
     1,
   );
 
-  const cliList = parseJson(
-    await runBinary(binTargets.amocli, ['operations', 'list']),
-    'CLI discovery',
-  );
-  assert.equal(cliList.command, 'operations.list');
-  assert.equal(cliList.count, expectedRegistryRows);
-  assert.equal(cliList.count, cliList.operations.length);
-  const cliIds = new Set(cliList.operations.map((operation) => operation.id));
-  assert.equal(cliIds.size, expectedRegistryRows);
-  for (const id of integratedIds) assert.equal(cliIds.has(id), true, `CLI omitted ${id}`);
-  for (const id of descriptorIds) {
-    const described = parseJson(
-      await runBinary(binTargets.amocli, ['operations', 'describe', id]),
-      `CLI descriptor ${id}`,
-    );
-    assert.equal(described.operation.dispatchable, false);
-    assert.equal(described.operation.metadata.implementation, 'descriptor');
-  }
-
-  const exportedList = packageModule.runCli(['operations', 'list']);
-  assert.equal(exportedList.exitCode, 0);
-  assert.deepEqual(parseJson(exportedList.stdout, 'exported discovery'), cliList);
+  const rootHelp = parseJson(await runBinary(binTargets.amocli, ['--help', '--json']), 'root help');
+  assert.deepEqual(rootHelp.path, []);
+  assert.equal(rootHelp.kind, 'root');
+  assert.ok(rootHelp.commands.some((command) => command.name === 'leads'));
+  const helpArgs = ['leads', 'get', '--help', '--json'];
+  const resourceHelp = parseJson(await runBinary(binTargets.amocli, helpArgs), 'resource help');
+  assert.deepEqual(resourceHelp.path, ['leads', 'get']);
+  assert.ok(Array.isArray(resourceHelp.options));
+  const exportedHelp = await packageModule.runCli(helpArgs);
+  assert.equal(exportedHelp.exitCode, 0);
+  assert.deepEqual(parseJson(exportedHelp.stdout, 'exported resource help'), resourceHelp);
   assert.equal((await runBinary(binTargets.amocli, ['--help'])).includes('Usage: amocli'), true);
   assert.equal((await runBinary(binTargets.amocli, ['--version'])).trim(), 'amocli 0.3.3');
 
@@ -243,8 +234,7 @@ async function inspectPackage() {
     dispatchableOperations: dispatchableIds.length,
     integratedDescriptors: descriptorIds.length,
     registryDescriptorRows: descriptorRows.length,
-    cliDescriptorChecks: descriptorIds.length,
-    cliDiscoveryCount: cliList.count,
+    resourceHelpChecked: true,
     callableRows: callableRows.length,
   };
 }

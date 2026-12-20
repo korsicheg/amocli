@@ -55,14 +55,7 @@ const JSON_MEDIA_TYPE = 'application/json';
 const GENERATED_REQUEST_ID_PREFIX = 'amocli-t11c-';
 
 export const UNSORTED_BATCH_MAX = 50;
-export const DEFAULT_UNSORTED_BATCH_MAX = UNSORTED_BATCH_MAX;
-export const PROJECT_UNSORTED_BATCH_MAX = UNSORTED_BATCH_MAX;
-export const UNSORTED_LEADS_BATCH_MAX = UNSORTED_BATCH_MAX;
-export const DEFAULT_UNSORTED_LEADS_BATCH_MAX = DEFAULT_UNSORTED_BATCH_MAX;
-export const PROJECT_UNSORTED_LEADS_BATCH_MAX = PROJECT_UNSORTED_BATCH_MAX;
-export const UNSORTED_INTAKE_BATCH_MAX = UNSORTED_BATCH_MAX;
-export const DEFAULT_UNSORTED_INTAKE_BATCH_MAX = DEFAULT_UNSORTED_BATCH_MAX;
-export const PROJECT_UNSORTED_INTAKE_BATCH_MAX = PROJECT_UNSORTED_BATCH_MAX;
+
 export const UNSORTED_CATEGORIES = Object.freeze([...UNSORTED_CATEGORY_VALUES]);
 export const UNSORTED_WRITE_CATEGORIES = Object.freeze([...UNSORTED_WRITE_CATEGORY_VALUES]);
 
@@ -91,21 +84,12 @@ export const unsortedCreateFormsId = canonicalOperationId({
   path: '/api/v4/leads/unsorted/forms',
 });
 
-export const unsortedListId = unsortedGetId;
-export const unsortedGetOperationId = unsortedGetId;
-export const unsortedSummaryOperationId = unsortedSummaryId;
-export const unsortedAddOperationId = unsortedAddId;
-export const unsortedCreateFormsOperationId = unsortedCreateFormsId;
-export const unsortedCreateId = unsortedAddId;
-export const unsortedFormsId = unsortedCreateFormsId;
-
 export const unsortedOperationIds = Object.freeze({
   Unsorted_get: unsortedGetId,
   Unsorted_summary: unsortedSummaryId,
   Unsorted_add: unsortedAddId,
   UnsortedLeads_createForms: unsortedCreateFormsId,
 });
-export const unsortedIntakeOperationIds = unsortedOperationIds;
 
 export type UnsortedIntakeOperationDefinition = {
   readonly id: OperationId;
@@ -117,13 +101,9 @@ export type UnsortedIntakeOperationDefinition = {
   readonly response: RegistryResponseProjection;
 };
 
-export type UnsortedOperationDefinition = UnsortedIntakeOperationDefinition;
 export type UnsortedIntakeResponseValidator = (value: unknown) => ValidationResult;
-export type UnsortedResponseValidator = UnsortedIntakeResponseValidator;
 export type UnsortedIntakeWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type UnsortedWorkflowHandlers = UnsortedIntakeWorkflowHandlers;
 export type UnsortedIntakeHandlerOptions = { readonly maxBatchSize?: number };
-export type UnsortedHandlerOptions = UnsortedIntakeHandlerOptions;
 
 function objectSchema(
   properties: Readonly<Record<string, JsonSchema>>,
@@ -313,16 +293,13 @@ const definitions: readonly UnsortedIntakeOperationDefinition[] = [
 const operationIds = definitions.map((definition) => definition.id);
 
 export const unsortedIntakeOperationDefinitions = keyed(definitions);
-export const unsortedOperationDefinitions = unsortedIntakeOperationDefinitions;
-export const unsortedDefinitions = unsortedIntakeOperationDefinitions;
-export const unsortedListOperationDefinitions = unsortedIntakeOperationDefinitions;
 
 export const unsortedIntakeArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const unsortedArgumentSchemas = unsortedIntakeArgumentSchemas;
+
 export const unsortedIntakeResponseValidators = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [
@@ -331,15 +308,12 @@ export const unsortedIntakeResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, UnsortedIntakeResponseValidator>>;
-export const unsortedResponseValidators = unsortedIntakeResponseValidators;
 
 export const unsortedMutationFieldExtractors: Readonly<Record<string, MutationFieldExtractor>> =
   Object.freeze({
     [unsortedAddId]: collectBodyMutatedFieldPaths,
     [unsortedCreateFormsId]: collectBodyMutatedFieldPaths,
   });
-export const unsortedIntakeMutationFieldExtractors = unsortedMutationFieldExtractors;
-export const unsortedLeadMutationFieldExtractors = unsortedMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors = unsortedMutationFieldExtractors;
 
 function keyed<T extends { readonly id: string }>(
@@ -360,7 +334,6 @@ export function unsortedIntakeOperationDefinition(
     throw new TypeError(`unsorted-intake operation is not defined: ${parsed.data}`);
   return definition;
 }
-export const unsortedOperationDefinition = unsortedIntakeOperationDefinition;
 
 function overlayBodySchema(overlay: NormalizedOverlay, operationId: OperationId): JsonSchema {
   const schema = overlay.operations[operationId]?.requestBodySchema;
@@ -471,7 +444,6 @@ export function composeUnsortedIntakeRegistry(
   }
   return { ...registry, operations };
 }
-export const composeUnsortedRegistry = composeUnsortedIntakeRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -673,8 +645,6 @@ export function compileUnsortedIntakeRequest(
   };
 }
 
-export const compileUnsortedRequest = compileUnsortedIntakeRequest;
-
 function jsonMediaType(mediaType: string | null | undefined): boolean {
   if (mediaType === null || mediaType === undefined) return false;
   const value = mediaType.toLowerCase().split(';', 1)[0] ?? '';
@@ -867,14 +837,10 @@ export function parseUnsortedIntakeResponse(
   return successResult(definition.id, parsed.data);
 }
 
-export const parseUnsortedResponse = parseUnsortedIntakeResponse;
-
 function validatedMaxBatchSize(options: UnsortedIntakeHandlerOptions | undefined): number {
-  const value = options?.maxBatchSize ?? DEFAULT_UNSORTED_BATCH_MAX;
-  if (!Number.isSafeInteger(value) || value < 1 || value > PROJECT_UNSORTED_BATCH_MAX) {
-    throw new TypeError(
-      `unsorted-intake batch max must be between 1 and ${PROJECT_UNSORTED_BATCH_MAX}`,
-    );
+  const value = options?.maxBatchSize ?? UNSORTED_BATCH_MAX;
+  if (!Number.isSafeInteger(value) || value < 1 || value > UNSORTED_BATCH_MAX) {
+    throw new TypeError(`unsorted-intake batch max must be between 1 and ${UNSORTED_BATCH_MAX}`);
   }
   return value;
 }
@@ -956,15 +922,11 @@ export function createUnsortedIntakeWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createUnsortedWorkflowHandlers = createUnsortedIntakeWorkflowHandlers;
-export const createUnsortedIntakeHandlers = createUnsortedIntakeWorkflowHandlers;
-
 export type UnsortedIntakeComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: UnsortedIntakeWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type UnsortedComposition = UnsortedIntakeComposition;
 
 export function composeUnsortedIntake(
   registry: Registry,
@@ -983,7 +945,3 @@ export function composeUnsortedIntake(
     mutationFieldExtractors: unsortedMutationFieldExtractors,
   });
 }
-
-export const composeUnsorted = composeUnsortedIntake;
-export const composeUnsortedIntakeOperations = composeUnsortedIntake;
-export const composeUnsortedOperations = composeUnsortedIntake;

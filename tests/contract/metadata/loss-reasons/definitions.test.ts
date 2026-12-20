@@ -2,12 +2,12 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { operationIdentityFromId } from '../../../../src/contracts/operation.js';
 import {
-  LossReasons_add,
-  LossReasons_deleteOne,
-  LossReasons_get,
-  LossReasons_getOne,
-  LossReasons_update,
-  LossReasons_updateOne,
+  lossReasonsAddId,
+  lossReasonsDeleteOneId,
+  lossReasonsGetId,
+  lossReasonsGetOneId,
+  lossReasonsUpdateId,
+  lossReasonsUpdateOneId,
   composeLossReasonsRegistry,
   createLossReasonsWorkflowHandlers,
   lossReasonArgumentSchemas,
@@ -103,7 +103,7 @@ describe('loss-reason definitions', () => {
       expect(composed.operations[definition.id]?.metadata.verification).toBe('wire-tested');
       expect(composed.operations[definition.id]?.response?.schema).toBe(definition.response.schema);
     }
-    expect(composed.operations[LossReasons_deleteOne]?.metadata.risk).toMatchObject({
+    expect(composed.operations[lossReasonsDeleteOneId]?.metadata.risk).toMatchObject({
       effect: 'delete-or-unlink',
       level: 'high',
       confirmation: 'required',
@@ -112,58 +112,58 @@ describe('loss-reason definitions', () => {
   });
 
   it('validates numeric IDs, root arrays, loss-reason fields, and lead-pipeline routes', () => {
-    expect(validateOperationInput(composed, LossReasons_get, { page: 2, limit: 50 }).success).toBe(
+    expect(validateOperationInput(composed, lossReasonsGetId, { page: 2, limit: 50 }).success).toBe(
       true,
     );
-    expect(validateOperationInput(composed, LossReasons_get, { page: 0 }).success).toBe(false);
-    expect(validateOperationInput(composed, LossReasons_getOne, { id: 42 }).success).toBe(true);
-    expect(validateOperationInput(composed, LossReasons_getOne, { id: '42' }).success).toBe(false);
-    expect(validateOperationInput(composed, LossReasons_getOne, { id: 0 }).success).toBe(false);
+    expect(validateOperationInput(composed, lossReasonsGetId, { page: 0 }).success).toBe(false);
+    expect(validateOperationInput(composed, lossReasonsGetOneId, { id: 42 }).success).toBe(true);
+    expect(validateOperationInput(composed, lossReasonsGetOneId, { id: '42' }).success).toBe(false);
+    expect(validateOperationInput(composed, lossReasonsGetOneId, { id: 0 }).success).toBe(false);
     expect(
-      validateOperationInput(composed, LossReasons_update, {
+      validateOperationInput(composed, lossReasonsUpdateId, {
         body: [{ id: 42, name: 'No budget', sort: 2, request_id: 'reason-1' }],
       }).success,
     ).toBe(true);
     expect(
-      validateOperationInput(composed, LossReasons_update, { body: [{ id: 42 }] }).success,
+      validateOperationInput(composed, lossReasonsUpdateId, { body: [{ id: 42 }] }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composed, LossReasons_update, {
+      validateOperationInput(composed, lossReasonsUpdateId, {
         body: [{ id: 42, unsupported: true }],
       }).success,
     ).toBe(false);
-    expect(validateOperationInput(composed, LossReasons_update, { body: [] }).success).toBe(false);
+    expect(validateOperationInput(composed, lossReasonsUpdateId, { body: [] }).success).toBe(false);
     expect(
-      validateOperationInput(composed, LossReasons_updateOne, {
+      validateOperationInput(composed, lossReasonsUpdateOneId, {
         id: 42,
         body: { name: 'Updated' },
       }).success,
     ).toBe(true);
     expect(
-      validateOperationInput(composed, LossReasons_updateOne, {
+      validateOperationInput(composed, lossReasonsUpdateOneId, {
         id: 42,
         body: { request_id: 'only-id' },
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composed, LossReasons_updateOne, {
+      validateOperationInput(composed, lossReasonsUpdateOneId, {
         id: 42,
         body: { id: 42, name: 'Updated' },
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composed, LossReasons_add, { body: [{ name: 'Other', sort: 3 }] })
+      validateOperationInput(composed, lossReasonsAddId, { body: [{ name: 'Other', sort: 3 }] })
         .success,
     ).toBe(true);
     expect(
-      validateOperationInput(composed, LossReasons_add, { body: [{ name: '' }] }).success,
+      validateOperationInput(composed, lossReasonsAddId, { body: [{ name: '' }] }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composed, LossReasons_deleteOne, { id: Number.MAX_SAFE_INTEGER })
+      validateOperationInput(composed, lossReasonsDeleteOneId, { id: Number.MAX_SAFE_INTEGER })
         .success,
     ).toBe(true);
     expect(
-      validateOperationInput(composed, LossReasons_deleteOne, {
+      validateOperationInput(composed, lossReasonsDeleteOneId, {
         id: Number.MAX_SAFE_INTEGER + 1,
       }).success,
     ).toBe(false);
@@ -172,22 +172,22 @@ describe('loss-reason definitions', () => {
   it('compiles exact paths, root-array bodies, retry policy, and delete semantics', () => {
     const signal = new AbortController().signal;
     const requests = [
-      compileLossReasonsRequest(LossReasons_get, { page: 2, limit: 25 }, '12345', signal),
-      compileLossReasonsRequest(LossReasons_getOne, { id: 42 }, '12345', signal),
+      compileLossReasonsRequest(lossReasonsGetId, { page: 2, limit: 25 }, '12345', signal),
+      compileLossReasonsRequest(lossReasonsGetOneId, { id: 42 }, '12345', signal),
       compileLossReasonsRequest(
-        LossReasons_update,
+        lossReasonsUpdateId,
         { body: [{ id: 42, name: 'Updated' }] },
         '12345',
         signal,
       ),
       compileLossReasonsRequest(
-        LossReasons_updateOne,
+        lossReasonsUpdateOneId,
         { id: 42, body: { sort: 3 } },
         '12345',
         signal,
       ),
-      compileLossReasonsRequest(LossReasons_add, { body: [{ name: 'Other' }] }, '12345', signal),
-      compileLossReasonsRequest(LossReasons_deleteOne, { id: 42 }, '12345', signal),
+      compileLossReasonsRequest(lossReasonsAddId, { body: [{ name: 'Other' }] }, '12345', signal),
+      compileLossReasonsRequest(lossReasonsDeleteOneId, { id: 42 }, '12345', signal),
     ];
     expect(
       requests.map(({ method, path, effect, headers, body, retryPolicy, query }) => ({
@@ -260,17 +260,20 @@ describe('loss-reason definitions', () => {
   it('parses HAL, correlated writes, DELETE 204, known errors, and mutation extractors', () => {
     const listValue = { _embedded: { loss_reasons: [{ id: 1, name: 'No budget', sort: 1 }] } };
     expect(
-      parseLossReasonsResponse(LossReasons_get, response(listValue, 200, 'application/hal+json')),
+      parseLossReasonsResponse(lossReasonsGetId, response(listValue, 200, 'application/hal+json')),
     ).toMatchObject({ outcome: 'success', value: listValue });
     const oneValue = { id: 1, name: 'No budget', sort: 1, _links: {} };
     expect(
-      parseLossReasonsResponse(LossReasons_getOne, response(oneValue, 200, 'application/hal+json')),
+      parseLossReasonsResponse(
+        lossReasonsGetOneId,
+        response(oneValue, 200, 'application/hal+json'),
+      ),
     ).toMatchObject({ outcome: 'success', value: oneValue });
     const updateValue = {
       _embedded: { loss_reasons: [{ id: 1, name: 'Updated', request_id: 'amocli-t14e-1' }] },
     };
     expect(
-      parseLossReasonsResponse(LossReasons_update, response(updateValue), {
+      parseLossReasonsResponse(lossReasonsUpdateId, response(updateValue), {
         responseKey: 'loss_reasons',
         responseShape: 'collection',
         count: 1,
@@ -295,7 +298,7 @@ describe('loss-reason definitions', () => {
     };
     expect(
       parseLossReasonsResponse(
-        LossReasons_update,
+        lossReasonsUpdateId,
         response(shuffledUpdateValue),
         shuffledCorrelation,
       ),
@@ -325,7 +328,7 @@ describe('loss-reason definitions', () => {
     ]) {
       expect(
         parseLossReasonsResponse(
-          LossReasons_update,
+          lossReasonsUpdateId,
           response({ _embedded: { loss_reasons: lossReasons } }),
           shuffledCorrelation,
         ),
@@ -336,28 +339,28 @@ describe('loss-reason definitions', () => {
     }
     expect(
       parseLossReasonsResponse(
-        LossReasons_updateOne,
+        lossReasonsUpdateOneId,
         response({ id: 1, name: 'Updated', sort: 1 }),
         { responseKey: 'loss_reasons', responseShape: 'entity', count: 1, entityIds: [1] },
       ),
     ).toMatchObject({ outcome: 'success' });
-    expect(parseLossReasonsResponse(LossReasons_deleteOne, response(undefined, 204))).toMatchObject(
-      {
-        outcome: 'success',
-      },
-    );
-    expect(parseLossReasonsResponse(LossReasons_add, response(undefined))).toMatchObject({
+    expect(
+      parseLossReasonsResponse(lossReasonsDeleteOneId, response(undefined, 204)),
+    ).toMatchObject({
+      outcome: 'success',
+    });
+    expect(parseLossReasonsResponse(lossReasonsAddId, response(undefined))).toMatchObject({
       outcome: 'error',
       error: { code: 'UNKNOWN_OUTCOME', retryability: 'after-reconciliation' },
     });
     expect(
-      parseLossReasonsResponse(LossReasons_get, response({ error: 'bad' }, 422)),
+      parseLossReasonsResponse(lossReasonsGetId, response({ error: 'bad' }, 422)),
     ).toMatchObject({
       outcome: 'error',
       error: { code: 'VALIDATION_ERROR', retryability: 'never' },
     });
     expect(
-      parseLossReasonsResponse(LossReasons_updateOne, response({ id: 2, name: 'Wrong' }), {
+      parseLossReasonsResponse(lossReasonsUpdateOneId, response({ id: 2, name: 'Wrong' }), {
         responseKey: 'loss_reasons',
         responseShape: 'entity',
         count: 1,
@@ -368,12 +371,17 @@ describe('loss-reason definitions', () => {
       error: { details: { reason: 'response-correlation-invalid' } },
     });
     expect(Object.keys(lossReasonsMutationFieldExtractors).sort()).toEqual(
-      [LossReasons_add, LossReasons_deleteOne, LossReasons_update, LossReasons_updateOne].sort(),
+      [
+        lossReasonsAddId,
+        lossReasonsDeleteOneId,
+        lossReasonsUpdateId,
+        lossReasonsUpdateOneId,
+      ].sort(),
     );
     expect(
-      lossReasonsMutationFieldExtractors[LossReasons_deleteOne]?.(
+      lossReasonsMutationFieldExtractors[lossReasonsDeleteOneId]?.(
         {},
-        composed.operations[LossReasons_deleteOne]!,
+        composed.operations[lossReasonsDeleteOneId]!,
       ),
     ).toEqual(['/action']);
     const handlers = createLossReasonsWorkflowHandlers({

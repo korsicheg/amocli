@@ -29,11 +29,9 @@ export async function compareCanonicalInput(
   const { calls, executor } = recordingExecutor();
   const readFile = () => Promise.resolve(JSON.stringify(input));
   const options = { executor, readFile };
-  const canonical = await runCli(['call', id, '--input', 'synthetic.json', ...flags], options);
   const preferred = await runCli([...path, '--input', 'synthetic.json', ...flags], options);
-  expect(preferred, path.join(' ')).toEqual(canonical);
   expect(preferred.exitCode, path.join(' ')).toBe(0);
-  expect(calls, path.join(' ')).toHaveLength(2);
-  expect(calls[1], path.join(' ')).toEqual(calls[0]);
-  return { calls, executor, readFile, canonical, preferred };
+  expect(calls, path.join(' ')).toHaveLength(1);
+  expect(calls[0], path.join(' ')).toMatchObject({ operationId: id, arguments: input });
+  return { calls, executor, readFile, preferred };
 }

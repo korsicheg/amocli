@@ -4,7 +4,7 @@ import { operationIdentityFromId } from '../../../../src/contracts/operation.js'
 import {
   CURRENCIES_COLLECTION_MAX,
   CURRENCIES_MAX_PAGE,
-  Currencies_get,
+  currenciesGetId,
   compileCurrenciesRequest,
   composeCurrenciesRegistry,
   createCurrenciesWorkflowHandlers,
@@ -53,15 +53,15 @@ describe('currencies read operation', () => {
     expect(normalizeCurrenciesOverlay(overlay).operations).toEqual(
       normalizeCurrenciesOverlay().operations,
     );
-    expect(operationIdentityFromId(Currencies_get)).toEqual({
+    expect(operationIdentityFromId(currenciesGetId)).toEqual({
       product: 'amocrm',
       service: 'crm',
       method: 'GET',
       path: '/api/v4/currencies',
     });
-    expect(composed.operations[Currencies_get]?.metadata.implementation).toBe('custom-workflow');
-    expect(composed.operations[Currencies_get]?.metadata.verification).toBe('wire-tested');
-    expect(composed.operations[Currencies_get]?.metadata.risk).toMatchObject({
+    expect(composed.operations[currenciesGetId]?.metadata.implementation).toBe('custom-workflow');
+    expect(composed.operations[currenciesGetId]?.metadata.verification).toBe('wire-tested');
+    expect(composed.operations[currenciesGetId]?.metadata.risk).toMatchObject({
       effect: 'read',
       confirmation: 'never',
       externalEffect: 'none',
@@ -69,29 +69,29 @@ describe('currencies read operation', () => {
   });
 
   it('validates exact pagination bounds and compiles a retryable HAL read with query parameters', () => {
-    expect(validateOperationInput(composed, Currencies_get, {}).success).toBe(true);
+    expect(validateOperationInput(composed, currenciesGetId, {}).success).toBe(true);
     expect(
-      validateOperationInput(composed, Currencies_get, {
+      validateOperationInput(composed, currenciesGetId, {
         page: CURRENCIES_MAX_PAGE,
         limit: CURRENCIES_COLLECTION_MAX,
       }).success,
     ).toBe(true);
-    expect(validateOperationInput(composed, Currencies_get, { page: 0 }).success).toBe(false);
+    expect(validateOperationInput(composed, currenciesGetId, { page: 0 }).success).toBe(false);
     expect(
-      validateOperationInput(composed, Currencies_get, { page: CURRENCIES_MAX_PAGE + 1 }).success,
+      validateOperationInput(composed, currenciesGetId, { page: CURRENCIES_MAX_PAGE + 1 }).success,
     ).toBe(false);
-    expect(validateOperationInput(composed, Currencies_get, { limit: 0 }).success).toBe(false);
+    expect(validateOperationInput(composed, currenciesGetId, { limit: 0 }).success).toBe(false);
     expect(
-      validateOperationInput(composed, Currencies_get, { limit: CURRENCIES_COLLECTION_MAX + 1 })
+      validateOperationInput(composed, currenciesGetId, { limit: CURRENCIES_COLLECTION_MAX + 1 })
         .success,
     ).toBe(false);
-    expect(validateOperationInput(composed, Currencies_get, { query: 'RUB' }).success).toBe(false);
+    expect(validateOperationInput(composed, currenciesGetId, { query: 'RUB' }).success).toBe(false);
     const request = compileCurrenciesRequest(
-      Currencies_get,
+      currenciesGetId,
       { page: 2, limit: 50 },
       '12345',
       new AbortController().signal,
-      composed.operations[Currencies_get],
+      composed.operations[currenciesGetId],
     );
     expect(request).toMatchObject({
       method: 'GET',
@@ -118,25 +118,25 @@ describe('currencies read operation', () => {
       },
       _page: 1,
     };
-    expect(parseCurrenciesResponse(Currencies_get, response(value))).toMatchObject({
+    expect(parseCurrenciesResponse(currenciesGetId, response(value))).toMatchObject({
       outcome: 'success',
     });
-    expect(currencyResponseValidators[Currencies_get]?.(value).success).toBe(true);
+    expect(currencyResponseValidators[currenciesGetId]?.(value).success).toBe(true);
     expect(
-      currencyResponseValidators[Currencies_get]?.({ _embedded: { currencies: [{ code: '' }] } })
+      currencyResponseValidators[currenciesGetId]?.({ _embedded: { currencies: [{ code: '' }] } })
         .success,
     ).toBe(false);
-    expect(parseCurrenciesResponse(Currencies_get, response(undefined, 204))).toMatchObject({
+    expect(parseCurrenciesResponse(currenciesGetId, response(undefined, 204))).toMatchObject({
       outcome: 'success',
     });
     expect(
-      parseCurrenciesResponse(Currencies_get, response(value, 200, 'application/json')),
+      parseCurrenciesResponse(currenciesGetId, response(value, 200, 'application/json')),
     ).toMatchObject({
       outcome: 'error',
       error: { code: 'UPSTREAM_FAILURE' },
     });
     expect(
-      parseCurrenciesResponse(Currencies_get, response(value, 200, 'text/plain')),
+      parseCurrenciesResponse(currenciesGetId, response(value, 200, 'text/plain')),
     ).toMatchObject({
       outcome: 'error',
       error: { code: 'UPSTREAM_FAILURE' },
@@ -147,6 +147,6 @@ describe('currencies read operation', () => {
     const handlers = createCurrenciesWorkflowHandlers({
       request: () => Promise.reject(new Error('unused')),
     });
-    expect(Object.keys(handlers)).toEqual([Currencies_get]);
+    expect(Object.keys(handlers)).toEqual([currenciesGetId]);
   });
 });

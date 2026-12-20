@@ -73,7 +73,6 @@ export type EntityFilesReadOperationDefinition = {
   };
   readonly response: RegistryResponseProjection;
 };
-export type EntityFileReadOperationDefinition = EntityFilesReadOperationDefinition;
 
 function queryParameter(name: string, schema: JsonSchema): RegistryParameter {
   return {
@@ -162,24 +161,17 @@ export function normalizeEntityFilesReadOverlay(
 ): NormalizedOverlay {
   return normalizeOverlay(input, 't22c-entity-files-read');
 }
-export const normalizeEntityFileReadOverlay = normalizeEntityFilesReadOverlay;
 
 const defaultOverlay = normalizeEntityFilesReadOverlay();
 const effectiveDefinitions = definitionsForOverlay(defaultOverlay);
 
 export const entityFilesReadOperationDefinitions = keyed(effectiveDefinitions);
-export const entityFileReadOperationDefinitions = entityFilesReadOperationDefinitions;
-export const entityFilesOperationDefinitions = entityFilesReadOperationDefinitions;
-export const entityFileOperationDefinitions = entityFilesOperationDefinitions;
 
 export const entityFilesReadArgumentSchemas = Object.freeze(
   Object.fromEntries(
     effectiveDefinitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const entityFileReadArgumentSchemas = entityFilesReadArgumentSchemas;
-export const entityFilesArgumentSchemas = entityFilesReadArgumentSchemas;
-export const entityFileArgumentSchemas = entityFilesArgumentSchemas;
 
 export const entityFilesReadResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -189,9 +181,6 @@ export const entityFilesReadResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, EntityFilesReadResponseValidator>>;
-export const entityFileReadResponseValidators = entityFilesReadResponseValidators;
-export const entityFilesResponseValidators = entityFilesReadResponseValidators;
-export const entityFileResponseValidators = entityFilesResponseValidators;
 
 export function entityFilesReadOperationDefinition(
   operationId: unknown,
@@ -204,9 +193,6 @@ export function entityFilesReadOperationDefinition(
   }
   return { ...definition, id: parsed.data };
 }
-export const entityFileReadOperationDefinition = entityFilesReadOperationDefinition;
-export const entityFilesOperationDefinition = entityFilesReadOperationDefinition;
-export const entityFileOperationDefinition = entityFilesReadOperationDefinition;
 
 const readRisk = {
   effect: 'read' as const,
@@ -266,7 +252,6 @@ export function composeEntityFilesReadOperation(
     },
   };
 }
-export const composeEntityFileReadOperation = composeEntityFilesReadOperation;
 
 export function composeEntityFilesReadRegistry(
   registry: Registry,
@@ -283,8 +268,6 @@ export function composeEntityFilesReadRegistry(
   }
   return { ...registry, operations };
 }
-export const composeEntityFileReadRegistry = composeEntityFilesReadRegistry;
-export const composeEntityFilesRegistry = composeEntityFilesReadRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -377,8 +360,6 @@ export const entityFilesReadRetryPolicy: RetryPolicy = Object.freeze(
     honorRetryAfter: true,
   }),
 );
-export const entityFileReadRetryPolicy = entityFilesReadRetryPolicy;
-export const entityFilesRetryPolicy = entityFilesReadRetryPolicy;
 
 function effectiveDefinition(
   definition: EntityFilesReadOperationDefinition,
@@ -429,8 +410,6 @@ export function compileEntityFilesReadRequest(
     retryPolicy: entityFilesReadRetryPolicy,
   };
 }
-export const compileEntityFileReadRequest = compileEntityFilesReadRequest;
-export const compileEntityFilesRequest = compileEntityFilesReadRequest;
 
 function mediaType(response: BoundedHttpResponse): string {
   return response.headers.get('content-type')?.toLowerCase().split(';', 1)[0]?.trim() ?? '';
@@ -541,8 +520,6 @@ export function parseEntityFilesReadResponse(
   }
   return successResult(definition.id, parsed.data);
 }
-export const parseEntityFileReadResponse = parseEntityFilesReadResponse;
-export const parseEntityFilesResponse = parseEntityFilesReadResponse;
 
 function readTransportFailure(error: unknown): NormalizedError {
   const rawStatus =
@@ -684,13 +661,11 @@ export function createEntityFilesReadWorkflowHandlers(
   }
   return Object.freeze(handlers);
 }
-export const createEntityFileReadWorkflowHandlers = createEntityFilesReadWorkflowHandlers;
 
 export type EntityFilesReadComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: EntityFilesReadWorkflowHandlers;
 };
-export type EntityFileReadComposition = EntityFilesReadComposition;
 
 export function composeEntityFilesRead(
   registry: Registry,
@@ -710,7 +685,4 @@ export function composeEntityFilesRead(
     ),
   });
 }
-export const composeEntityFileRead = composeEntityFilesRead;
-export const composeEntityFiles = composeEntityFilesRead;
-export const composeEntityFilesReadOperations = composeEntityFilesRead;
 export const entityFilesReadNormalizedOverlay = defaultOverlay;

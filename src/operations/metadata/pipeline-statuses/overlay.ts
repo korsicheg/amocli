@@ -80,15 +80,9 @@ const statusUpdateByIdBodySchema: JsonSchema = {
   anyOf: supportedMutableFieldConstraint.anyOf,
 };
 
-export const pipelineStatusDescriptionSchema = descriptionSchema;
-export const pipelineStatusCreateItemSchema = statusCreateItemSchema;
-export const pipelineStatusUpdateItemSchema = statusUpdateItemSchema;
 export const pipelineStatusesCreateBodySchema = arraySchema(statusCreateItemSchema, 1);
 export const pipelineStatusesUpdateBodySchema = arraySchema(statusUpdateItemSchema, 1);
 export const pipelineStatusesUpdateByIdBodySchema = statusUpdateByIdBodySchema;
-export const pipelineStatusCreateBodySchema = pipelineStatusesCreateBodySchema;
-export const pipelineStatusUpdateBodySchema = pipelineStatusesUpdateBodySchema;
-export const pipelineStatusUpdateByIdBodySchema = pipelineStatusesUpdateByIdBodySchema;
 
 const statusPath = '/api/v4/leads/pipelines/{pipeline_id}/statuses';
 
@@ -117,24 +111,12 @@ export const pipelineStatusesDeleteByIdId = canonicalOperationId({
   path: `${statusPath}/{id}`,
 });
 
-export const PipelineStatuses_update = pipelineStatusesUpdateId;
-export const PipelineStatuses_updateById = pipelineStatusesUpdateByIdId;
-export const PipelineStatuses_create = pipelineStatusesCreateId;
-export const PipelineStatuses_deleteById = pipelineStatusesDeleteByIdId;
-
-export const pipelineStatusUpdateId = pipelineStatusesUpdateId;
-export const pipelineStatusUpdateByIdId = pipelineStatusesUpdateByIdId;
-export const pipelineStatusCreateId = pipelineStatusesCreateId;
-export const pipelineStatusDeleteByIdId = pipelineStatusesDeleteByIdId;
-
 export const pipelineStatusesOperationIds = Object.freeze({
   PipelineStatuses_update: pipelineStatusesUpdateId,
   PipelineStatuses_updateById: pipelineStatusesUpdateByIdId,
   PipelineStatuses_create: pipelineStatusesCreateId,
   PipelineStatuses_deleteById: pipelineStatusesDeleteByIdId,
 });
-export const pipelineStatusOperationIds = pipelineStatusesOperationIds;
-export const pipelineStatusMutationOperationIds = pipelineStatusesOperationIds;
 
 export type PipelineStatusOverlayOperation = {
   readonly id: OperationId;
@@ -197,13 +179,6 @@ export const pipelineStatusesOverlayProjection = Object.freeze({
     },
   },
 });
-
-export const pipelineStatusOverlayProjection = pipelineStatusesOverlayProjection;
-export const pipelineStatusesOverlay = pipelineStatusesOverlayProjection;
-export const pipelineStatusOverlay = pipelineStatusesOverlayProjection;
-export const pipelineStatusesMutationOverlayProjection = pipelineStatusesOverlayProjection;
-export const pipelineStatusesOverlayOperations = pipelineStatusOverlayOperations;
-export const pipelineStatusMutationOverlayProjection = pipelineStatusesOverlayProjection;
 
 export {
   descriptionSchema,

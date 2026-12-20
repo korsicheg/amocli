@@ -3,7 +3,6 @@ import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { readOperationId } from '../../contracts/fixtures/contracts.fixture.js';
 import { CLI_EXIT_CODES, runCli, type SharedOperationExecutor } from '../../../src/cli/index.js';
 
 const childMode = process.env['AMOCLI_FIFO_CHILD'] === '1';
@@ -26,7 +25,7 @@ if (childMode) {
         },
       };
       try {
-        const result = await runCli(['call', readOperationId, '--input', fifoPath], { executor });
+        const result = await runCli(['leads', 'list', '--input', fifoPath], { executor });
         expect(result.exitCode).toBe(CLI_EXIT_CODES.USAGE);
         expect(result.stderr).toContain('regular file');
         expect(executeCalls).toBe(0);

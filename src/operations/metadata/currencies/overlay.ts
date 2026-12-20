@@ -25,8 +25,6 @@ export const currenciesGetId = canonicalOperationId({
   path: '/api/v4/currencies',
 });
 
-export const Currencies_get = currenciesGetId;
-export const currencyGetId = currenciesGetId;
 export const currencyOperationIds = Object.freeze({ Currencies_get: currenciesGetId });
 export const currenciesOperationIds = currencyOperationIds;
 
@@ -58,7 +56,3 @@ export const currenciesOverlayProjection = Object.freeze({
     [currenciesGetId]: { rawBody: false },
   },
 });
-
-export const currencyOverlayProjection = currenciesOverlayProjection;
-export const currenciesOverlay = currenciesOverlayProjection;
-export const currencyOverlay = currenciesOverlayProjection;

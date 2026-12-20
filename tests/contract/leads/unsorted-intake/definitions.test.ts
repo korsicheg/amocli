@@ -6,7 +6,7 @@ import { createMemoryAuditSink } from '../../../../src/audit/index.js';
 import { createOperationExecutor } from '../../../../src/executor/index.js';
 import type { ExecutorTransport } from '../../../../src/executor/types.js';
 import {
-  compileUnsortedRequest,
+  compileUnsortedIntakeRequest,
   composeUnsortedIntake,
   composeUnsortedIntakeRegistry,
   normalizeUnsortedIntakeOverlay,
@@ -163,7 +163,7 @@ describe('unsorted intake definitions', () => {
       validateOperationInput(composed, unsortedGetId, { filter: { category: ['other'] } }).success,
     ).toBe(false);
     expect(() =>
-      compileUnsortedRequest(
+      compileUnsortedIntakeRequest(
         unsortedSummaryId,
         { filter: { created_at: { from: 200, to: 100 } } },
         account.identity.accountId,

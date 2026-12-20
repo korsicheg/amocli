@@ -13,10 +13,10 @@
     "availability": ["documented", "feature-gated", "unknown"]
   },
   "counts": {
-    "records": 200,
-    "operation_records": 167,
+    "records": 199,
+    "operation_records": 166,
     "family_summary_records": 33,
-    "exact_hexlet_operations": 140,
+    "exact_hexlet_operations": 139,
     "supplemental_records": 27,
     "all_unverified": true
   },
@@ -43,7 +43,7 @@
     "talks": 2,
     "entity-subscribers": 4,
     "sources": 12,
-    "salesbot": 2,
+    "salesbot": 1,
     "chat-templates-messages": 0,
     "files": 5,
     "short-links": 1,
@@ -7969,59 +7969,6 @@
         "russian_reference": "secondary-schema-only"
       },
       "notes": ""
-    },
-    "[\"amocrm\",\"crm\",\"POST\",\"/api/v2/salesbot/run\"]": {
-      "id": "[\"amocrm\",\"crm\",\"POST\",\"/api/v2/salesbot/run\"]",
-      "record_kind": "operation",
-      "product": "amocrm",
-      "service": "crm",
-      "family": "salesbot",
-      "method": "POST",
-      "path": "/api/v2/salesbot/run",
-      "operation_kind": "operation",
-      "title": "Run salesbot (batch, up to 100 tasks).",
-      "source_operation_id": "Salesbot_run",
-      "source": {
-        "source_ids": ["hexlet-amocrm-openapi"],
-        "source_roles": {
-          "hexlet-amocrm-openapi": "exact route, method, operation-id and title extract"
-        },
-        "exact_local_extract": true,
-        "official_kommo_snapshot_materialized": false
-      },
-      "provenance": {
-        "source_revisions": {
-          "hexlet-amocrm-openapi": "5a24b11242c66c5b64e4a0d1c107a45ee9dfbab3"
-        },
-        "evidence_limit": "Exact path and method are extracted from a local MIT community OpenAPI output; official status requires Russian documentation or an official snapshot.",
-        "licensing_note": "Do not redistribute upstream official OpenAPI content without confirming its license. This inventory stores metadata and provenance, not copied official schemas.",
-        "acquired_on": "2026-09-15"
-      },
-      "scope": "deferred",
-      "implementation": "missing",
-      "verification": "untested",
-      "availability": "unknown",
-      "auth": {
-        "mechanism": "long-lived-token",
-        "required_scopes": null,
-        "service_origin": "account-subdomain",
-        "credential_audience": "crm-service",
-        "scope_status": "not-confirmed"
-      },
-      "risk": {
-        "effect": "create-or-action",
-        "level": "high",
-        "reversible": false,
-        "blast_radius": "external",
-        "external_effect": "may-contact-recipient",
-        "confirmation": "always"
-      },
-      "reconciliation": {
-        "kommo_openapi": "reported-present",
-        "kommo_openapi_evidence": "research-note-only; snapshot-not-materialized",
-        "russian_reference": "secondary-schema-only"
-      },
-      "notes": "Legacy /api/v2 route from the community schema conflicts with the newer bot route family; do not implement without a Russian documentation reconciliation."
     },
     "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/{bot_type}/{bot_id}/continue/{continue_id}\"]": {
       "id": "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/{bot_type}/{bot_id}/continue/{continue_id}\"]",

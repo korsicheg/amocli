@@ -140,19 +140,12 @@ export const pipelinesDeleteByIdId = canonicalOperationId({
   path: '/api/v4/leads/pipelines/{id}',
 });
 
-export const Pipelines_update = pipelinesUpdateId;
-export const Pipelines_updateById = pipelinesUpdateByIdId;
-export const Pipelines_create = pipelinesCreateId;
-export const Pipelines_deleteById = pipelinesDeleteByIdId;
-
 export const pipelinesOperationIds = Object.freeze({
   Pipelines_update: pipelinesUpdateId,
   Pipelines_updateById: pipelinesUpdateByIdId,
   Pipelines_create: pipelinesCreateId,
   Pipelines_deleteById: pipelinesDeleteByIdId,
 });
-export const pipelineOperationIds = pipelinesOperationIds;
-export const pipelineMutationOperationIds = pipelinesOperationIds;
 
 export type PipelineOverlayOperation = {
   readonly id: OperationId;
@@ -198,12 +191,6 @@ export const pipelinesOverlayProjection = Object.freeze({
     },
   },
 });
-
-export const pipelineOverlayProjection = pipelinesOverlayProjection;
-export const pipelineOverlay = pipelinesOverlayProjection;
-export const pipelinesOverlay = pipelinesOverlayProjection;
-export const pipelinesMutationOverlayProjection = pipelinesOverlayProjection;
-export const pipelinesOverlayOperations = pipelineOverlayOperations;
 
 export {
   descriptionSchema,

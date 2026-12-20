@@ -39,39 +39,11 @@ import {
 
 export {
   AMMA_AGENT_BY_ID_PATH,
-  AMMA_AGENT_GET_BY_ID_PATH,
-  AMMA_AGENTS_GET_BY_ID_PATH,
-  AMMA_AGENTS_LIST_PATH,
   AMMA_AGENTS_PATH,
-  AmmaAgents_getById,
-  AmmaAgents_list,
-  ammaAgentGetByIdId,
-  ammaAgentGetByIdOperationId,
-  ammaAgentListId,
-  ammaAgentListOperationId,
-  ammaAgentOperationIds,
-  ammaAgentOverlay,
-  ammaAgentOverlayOperationIds,
-  ammaAgentOverlayOperations,
-  ammaAgentOverlayProjection,
-  ammaAgentReadOperationIds,
-  ammaAgentReadOverlay,
-  ammaAgentReadOverlayOperationIds,
-  ammaAgentReadOverlayOperations,
-  ammaAgentReadOverlayProjection,
   ammaAgentsGetByIdId,
-  ammaAgentsGetByIdOperationId,
   ammaAgentsListId,
-  ammaAgentsListOperationId,
-  ammaAgentsOperationIds,
-  ammaAgentsOverlay,
-  ammaAgentsOverlayOperationIds,
-  ammaAgentsOverlayOperations,
-  ammaAgentsOverlayProjection,
   ammaAgentsReadOperationIds,
-  ammaAgentsReadOperationIdsMap,
   ammaAgentsReadOverlay,
-  ammaAgentsReadOverlayOperationIds,
   ammaAgentsReadOverlayOperations,
   ammaAgentsReadOverlayProjection,
 } from './overlay.js';
@@ -83,18 +55,16 @@ export const AMMA_AGENTS_DEFAULT_PAGE = 1;
 export const AMMA_AGENTS_DEFAULT_LIMIT = 50;
 export const AMMA_AGENTS_MAX_PAGE = 2_147_483_647;
 export const AMMA_AGENTS_MAX_LIMIT = 50;
-export const AMMA_AGENTS_MAX_RESPONSE_ITEMS = AMMA_AGENTS_MAX_LIMIT;
+
 export const AMMA_AGENTS_MAX_TEXT_LENGTH = 10_000;
 export const AMMA_AGENTS_MAX_PROPERTIES = 64;
 export const AMMA_AGENTS_MAX_OPAQUE_DEPTH = 8;
 export const AMMA_AGENTS_MAX_OPAQUE_ITEMS = 64;
-export const AMMA_AGENT_MAX_RESPONSE_ITEMS = AMMA_AGENTS_MAX_RESPONSE_ITEMS;
-export const AMMA_AGENT_MAX_TEXT_LENGTH = AMMA_AGENTS_MAX_TEXT_LENGTH;
 
 const MAX_SAFE_ID = Number.MAX_SAFE_INTEGER;
 const MAX_PAGE = AMMA_AGENTS_MAX_PAGE;
 const MAX_LIMIT = AMMA_AGENTS_MAX_LIMIT;
-const MAX_RESPONSE_ITEMS = AMMA_AGENTS_MAX_RESPONSE_ITEMS;
+const MAX_RESPONSE_ITEMS = AMMA_AGENTS_MAX_LIMIT;
 const MAX_TEXT_LENGTH = AMMA_AGENTS_MAX_TEXT_LENGTH;
 const MAX_PROPERTIES = AMMA_AGENTS_MAX_PROPERTIES;
 const MAX_OPAQUE_DEPTH = AMMA_AGENTS_MAX_OPAQUE_DEPTH;
@@ -105,7 +75,6 @@ const UUID_PATTERN =
   '^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$';
 
 export type AmmaAgentsReadQueryStyle = 'scalar';
-export type AmmaAgentReadQueryStyle = AmmaAgentsReadQueryStyle;
 
 export type AmmaAgentsReadOperationDefinition = {
   readonly id: OperationId;
@@ -117,18 +86,9 @@ export type AmmaAgentsReadOperationDefinition = {
   };
   readonly response: RegistryResponseProjection;
 };
-export type AmmaAgentReadOperationDefinition = AmmaAgentsReadOperationDefinition;
-export type AmmaAgentsOperationDefinition = AmmaAgentsReadOperationDefinition;
-export type AmmaAgentOperationDefinition = AmmaAgentsReadOperationDefinition;
 export type AmmaAgentResponseValidator = (value: unknown) => ValidationResult;
-export type AmmaAgentsReadResponseValidator = AmmaAgentResponseValidator;
-export type AmmaAgentsResponseValidator = AmmaAgentResponseValidator;
 export type AmmaAgentsReadWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type AmmaAgentReadWorkflowHandlers = AmmaAgentsReadWorkflowHandlers;
-export type AmmaAgentsWorkflowHandlers = AmmaAgentsReadWorkflowHandlers;
 export type AmmaAgentsReadHandlerOptions = Record<never, never>;
-export type AmmaAgentReadHandlerOptions = AmmaAgentsReadHandlerOptions;
-export type AmmaAgentsHandlerOptions = AmmaAgentsReadHandlerOptions;
 
 function nullable(schema: JsonSchema): JsonSchema {
   return { anyOf: [schema, { type: 'null' }] };
@@ -209,9 +169,9 @@ const nonNegativeIdSchema: JsonSchema = {
 };
 
 export const ammaAgentUuidSchema = uuidSchema;
-export const ammaAgentsUuidSchema = uuidSchema;
+
 export const ammaAgentIdSchema = uuidSchema;
-export const ammaAgentsIdSchema = uuidSchema;
+
 export const ammaAgentNameSchema = nameSchema;
 export const ammaAgentDescriptionSchema = descriptionSchema;
 export const ammaAgentAvatarSchema = avatarSchema;
@@ -279,8 +239,7 @@ export const ammaAgentResponseSchema: JsonSchema = objectSchema(
   false,
   15,
 );
-export const ammaAgentItemResponseSchema = ammaAgentResponseSchema;
-export const ammaAgentsResponseSchema = ammaAgentResponseSchema;
+
 export const ammaAgentDetailResponseSchema = ammaAgentResponseSchema;
 
 const ammaAgentsEmbeddedResponseSchema: JsonSchema = objectSchema(
@@ -302,8 +261,6 @@ const ammaAgentsListResponseSchemaInternal: JsonSchema = objectSchema(
   5,
 );
 export const ammaAgentsListResponseSchema = ammaAgentsListResponseSchemaInternal;
-export const ammaAgentListResponseSchema = ammaAgentsListResponseSchemaInternal;
-export const ammaAgentsCollectionResponseSchema = ammaAgentsListResponseSchemaInternal;
 
 const ammaAgentEntityResponse: RegistryResponseProjection = {
   mediaType: JSON_MEDIA_TYPE,
@@ -324,7 +281,6 @@ const readRisk = Object.freeze({
 });
 
 export const ammaAgentsReadRisk = readRisk;
-export const ammaAgentReadRisk = readRisk;
 
 function queryParameter(name: string, schema: JsonSchema): RegistryParameter {
   return {
@@ -398,18 +354,12 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const ammaAgentsReadOperationDefinitions = keyed(definitions);
-export const ammaAgentReadOperationDefinitions = ammaAgentsReadOperationDefinitions;
-export const ammaAgentsOperationDefinitions = ammaAgentsReadOperationDefinitions;
-export const ammaAgentOperationDefinitions = ammaAgentsReadOperationDefinitions;
 
 export const ammaAgentsReadArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const ammaAgentReadArgumentSchemas = ammaAgentsReadArgumentSchemas;
-export const ammaAgentsArgumentSchemas = ammaAgentsReadArgumentSchemas;
-export const ammaAgentArgumentSchemas = ammaAgentsReadArgumentSchemas;
 
 export const ammaAgentsReadResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -419,9 +369,6 @@ export const ammaAgentsReadResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, AmmaAgentResponseValidator>>;
-export const ammaAgentReadResponseValidators = ammaAgentsReadResponseValidators;
-export const ammaAgentsResponseValidators = ammaAgentsReadResponseValidators;
-export const ammaAgentResponseValidators = ammaAgentsReadResponseValidators;
 
 export function ammaAgentsReadOperationDefinition(
   operationId: unknown,
@@ -434,9 +381,6 @@ export function ammaAgentsReadOperationDefinition(
   }
   return definition;
 }
-export const ammaAgentReadOperationDefinition = ammaAgentsReadOperationDefinition;
-export const ammaAgentsOperationDefinition = ammaAgentsReadOperationDefinition;
-export const ammaAgentOperationDefinition = ammaAgentsReadOperationDefinition;
 
 function definitionPath(definition: AmmaAgentsReadOperationDefinition): string {
   return operationIdentityFromId(definition.id).path;
@@ -505,8 +449,6 @@ export function composeAmmaAgentsReadOperation(
     response: definition.response,
   };
 }
-export const composeAmmaAgentReadOperation = composeAmmaAgentsReadOperation;
-export const composeAmmaAgentsOperation = composeAmmaAgentsReadOperation;
 
 export function normalizeAmmaAgentsReadOverlay(
   input: unknown = ammaAgentsReadOverlayProjection,
@@ -525,9 +467,6 @@ export function normalizeAmmaAgentsReadOverlay(
   }
   return normalized;
 }
-export const normalizeAmmaAgentReadOverlay = normalizeAmmaAgentsReadOverlay;
-export const normalizeAmmaAgentsOverlay = normalizeAmmaAgentsReadOverlay;
-export const normalizeAmmaAgentOverlay = normalizeAmmaAgentsReadOverlay;
 
 export function composeAmmaAgentsReadRegistry(
   registry: Registry,
@@ -543,9 +482,6 @@ export function composeAmmaAgentsReadRegistry(
   }
   return { ...registry, operations };
 }
-export const composeAmmaAgentReadRegistry = composeAmmaAgentsReadRegistry;
-export const composeAmmaAgentsRegistry = composeAmmaAgentsReadRegistry;
-export const composeAmmaAgentRegistry = composeAmmaAgentsReadRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -624,8 +560,6 @@ const readRetryPolicy: RetryPolicy = Object.freeze(
 );
 
 export const ammaAgentsReadRetryPolicy = readRetryPolicy;
-export const ammaAgentReadRetryPolicy = readRetryPolicy;
-export const ammaAgentsRetryPolicy = readRetryPolicy;
 
 export function compileAmmaAgentsReadRequest(
   operationId: unknown,
@@ -656,9 +590,6 @@ export function compileAmmaAgentsReadRequest(
     signal,
   };
 }
-export const compileAmmaAgentReadRequest = compileAmmaAgentsReadRequest;
-export const compileAmmaAgentsRequest = compileAmmaAgentsReadRequest;
-export const compileAmmaAgentRequest = compileAmmaAgentsReadRequest;
 
 function jsonMediaType(mediaType: string | null | undefined): boolean {
   if (mediaType === null || mediaType === undefined) return false;
@@ -895,9 +826,6 @@ export function parseAmmaAgentsReadResponse(
   }
   return successResult(definition.id, parsed.data);
 }
-export const parseAmmaAgentReadResponse = parseAmmaAgentsReadResponse;
-export const parseAmmaAgentsResponse = parseAmmaAgentsReadResponse;
-export const parseAmmaAgentResponse = parseAmmaAgentsReadResponse;
 
 export function createAmmaAgentsReadWorkflowHandlers(
   transport: ExecutorTransport,
@@ -956,16 +884,11 @@ export function createAmmaAgentsReadWorkflowHandlers(
   }
   return Object.freeze(handlers);
 }
-export const createAmmaAgentReadWorkflowHandlers = createAmmaAgentsReadWorkflowHandlers;
-export const createAmmaAgentsWorkflowHandlers = createAmmaAgentsReadWorkflowHandlers;
-export const createAmmaAgentWorkflowHandlers = createAmmaAgentsReadWorkflowHandlers;
 
 export type AmmaAgentsReadComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: AmmaAgentsReadWorkflowHandlers;
 };
-export type AmmaAgentReadComposition = AmmaAgentsReadComposition;
-export type AmmaAgentsComposition = AmmaAgentsReadComposition;
 
 export function composeAmmaAgentsRead(
   registry: Registry,
@@ -983,6 +906,3 @@ export function composeAmmaAgentsRead(
     ),
   });
 }
-export const composeAmmaAgentRead = composeAmmaAgentsRead;
-export const composeAmmaAgents = composeAmmaAgentsRead;
-export const composeAmmaAgent = composeAmmaAgentsRead;

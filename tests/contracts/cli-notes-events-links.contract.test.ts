@@ -32,7 +32,7 @@ describe('notes, events and links routes', () => {
       ).toMatchObject({ success: true });
       expect(coverage.covered, id).toContain(id);
       const { calls } = await compareCanonicalInput([group, action], id, input);
-      expect(calls[1]).toMatchObject({
+      expect(calls[0]).toMatchObject({
         operationId: id,
         arguments: input,
         confirmationProvided: true,

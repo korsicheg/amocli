@@ -49,8 +49,7 @@ const CHAT_UUID_PATTERN =
 
 export const CONTACT_CHATS_API_MAX_ITEMS = API_MAX_ITEMS;
 export const CONTACT_CHATS_BATCH_MAX = RECOMMENDED_BATCH_SIZE;
-export const DEFAULT_CONTACT_CHATS_BATCH_MAX = CONTACT_CHATS_BATCH_MAX;
-export const PROJECT_CONTACT_CHATS_BATCH_MAX = CONTACT_CHATS_BATCH_MAX;
+
 export const contactChatsBatchLimits = Object.freeze({
   apiMaxItems: API_MAX_ITEMS,
   recommendedDefaultItems: RECOMMENDED_BATCH_SIZE,
@@ -68,31 +67,22 @@ export const contactChatsLinkId = canonicalOperationId({
   method: 'POST',
   path: CONTACT_CHATS_PATH,
 });
-export const contactChatListId = contactChatsListId;
-export const contactChatLinkId = contactChatsLinkId;
-export const contactChatsGetId = contactChatsListId;
-export const contactChatsCreateId = contactChatsLinkId;
-export const contactChatsListOperationId = contactChatsListId;
-export const contactChatsLinkOperationId = contactChatsLinkId;
 
 export const contactChatsOperationIds = Object.freeze({
   ContactChats_list: contactChatsListId,
   ContactChats_link: contactChatsLinkId,
 });
-export const contactChatOperationIds = contactChatsOperationIds;
 
 export const contactChatsMutationFieldExtractors: Readonly<Record<string, MutationFieldExtractor>> =
   Object.freeze({
     [contactChatsLinkId]: collectBodyMutatedFieldPaths,
   });
-export const contactChatMutationFieldExtractors = contactChatsMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors = contactChatsMutationFieldExtractors;
 
 export const contactChatsAvailability = Object.freeze({
   ContactChats_list: 'documented',
   ContactChats_link: 'documented',
 } as const);
-export const contactChatAvailability = contactChatsAvailability;
 
 export type ContactChatOperationDefinition = {
   readonly id: OperationId;
@@ -104,13 +94,9 @@ export type ContactChatOperationDefinition = {
   readonly response: RegistryResponseProjection;
   readonly risk: RiskClassification;
 };
-export type ContactChatsOperationDefinition = ContactChatOperationDefinition;
 export type ContactChatResponseValidator = (value: unknown) => ValidationResult;
-export type ContactChatsResponseValidator = ContactChatResponseValidator;
 export type ContactChatWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type ContactChatsWorkflowHandlers = ContactChatWorkflowHandlers;
 export type ContactChatHandlerOptions = { readonly maxBatchSize?: number };
-export type ContactChatsHandlerOptions = ContactChatHandlerOptions;
 
 const positiveIdSchema: JsonSchema = {
   type: 'integer',
@@ -271,17 +257,12 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const contactChatsOperationDefinitions = keyed(definitions);
-export const contactChatOperationDefinitions = contactChatsOperationDefinitions;
-export const contactChatsDefinitions = contactChatsOperationDefinitions;
-export const contactChatDefinitions = contactChatsOperationDefinitions;
-export const contactChatsAssociationOperationDefinitions = contactChatsOperationDefinitions;
 
 export const contactChatsArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const contactChatArgumentSchemas = contactChatsArgumentSchemas;
 
 export const contactChatsResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -291,7 +272,6 @@ export const contactChatsResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, ContactChatResponseValidator>>;
-export const contactChatResponseValidators = contactChatsResponseValidators;
 
 export function contactChatsOperationDefinition(
   operationId: unknown,
@@ -304,7 +284,6 @@ export function contactChatsOperationDefinition(
   }
   return definition;
 }
-export const contactChatOperationDefinition = contactChatsOperationDefinition;
 
 function overlayBodySchema(overlay: NormalizedOverlay, operationId: OperationId): JsonSchema {
   const schema = overlay.operations[operationId]?.requestBodySchema;
@@ -412,7 +391,6 @@ export function composeContactChatsRegistry(
   }
   return { ...registry, operations };
 }
-export const composeContactChatRegistry = composeContactChatsRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -581,7 +559,6 @@ export function compileContactChatsRequest(
     signal,
   };
 }
-export const compileContactChatRequest = compileContactChatsRequest;
 
 function jsonMediaType(mediaType: string | null | undefined): boolean {
   if (mediaType === null || mediaType === undefined) return false;
@@ -773,14 +750,11 @@ export function parseContactChatsResponse(
   if (!parsed.success) return malformedResponse(definition, response, 'response-value-invalid');
   return successResult(definition.id, parsed.data);
 }
-export const parseContactChatResponse = parseContactChatsResponse;
 
 function validatedMaxBatchSize(options: ContactChatHandlerOptions | undefined): number {
-  const value = options?.maxBatchSize ?? DEFAULT_CONTACT_CHATS_BATCH_MAX;
-  if (!Number.isSafeInteger(value) || value < 1 || value > PROJECT_CONTACT_CHATS_BATCH_MAX) {
-    throw new TypeError(
-      `contact-chats batch max must be between 1 and ${PROJECT_CONTACT_CHATS_BATCH_MAX}`,
-    );
+  const value = options?.maxBatchSize ?? CONTACT_CHATS_BATCH_MAX;
+  if (!Number.isSafeInteger(value) || value < 1 || value > CONTACT_CHATS_BATCH_MAX) {
+    throw new TypeError(`contact-chats batch max must be between 1 and ${CONTACT_CHATS_BATCH_MAX}`);
   }
   return value;
 }
@@ -854,15 +828,12 @@ export function createContactChatsWorkflowHandlers(
   }
   return Object.freeze(handlers);
 }
-export const createContactChatWorkflowHandlers = createContactChatsWorkflowHandlers;
-export const createContactChatsHandlers = createContactChatsWorkflowHandlers;
 
 export type ContactChatsComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: ContactChatWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type ContactChatComposition = ContactChatsComposition;
 
 export function composeContactChats(
   registry: Registry,
@@ -881,8 +852,5 @@ export function composeContactChats(
     mutationFieldExtractors: contactChatsMutationFieldExtractors,
   });
 }
-export const composeContactChat = composeContactChats;
-export const composeContactChatsOperations = composeContactChats;
 
 export const contactChatOverlay = defaultContactChatsOverlay;
-export const contactChatsOverlay = contactChatOverlay;

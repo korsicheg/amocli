@@ -8,8 +8,8 @@ import type { ExecutorTransport } from '../../../../src/executor/types.js';
 import {
   composeContacts,
   contactsCreateId,
-  contactsOperationDefinitions,
-  contactsResponseValidators,
+  contactOperationDefinitions,
+  contactResponseValidators,
   contactsUpdateByIdId,
   contactsUpdateId,
   CONTACTS_BATCH_MAX,
@@ -49,7 +49,7 @@ function response(value: unknown, status = 200): BoundedHttpResponse {
 
 describe('contact mutation definitions', () => {
   it('composes exactly the three contact mutations and consumes the checked-in overlay', () => {
-    expect(Object.keys(contactsOperationDefinitions)).toEqual([
+    expect(Object.keys(contactOperationDefinitions)).toEqual([
       contactsCreateId,
       contactsUpdateId,
       contactsUpdateByIdId,
@@ -57,7 +57,7 @@ describe('contact mutation definitions', () => {
     expect(validateRegistry(composed.registry)).toBeUndefined();
     expect(normalizeContactOverlay()).toEqual(normalizeOverlay(overlay, 't12a-contacts'));
     expect(contactOverlayProjection).toEqual(overlay);
-    for (const operationId of Object.keys(contactsOperationDefinitions)) {
+    for (const operationId of Object.keys(contactOperationDefinitions)) {
       expect(composed.registry.operations[operationId]?.metadata.implementation).toBe(
         'custom-workflow',
       );
@@ -213,8 +213,8 @@ describe('contact mutation definitions', () => {
   });
 
   it('requires HAL contacts and operation-specific correlation fields', () => {
-    const createValidator = contactsResponseValidators[contactsCreateId];
-    const updateValidator = contactsResponseValidators[contactsUpdateId];
+    const createValidator = contactResponseValidators[contactsCreateId];
+    const updateValidator = contactResponseValidators[contactsUpdateId];
     expect(
       createValidator?.({
         _embedded: {

@@ -53,10 +53,8 @@ export type TaskOperationDefinition = {
   readonly response: RegistryResponseProjection;
 };
 
-export type TasksOperationDefinition = TaskOperationDefinition;
 export type TaskResponseValidator = (value: unknown) => ValidationResult;
 export type TaskWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type TasksWorkflowHandlers = TaskWorkflowHandlers;
 
 const positiveIdSchema: JsonSchema = {
   type: 'integer',
@@ -396,7 +394,6 @@ export const taskMutationFieldExtractors: Readonly<Record<string, MutationFieldE
     [taskUpdateByIdId]: collectBodyMutatedFieldPaths,
     [taskCreateId]: collectBodyMutatedFieldPaths,
   });
-export const tasksMutationFieldExtractors = taskMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors = taskMutationFieldExtractors;
 
 const readInputSchema = objectSchema(
@@ -517,7 +514,6 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const taskOperationDefinitions = keyed(taskDefinitions);
-export const tasksOperationDefinitions = taskOperationDefinitions;
 
 const argumentSchemas: Record<string, JsonSchema> = {};
 const responseValidators: Record<string, TaskResponseValidator> = {};
@@ -527,9 +523,7 @@ for (const definition of taskDefinitions) {
     validateJsonValue(value, definition.response.schema);
 }
 export const taskArgumentSchemas = Object.freeze(argumentSchemas);
-export const tasksArgumentSchemas = taskArgumentSchemas;
 export const taskResponseValidators = Object.freeze(responseValidators);
-export const tasksResponseValidators = taskResponseValidators;
 
 export const taskOperationIds = Object.freeze({
   Tasks_list: taskListId,
@@ -547,8 +541,6 @@ export function taskOperationDefinition(operationId: unknown): TaskOperationDefi
     throw new TypeError(`task operation is not defined: ${parsed.data}`);
   return definition;
 }
-
-export const tasksOperationDefinition = taskOperationDefinition;
 
 export function composeTaskOperation(
   operation: RegistryOperation,
@@ -591,8 +583,6 @@ export function composeTaskRegistry(registry: Registry): Registry {
   }
   return { ...registry, operations };
 }
-
-export const composeTasksRegistry = composeTaskRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -937,14 +927,11 @@ export function createTaskWorkflowHandlers(transport: ExecutorTransport): TaskWo
   return Object.freeze(handlers);
 }
 
-export const createTasksWorkflowHandlers = createTaskWorkflowHandlers;
-
 export type TaskComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: TaskWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type TasksComposition = TaskComposition;
 
 export function composeTasks(registry: Registry, transport: ExecutorTransport): TaskComposition {
   return Object.freeze({

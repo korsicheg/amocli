@@ -103,7 +103,7 @@ it('records route and canonical calls found through the public help tree', async
   expect(observed.sort()).toEqual(effective);
 });
 
-it('reports a removed primary route as missing and retains legacy discovery for a gap', async () => {
+it('reports a removed primary route as missing without restoring legacy discovery', async () => {
   const registry = composeOperationRegistry(generatedRegistry);
   const leads = Object.fromEntries(
     Object.entries(RESOURCE_ROUTES['leads']!).filter(([action]) => action !== 'get'),
@@ -120,13 +120,13 @@ it('reports a removed primary route as missing and retains legacy discovery for 
     },
   };
   expect(routeCoverage(incomplete).missing).toContain(id);
-  expect((await runCli(['--help'], { registry: incomplete })).stdout).toContain('operations');
+  expect((await runCli(['--help'], { registry: incomplete })).stdout).not.toContain('operations');
   const root = JSON.parse(
     (await runCli(['--help', '--json'], { registry: incomplete })).stdout ?? '',
   ) as { commands: { name: string }[] };
-  expect(root.commands.map(({ name }) => name)).toContain('call');
+  expect(root.commands.map(({ name }) => name)).not.toContain('call');
   for (const shell of ['bash', 'zsh', 'fish'])
-    expect((await runCli(['completion', shell], { registry: incomplete })).stdout).toContain(
+    expect((await runCli(['completion', shell], { registry: incomplete })).stdout).not.toContain(
       '--human',
     );
 });

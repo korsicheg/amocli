@@ -20,29 +20,11 @@ export const customerTransactionsReadOperationIds = Object.freeze({
   }),
 });
 
-export const customerTransactionsOperationIds = customerTransactionsReadOperationIds;
-export const transactionsReadOperationIds = customerTransactionsReadOperationIds;
-export const transactionReadOperationIds = customerTransactionsReadOperationIds;
-export const transactionOperationIds = customerTransactionsReadOperationIds;
-export const transactionsOperationIds = customerTransactionsReadOperationIds;
-
 export const customerTransactionsListId =
   customerTransactionsReadOperationIds.CustomerTransactions_list;
 
 export const customerTransactionsListByCustomerId =
   customerTransactionsReadOperationIds.CustomerTransactions_listByCustomer;
-export const customerTransactionListId = customerTransactionsListId;
-export const customerTransactionsList = customerTransactionsListId;
-export const customerTransactionListByCustomerId = customerTransactionsListByCustomerId;
-export const customerTransactionsListByCustomer = customerTransactionsListByCustomerId;
-export const customerTransactionList = customerTransactionsListId;
-export const customerTransactionListByCustomer = customerTransactionsListByCustomerId;
-export const transactionListId = customerTransactionsListId;
-export const transactionListByCustomerId = customerTransactionsListByCustomerId;
-export const transactionList = customerTransactionsListId;
-export const transactionListByCustomer = customerTransactionsListByCustomerId;
-export const CustomerTransactions_list = customerTransactionsListId;
-export const CustomerTransactions_listByCustomer = customerTransactionsListByCustomerId;
 
 export type CustomerTransactionsReadOverlayOperation = {
   readonly id: OperationId;
@@ -59,11 +41,6 @@ export const customerTransactionsReadOverlayOperations: Readonly<
     rawBody: false,
   },
 });
-
-export const customerTransactionsOverlayOperations = customerTransactionsReadOverlayOperations;
-export const transactionsReadOverlayOperations = customerTransactionsReadOverlayOperations;
-export const transactionReadOverlayOperations = customerTransactionsReadOverlayOperations;
-export const transactionOverlayOperations = customerTransactionsReadOverlayOperations;
 
 export const customerTransactionsReadOverlayProjection = {
   schema_version: 1,
@@ -108,16 +85,8 @@ export const customerTransactionsReadOverlayProjection = {
   },
 } as const;
 
-export const customerTransactionsOverlayProjection = customerTransactionsReadOverlayProjection;
-export const transactionsReadOverlayProjection = customerTransactionsReadOverlayProjection;
-export const transactionReadOverlayProjection = customerTransactionsReadOverlayProjection;
-export const transactionOverlayProjection = customerTransactionsReadOverlayProjection;
-export const transactionsOverlayProjection = customerTransactionsReadOverlayProjection;
-
 export const customerTransactionsReadOverlay = Object.freeze({
   schemaVersion: 1 as const,
   source: 'specs/overlays/customers/transactions-read/operations.json',
   operations: customerTransactionsReadOverlayOperations,
 });
-export const customerTransactionsOverlay = customerTransactionsReadOverlay;
-export const transactionOverlay = customerTransactionsReadOverlay;

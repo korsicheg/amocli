@@ -5,12 +5,7 @@ export const SOURCES_PATH = '/api/v4/sources';
 export const SOURCES_BY_ID_PATH = '/api/v4/sources/{id}';
 
 export const SOURCES_WRITE_BATCH_MAX = 50;
-export const SOURCES_BATCH_MAX = SOURCES_WRITE_BATCH_MAX;
-export const DEFAULT_SOURCES_BATCH_MAX = SOURCES_WRITE_BATCH_MAX;
-export const PROJECT_SOURCES_BATCH_MAX = SOURCES_WRITE_BATCH_MAX;
-export const SOURCES_CREATE_BATCH_MAX = SOURCES_WRITE_BATCH_MAX;
-export const SOURCES_UPDATE_BATCH_MAX = SOURCES_WRITE_BATCH_MAX;
-export const SOURCES_DELETE_BATCH_MAX = SOURCES_WRITE_BATCH_MAX;
+
 export const SOURCES_MAX_TEXT_LENGTH = 4096;
 export const SOURCES_MAX_REQUEST_ID_LENGTH = 128;
 export const SOURCES_MAX_SERVICE_ITEMS = 250;
@@ -189,30 +184,22 @@ export const sourceDeleteItemSchema: JsonSchema = objectSchema(
 export const sourcesCreateBodySchema = withOpaqueDefinitions({
   type: 'array',
   minItems: 1,
-  maxItems: SOURCES_CREATE_BATCH_MAX,
+  maxItems: SOURCES_WRITE_BATCH_MAX,
   items: sourceCreateItemSchema,
 });
 export const sourcesUpdateBodySchema = withOpaqueDefinitions({
   type: 'array',
   minItems: 1,
-  maxItems: SOURCES_UPDATE_BATCH_MAX,
+  maxItems: SOURCES_WRITE_BATCH_MAX,
   items: sourceUpdateItemSchema,
 });
 export const sourcesUpdateByIdBodySchema = withOpaqueDefinitions(sourceUpdateByIdBodySchema);
 export const sourcesDeleteBodySchema = {
   type: 'array',
   minItems: 1,
-  maxItems: SOURCES_DELETE_BATCH_MAX,
+  maxItems: SOURCES_WRITE_BATCH_MAX,
   items: sourceDeleteItemSchema,
 } as const satisfies JsonSchema;
-
-export const sourceCreateBodySchema = sourcesCreateBodySchema;
-export const sourceUpdateBodySchema = sourcesUpdateBodySchema;
-export const sourceDeleteBodySchema = sourcesDeleteBodySchema;
-export const sourceUpdateByIdRequestBodySchema = sourcesUpdateByIdBodySchema;
-export const sourcesCreateRequestBodySchema = sourcesCreateBodySchema;
-export const sourcesUpdateRequestBodySchema = sourcesUpdateBodySchema;
-export const sourcesDeleteRequestBodySchema = sourcesDeleteBodySchema;
 
 export const sourcesWriteOperationIds = Object.freeze({
   Sources_create: canonicalOperationId({
@@ -247,33 +234,17 @@ export const sourcesWriteOperationIds = Object.freeze({
   }),
 });
 
-export const sourcesMutationOperationIds = sourcesWriteOperationIds;
-export const sourceWriteOperationIds = sourcesWriteOperationIds;
-export const sourceMutationOperationIds = sourcesWriteOperationIds;
-export const sourcesOperationIds = sourcesWriteOperationIds;
-
 export const sourcesCreateId = sourcesWriteOperationIds.Sources_create;
 export const sourcesUpdateId = sourcesWriteOperationIds.Sources_update;
 export const sourcesUpdateByIdId = sourcesWriteOperationIds.Sources_updateById;
 export const sourcesDeleteId = sourcesWriteOperationIds.Sources_delete;
 export const sourcesDeleteByIdId = sourcesWriteOperationIds.Sources_deleteById;
-export const sourceCreateId = sourcesCreateId;
-export const sourceUpdateId = sourcesUpdateId;
-export const sourceUpdateByIdId = sourcesUpdateByIdId;
-export const sourceDeleteId = sourcesDeleteId;
-export const sourceDeleteByIdId = sourcesDeleteByIdId;
-export const Sources_create = sourcesCreateId;
-export const Sources_update = sourcesUpdateId;
-export const Sources_updateById = sourcesUpdateByIdId;
-export const Sources_delete = sourcesDeleteId;
-export const Sources_deleteById = sourcesDeleteByIdId;
 
 export type SourcesWriteOverlayOperation = {
   readonly id: OperationId;
   readonly rawBody: false;
   readonly requestBodySchema?: JsonSchema;
 };
-export type SourceWriteOverlayOperation = SourcesWriteOverlayOperation;
 
 export const sourcesWriteOverlayOperations: Readonly<Record<string, SourcesWriteOverlayOperation>> =
   Object.freeze({
@@ -303,10 +274,6 @@ export const sourcesWriteOverlayOperations: Readonly<Record<string, SourcesWrite
     },
   });
 
-export const sourceWriteOverlayOperations = sourcesWriteOverlayOperations;
-export const sourcesMutationOverlayOperations = sourcesWriteOverlayOperations;
-export const sourceMutationOverlayOperations = sourcesWriteOverlayOperations;
-
 export const sourcesWriteOverlayProjection = {
   schema_version: 1,
   source_metadata: {
@@ -328,7 +295,7 @@ export const sourcesWriteOverlayProjection = {
       create_route: SOURCES_PATH,
       create_method: 'POST',
       create_root: 'array',
-      create_max_batch_items: SOURCES_CREATE_BATCH_MAX,
+      create_max_batch_items: SOURCES_WRITE_BATCH_MAX,
       create_required_item_fields: ['name', 'external_id'],
       create_optional_item_fields: [
         'pipeline_id',
@@ -340,7 +307,7 @@ export const sourcesWriteOverlayProjection = {
       update_route: SOURCES_PATH,
       update_method: 'PATCH',
       update_root: 'array',
-      update_max_batch_items: SOURCES_UPDATE_BATCH_MAX,
+      update_max_batch_items: SOURCES_WRITE_BATCH_MAX,
       update_required_item_fields: ['id'],
       update_optional_item_fields: [
         'name',
@@ -366,7 +333,7 @@ export const sourcesWriteOverlayProjection = {
       delete_route: SOURCES_PATH,
       delete_method: 'DELETE',
       delete_root: 'array',
-      delete_max_batch_items: SOURCES_DELETE_BATCH_MAX,
+      delete_max_batch_items: SOURCES_WRITE_BATCH_MAX,
       delete_required_item_fields: ['id'],
       delete_by_id_route: SOURCES_BY_ID_PATH,
       delete_by_id_method: 'DELETE',
@@ -480,17 +447,8 @@ export const sourcesWriteOverlayProjection = {
   },
 } as const;
 
-export const sourceWriteOverlayProjection = sourcesWriteOverlayProjection;
-export const sourcesMutationOverlayProjection = sourcesWriteOverlayProjection;
-export const sourceMutationOverlayProjection = sourcesWriteOverlayProjection;
-export const sourcesOverlayProjection = sourcesWriteOverlayProjection;
-
 export const sourcesWriteOverlay = Object.freeze({
   schemaVersion: 1 as const,
   source: 'specs/overlays/admin/sources-write/operations.json',
   operations: sourcesWriteOverlayOperations,
 });
-export const sourceWriteOverlay = sourcesWriteOverlay;
-export const sourcesMutationOverlay = sourcesWriteOverlay;
-export const sourceMutationOverlay = sourcesWriteOverlay;
-export const sourcesOverlay = sourcesWriteOverlay;

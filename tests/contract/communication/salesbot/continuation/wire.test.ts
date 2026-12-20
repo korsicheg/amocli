@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createSingleAccountConfig } from '../../../../../src/account/index.js';
 import {
-  WidgetBotContinue_continue,
+  widgetBotContinueId,
   compileWidgetBotContinueRequest,
   composeWidgetBotContinue,
   parseWidgetBotContinueResponse,
@@ -43,7 +43,7 @@ function argumentsValue() {
 describe('widget bot continuation wire workflows', () => {
   it('emits the exact continuation route and JSON body without a retry policy', () => {
     const request = compileWidgetBotContinueRequest(
-      WidgetBotContinue_continue,
+      widgetBotContinueId,
       argumentsValue(),
       account.identity.accountId,
       signal,
@@ -53,7 +53,7 @@ describe('widget bot continuation wire workflows', () => {
       method: 'POST',
       path: '/api/v4/salesbot/7/continue/9',
       effect: 'create-or-action',
-      operationId: WidgetBotContinue_continue,
+      operationId: widgetBotContinueId,
       headers: { accept: 'application/json', 'content-type': 'application/json' },
       body: '{"data":{"answer":"approved"}}',
       signal,
@@ -61,7 +61,7 @@ describe('widget bot continuation wire workflows', () => {
     expect(request.retryPolicy).toBeUndefined();
     expect(() =>
       compileWidgetBotContinueRequest(
-        WidgetBotContinue_continue,
+        widgetBotContinueId,
         { ...argumentsValue(), body: { execute_handlers: [{ handler: 'unsafe' }] } },
         account.identity.accountId,
         signal,
@@ -76,14 +76,14 @@ describe('widget bot continuation wire workflows', () => {
     };
     expect(() =>
       compileWidgetBotContinueRequest(
-        WidgetBotContinue_continue,
+        widgetBotContinueId,
         args,
         account.identity.accountId,
         signal,
       ),
     ).toThrow('allowlist');
     const allowed = compileWidgetBotContinueRequest(
-      WidgetBotContinue_continue,
+      widgetBotContinueId,
       args,
       account.identity.accountId,
       signal,
@@ -100,7 +100,7 @@ describe('widget bot continuation wire workflows', () => {
     };
     expect(() =>
       compileWidgetBotContinueRequest(
-        WidgetBotContinue_continue,
+        widgetBotContinueId,
         whitespaceUrl,
         account.identity.accountId,
         signal,
@@ -114,7 +114,7 @@ describe('widget bot continuation wire workflows', () => {
     };
     expect(
       compileWidgetBotContinueRequest(
-        WidgetBotContinue_continue,
+        widgetBotContinueId,
         opaque,
         account.identity.accountId,
         signal,
@@ -123,37 +123,29 @@ describe('widget bot continuation wire workflows', () => {
   });
 
   it('maps exact success, known denials, and all ambiguous mutation responses', () => {
-    expect(parseWidgetBotContinueResponse(WidgetBotContinue_continue, response({}))).toMatchObject({
+    expect(parseWidgetBotContinueResponse(widgetBotContinueId, response({}))).toMatchObject({
       outcome: 'success',
       value: {},
     });
-    expect(
-      parseWidgetBotContinueResponse(WidgetBotContinue_continue, response({}, 400)),
-    ).toMatchObject({
+    expect(parseWidgetBotContinueResponse(widgetBotContinueId, response({}, 400))).toMatchObject({
       outcome: 'error',
       error: { code: 'VALIDATION_ERROR', retryability: 'never', status: 400 },
     });
-    expect(
-      parseWidgetBotContinueResponse(WidgetBotContinue_continue, response({}, 401)),
-    ).toMatchObject({
+    expect(parseWidgetBotContinueResponse(widgetBotContinueId, response({}, 401))).toMatchObject({
       outcome: 'error',
       error: { code: 'AUTHENTICATION_ERROR', status: 401 },
     });
-    expect(
-      parseWidgetBotContinueResponse(WidgetBotContinue_continue, response({}, 402)),
-    ).toMatchObject({
+    expect(parseWidgetBotContinueResponse(widgetBotContinueId, response({}, 402))).toMatchObject({
       outcome: 'error',
       error: { code: 'FEATURE_UNAVAILABLE', status: 402 },
     });
-    expect(
-      parseWidgetBotContinueResponse(WidgetBotContinue_continue, response({}, 429)),
-    ).toMatchObject({
+    expect(parseWidgetBotContinueResponse(widgetBotContinueId, response({}, 429))).toMatchObject({
       outcome: 'error',
       error: { code: 'THROTTLED', retryability: 'never', status: 429 },
     });
     for (const status of [408, 500, 502, 503, 504]) {
       expect(
-        parseWidgetBotContinueResponse(WidgetBotContinue_continue, response({}, status)),
+        parseWidgetBotContinueResponse(widgetBotContinueId, response({}, status)),
       ).toMatchObject({
         outcome: 'error',
         error: { code: 'UNKNOWN_OUTCOME', retryability: 'after-reconciliation', status },
@@ -166,7 +158,7 @@ describe('widget bot continuation wire workflows', () => {
       response({}, 200, 'text/plain'),
       response({ _links: [] }),
     ]) {
-      expect(parseWidgetBotContinueResponse(WidgetBotContinue_continue, invalid)).toMatchObject({
+      expect(parseWidgetBotContinueResponse(widgetBotContinueId, invalid)).toMatchObject({
         outcome: 'error',
         error: { code: 'UNKNOWN_OUTCOME', retryability: 'after-reconciliation' },
       });
@@ -195,7 +187,7 @@ describe('widget bot continuation wire workflows', () => {
       },
     );
     const denied = await executor.execute({
-      operationId: WidgetBotContinue_continue,
+      operationId: widgetBotContinueId,
       arguments: argumentsValue(),
     });
     expect(denied).toMatchObject({
@@ -204,7 +196,7 @@ describe('widget bot continuation wire workflows', () => {
     });
     expect(dispatches).toBe(0);
     const allowed = await executor.execute({
-      operationId: WidgetBotContinue_continue,
+      operationId: widgetBotContinueId,
       confirmationProvided: true,
       arguments: argumentsValue(),
     });

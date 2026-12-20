@@ -2,22 +2,10 @@ import { O_NOFOLLOW, O_NONBLOCK, O_RDONLY } from 'node:constants';
 import { open } from 'node:fs/promises';
 import { isAbsolute } from 'node:path';
 
-/**
- * Permission policy for a token file:
- *
- * - `legacy` — the amoCRM credential contract: owner-only (no group/world bits)
- *   and owner-readable. This accepts `0400`, `0600`, and `0700`, matching what
- *   the CLI/stdio provider accepted before. No size limit is imposed here; the
- *   caller reads the whole file as it always has.
- * - `strict` — the HTTP transport contract: exactly `0600`, with a bounded read
- *   enforced by the caller.
- */
-export type SecureTokenFilePolicy = 'legacy' | 'strict';
-
-/** Exact mode required by the `strict` policy. */
+/** Exact mode required for credential files. */
 export const SECURE_TOKEN_FILE_STRICT_MODE = 0o600;
 
-/** Hard ceiling for the `strict` bounded read. */
+/** Hard ceiling for credential file reads. */
 export const SECURE_TOKEN_FILE_MAX_BYTES = 8 * 1024;
 
 export type SecureTokenFileCode =
@@ -42,19 +30,6 @@ function fail(code: SecureTokenFileCode, message: string): never {
   throw new SecureTokenFileError(code, message);
 }
 
-function modeAllowed(mode: number, policy: SecureTokenFilePolicy): boolean {
-  if (policy === 'strict') return (mode & 0o777) === SECURE_TOKEN_FILE_STRICT_MODE;
-  // legacy: no group/world bits and owner-readable (0400/0600/0700 accepted).
-  return (mode & 0o077) === 0 && (mode & 0o400) !== 0;
-}
-
-export type OpenSecureTokenFile = {
-  /** The opened descriptor; the caller must close it. */
-  readonly handle: Awaited<ReturnType<typeof open>>;
-  /** Size reported by `fstat` at open time (informational only). */
-  readonly size: number;
-};
-
 /**
  * Open a token file and validate it with POSIX-safe primitives without reading
  * its contents:
@@ -65,15 +40,10 @@ export type OpenSecureTokenFile = {
  * - `fstat` on the opened descriptor (not `stat` on the path), so the checks
  *   apply to the exact inode the caller reads.
  *
- * The `policy` selects the permission rule. Reading and any size bound are the
- * caller's responsibility so the legacy CRM and strict HTTP contracts stay
- * separate. The returned handle is closed on any failure; on success the caller
- * owns it and must close it.
+ * The returned handle is closed on failure; the bounded reader closes it on
+ * success.
  */
-export async function openSecureTokenFile(
-  path: string,
-  policy: SecureTokenFilePolicy,
-): Promise<OpenSecureTokenFile> {
+async function openSecureTokenFile(path: string): ReturnType<typeof open> {
   if (!isAbsolute(path)) {
     fail('not-absolute', 'token file path must be absolute');
   }
@@ -86,17 +56,12 @@ export async function openSecureTokenFile(
     const uid = typeof process.getuid === 'function' ? process.getuid() : undefined;
     if (
       !metadata.isFile() ||
-      !modeAllowed(metadata.mode & 0o777, policy) ||
+      (metadata.mode & 0o7777) !== SECURE_TOKEN_FILE_STRICT_MODE ||
       (uid !== undefined && metadata.uid !== uid)
     ) {
-      fail(
-        'insecure',
-        policy === 'strict'
-          ? 'token file must be a regular 0600 file owned by the current user'
-          : 'token file must be a readable owner-only regular file',
-      );
+      fail('insecure', 'token file must be a regular 0600 file owned by the current user');
     }
-    return { handle, size: metadata.size };
+    return handle;
   } catch (error) {
     await handle?.close().catch(() => undefined);
     if (error instanceof SecureTokenFileError) throw error;
@@ -114,24 +79,21 @@ export function parseSingleToken(raw: string): string {
 }
 
 /**
- * Strict bounded read for the HTTP transport. Reads in chunks and fails as soon
- * as the cumulative size exceeds `limit`, so a file that grows after `fstat`
+ * Bounded credential read. Reads in chunks and fails as soon
+ * as the cumulative size exceeds 8 KiB, so a file that grows after `fstat`
  * cannot cause an unbounded read.
  */
-export async function readBoundedSecureTokenFile(
-  path: string,
-  limit: number = SECURE_TOKEN_FILE_MAX_BYTES,
-): Promise<string> {
-  const { handle } = await openSecureTokenFile(path, 'strict');
+export async function readBoundedSecureTokenFile(path: string): Promise<string> {
+  const handle = await openSecureTokenFile(path);
   try {
     const chunks: Buffer[] = [];
-    const buffer = Buffer.allocUnsafe(Math.min(1024, limit + 1));
+    const buffer = Buffer.allocUnsafe(1024);
     let size = 0;
     for (;;) {
       const { bytesRead } = await handle.read(buffer, 0, buffer.byteLength, null);
       if (bytesRead === 0) break;
       size += bytesRead;
-      if (size > limit) {
+      if (size > SECURE_TOKEN_FILE_MAX_BYTES) {
         fail('too-large', 'token file is too large');
       }
       chunks.push(Buffer.from(buffer.subarray(0, bytesRead)));

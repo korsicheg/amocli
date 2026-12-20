@@ -15,8 +15,8 @@ import {
   validateOperationInput,
 } from '../../../src/index.js';
 import {
-  EntityNotes_pin,
-  EntityNotes_unpin,
+  entityNotesPinId,
+  entityNotesUnpinId,
 } from '../../../src/operations/activity/notes/pin-actions/index.js';
 import {
   INTEGRATED_DISPATCHABLE_OPERATION_IDS,
@@ -24,7 +24,7 @@ import {
 } from '../../../src/operations/index.js';
 import { createDefaultMcpDependencies, createMcpServer } from '../../../src/mcp/index.js';
 import {
-  createDefaultRuntimeFactory,
+  createRuntimeFactory,
   createRuntime,
   type Runtime,
   type RuntimeFactory,
@@ -138,6 +138,29 @@ afterEach(async () => {
 });
 
 describe('coordinator-owned runtime composition', () => {
+  it('does not use the removed access-token environment alias', async () => {
+    const stateDirectory = await temporaryStateDirectory();
+    await expect(
+      createRuntime({
+        environment: {
+          [ACCOUNT_ID_ENV]: '12345',
+          [ACCOUNT_SUBDOMAIN_ENV]: 'example',
+          AMOCRM_ACCESS_TOKEN: 'synthetic-removed-token',
+        },
+        stateDirectory,
+      }),
+    ).rejects.toThrow('configure exactly one amoCRM credential environment name');
+    const runtime = await createRuntime({
+      environment: { ...environment, AMOCRM_ACCESS_TOKEN: 'synthetic-removed-token' },
+      stateDirectory,
+    });
+    expect(runtime.accountSetup.credentialProvider.describe().name).toBe('environment');
+    expect(
+      (await runtime.accountSetup.credentialProvider.getCredential({ audience: 'crm-service' }))
+        ?.secret,
+    ).toBe(secret);
+  });
+
   it('gives CLI and MCP the same core-read result and loopback wire request', async () => {
     const captures: WireRequest[] = [];
     const loopback = await startLoopback(captures);
@@ -150,7 +173,7 @@ describe('coordinator-owned runtime composition', () => {
     const mcpRequests: unknown[] = [];
     const cliRuntimes: Runtime[] = [];
     const mcpRuntimes: Runtime[] = [];
-    const cliRuntimeFactory = createDefaultRuntimeFactory({
+    const cliRuntimeFactory = createRuntimeFactory({
       environment,
       fetch: fetchImplementation,
       stateDirectory,
@@ -167,15 +190,10 @@ describe('coordinator-owned runtime composition', () => {
       onRuntimeCreated: (runtime: Runtime) => mcpRuntimes.push(runtime),
     };
 
-    const cliDescription = runCli(['operations', 'describe', readOperationId]);
-    expect(JSON.parse(cliDescription.stdout ?? '')).toMatchObject({
-      operation: {
-        metadata: { implementation: 'custom-workflow', verification: 'wire-tested' },
-      },
-    });
+    expect(runCli(['account', 'get', '--help', '--json']).exitCode).toBe(0);
 
     try {
-      const cliResult = await runCli(['call', readOperationId], {
+      const cliResult = await runCli(['account', 'get'], {
         runtimeFactory: cliRuntimeFactory,
       });
       const dependencies = createDefaultMcpDependencies({ runtimeOptions: mcpRuntimeOptions });
@@ -283,7 +301,7 @@ describe('coordinator-owned runtime composition', () => {
     const stateDirectory = await temporaryStateDirectory();
     const runtime = await createRuntime({ environment, stateDirectory });
 
-    for (const operationId of [EntityNotes_pin, EntityNotes_unpin]) {
+    for (const operationId of [entityNotesPinId, entityNotesUnpinId]) {
       expect(runtime.registry.operations[operationId]?.metadata).toMatchObject({
         implementation: 'custom-workflow',
         verification: 'wire-tested',
@@ -311,7 +329,7 @@ describe('coordinator-owned runtime composition', () => {
       return fetch(`http://127.0.0.1:${loopback.port}${target.pathname}${target.search}`, init);
     };
     const stateDirectory = await temporaryStateDirectory();
-    const actualFactory = createDefaultRuntimeFactory({
+    const actualFactory = createRuntimeFactory({
       environment,
       fetch: fetchImplementation,
       stateDirectory,
@@ -360,7 +378,7 @@ describe('coordinator-owned runtime composition', () => {
       return fetch(`http://127.0.0.1:${loopback.port}${target.pathname}${target.search}`, init);
     };
     const stateDirectory = await temporaryStateDirectory();
-    const actualFactory = createDefaultRuntimeFactory({
+    const actualFactory = createRuntimeFactory({
       environment,
       fetch: fetchImplementation,
       stateDirectory,
@@ -425,8 +443,8 @@ describe('coordinator-owned runtime composition', () => {
 
   it('keeps missing runtime configuration fail-closed and secret-free', async () => {
     const missingAccountEnvironment = { [ACCOUNT_TOKEN_ENV]: secret };
-    const cliResult = await runCli(['call', readOperationId], {
-      runtimeFactory: createDefaultRuntimeFactory({ environment: missingAccountEnvironment }),
+    const cliResult = await runCli(['account', 'get'], {
+      runtimeFactory: createRuntimeFactory({ environment: missingAccountEnvironment }),
     });
     expect(cliResult).toEqual({
       exitCode: 3,
@@ -435,7 +453,7 @@ describe('coordinator-owned runtime composition', () => {
     expect(cliResult.stderr).not.toContain(secret);
 
     const dependencies = createDefaultMcpDependencies({
-      runtimeFactory: createDefaultRuntimeFactory({ environment: missingAccountEnvironment }),
+      runtimeFactory: createRuntimeFactory({ environment: missingAccountEnvironment }),
     });
     const { client, server } = await connectMcp(dependencies);
     try {

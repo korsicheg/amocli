@@ -711,52 +711,6 @@ function composeEntityFilesWriteLazy(
   };
 }
 
-function prepareOfficialOverlayInputs(registry: Registry): Registry {
-  const operations: Record<string, Registry['operations'][string]> = { ...registry.operations };
-  for (const operationId of [
-    AmmaMutation.ammaAgentsCreateId,
-    AmmaMutation.ammaAgentsUpdateId,
-    AmmaMutation.ammaAgentsDeleteId,
-  ]) {
-    const operation = operations[operationId];
-    if (operation === undefined) continue;
-    operations[operationId] = {
-      ...operation,
-      metadata: {
-        ...operation.metadata,
-        // The held Amma composer owns the route only after this legacy inventory label is reconciled.
-        risk: {
-          ...operation.metadata.risk,
-          externalEffect: 'account-configuration-change',
-          confirmation: 'required',
-        },
-      },
-    };
-  }
-  return { ...registry, operations };
-}
-
-function applyOfficialOverlayEvidence(registry: Registry): Registry {
-  const operations: Record<string, Registry['operations'][string]> = { ...registry.operations };
-  for (const operationId of [
-    AmmaMutation.ammaAgentsCreateId,
-    AmmaMutation.ammaAgentsUpdateId,
-    AmmaMutation.ammaAgentsDeleteId,
-  ]) {
-    const operation = operations[operationId];
-    if (operation === undefined) continue;
-    operations[operationId] = {
-      ...operation,
-      metadata: {
-        ...operation.metadata,
-        // Official Amma evidence supersedes the weak inventory risk label.
-        risk: { ...operation.metadata.risk, externalEffect: 'may-contact-recipient' },
-      },
-    };
-  }
-  return { ...registry, operations };
-}
-
 function validateModulePlan(): void {
   const seen = new Set<string>();
   for (const current of operationModules) {
@@ -780,9 +734,6 @@ export const INTEGRATED_OPERATION_IDS = Object.freeze(
 export const INTEGRATED_DISPATCHABLE_OPERATION_IDS = Object.freeze(
   operationModules.flatMap((current) => current.dispatchableOperationIds),
 );
-export const integratedOperationModuleNames = INTEGRATED_OPERATION_MODULE_NAMES;
-export const integratedOperationIds = INTEGRATED_OPERATION_IDS;
-export const integratedDispatchableOperationIds = INTEGRATED_DISPATCHABLE_OPERATION_IDS;
 
 function isOperationMap<T>(input: OperationMap<T>): input is ReadonlyMap<string, T> {
   return input instanceof Map;
@@ -852,14 +803,10 @@ function assertNoUnknownImplementations(
 }
 
 export function composeOperationRegistry(registry: Registry = generatedRegistry): Registry {
-  let composed = prepareOfficialOverlayInputs(registry);
+  let composed = registry;
   for (const current of operationModules) composed = current.composeRegistry(composed);
-  return applyOfficialOverlayEvidence(composed);
+  return composed;
 }
-
-export const composeIntegratedOperationRegistry = composeOperationRegistry;
-export const composeAllOperationRegistry = composeOperationRegistry;
-export const composeOperationsRegistry = composeOperationRegistry;
 
 export function hasIntegratedOperationSurface(registry: Registry): boolean {
   return INTEGRATED_OPERATION_IDS.every((operationId) =>
@@ -867,14 +814,12 @@ export function hasIntegratedOperationSurface(registry: Registry): boolean {
   );
 }
 
-export const isIntegratedOperationRegistry = hasIntegratedOperationSurface;
-
 export function composeOperations(
   registry: Registry,
   transport: ExecutorTransport,
   options: OperationCompositionOptions = {},
 ): OperationComposition {
-  let composed = prepareOfficialOverlayInputs(registry);
+  let composed = registry;
   const customWorkflowHandlers: Record<string, CustomWorkflowHandler> = {};
   const mutationFieldExtractors: Record<string, MutationFieldExtractor> = {};
 
@@ -900,7 +845,6 @@ export function composeOperations(
 
   assertNoUnknownImplementations(composed, customWorkflowHandlers, mutationFieldExtractors);
   assertImplementedCoverage(composed, customWorkflowHandlers, mutationFieldExtractors);
-  composed = applyOfficialOverlayEvidence(composed);
 
   return Object.freeze({
     registry: composed,
@@ -908,6 +852,3 @@ export function composeOperations(
     mutationFieldExtractors: Object.freeze(mutationFieldExtractors),
   });
 }
-
-export const composeIntegratedOperations = composeOperations;
-export const composeAllOperations = composeOperations;

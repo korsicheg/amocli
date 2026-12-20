@@ -271,9 +271,6 @@ export const contactOverlayProjection = {
   },
 } as const;
 
-export const contactsOverlayProjection = contactOverlayProjection;
-export const contactsMutationOverlayProjection = contactOverlayProjection;
-
 export type ContactOverlayProjection = typeof contactOverlayProjection;
 
 const responseCustomFieldValueSchema = objectSchema(

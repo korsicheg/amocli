@@ -3,9 +3,6 @@ import { normalizeOverlay, type NormalizedOverlay } from '../../../registry/over
 import type { Registry, RegistryOperation } from '../../../registry/types.js';
 import {
   ENTITY_SUBSCRIBERS_FAMILY,
-  entityFollowersAddId,
-  entityFollowersListId,
-  entityFollowersRemoveId,
   entitySubscribersDeferredOperationIds,
   entitySubscribersEvidence,
   entitySubscribersFamilyId,
@@ -34,21 +31,15 @@ export type EntitySubscriberDeferredEvidence = {
 export const entitySubscriberDescriptors: readonly EntitySubscriberDescriptor[] = Object.freeze(
   entitySubscribersEvidence.nonCallable,
 );
-export const entitySubscribersDescriptors = entitySubscriberDescriptors;
-export const entitySubscribersNonCallableDescriptors = entitySubscriberDescriptors;
 
 export const entitySubscriberDeferredEvidence: readonly EntitySubscriberDeferredEvidence[] =
   Object.freeze(entitySubscribersEvidence.deferredOperations);
-export const entitySubscribersDeferredEvidence = entitySubscriberDeferredEvidence;
 
 export const entitySubscriberOperationDefinitions = Object.freeze({});
-export const entitySubscribersOperationDefinitions = entitySubscriberOperationDefinitions;
+
 export const entitySubscriberArgumentSchemas = Object.freeze({});
-export const entitySubscribersArgumentSchemas = entitySubscriberArgumentSchemas;
 export const entitySubscriberResponseValidators = Object.freeze({});
-export const entitySubscribersResponseValidators = entitySubscriberResponseValidators;
 export const entitySubscriberMutationFieldExtractors = Object.freeze({});
-export const entitySubscribersMutationFieldExtractors = entitySubscriberMutationFieldExtractors;
 
 export function normalizeEntitySubscribersOverlay(
   input: unknown = entitySubscribersOverlayProjection,
@@ -59,9 +50,6 @@ export function normalizeEntitySubscribersOverlay(
   }
   return normalized;
 }
-
-export const normalizeEntitySubscriberOverlay = normalizeEntitySubscribersOverlay;
-export const normalizeEntitySubscribers = normalizeEntitySubscribersOverlay;
 
 function requireOperation(registry: Registry, id: OperationId): RegistryOperation {
   const operation = registry.operations[id];
@@ -94,8 +82,6 @@ export function entitySubscriberDescriptor(descriptorId: unknown): EntitySubscri
   return descriptor;
 }
 
-export const entitySubscribersDescriptor = entitySubscriberDescriptor;
-
 export function composeEntitySubscribersOperation(operation: RegistryOperation): RegistryOperation {
   if (operation.metadata.id !== entitySubscriptionsId) {
     throw new Error(`entity-subscribers descriptor does not match ${operation.metadata.id}`);
@@ -125,8 +111,6 @@ export function composeEntitySubscribersOperation(operation: RegistryOperation):
     },
   };
 }
-
-export const composeEntitySubscriberOperation = composeEntitySubscribersOperation;
 
 export function composeEntitySubscribersRegistry(
   registry: Registry,
@@ -171,11 +155,3 @@ export function composeEntitySubscribersRegistry(
   );
   return { ...registry, operations, families };
 }
-
-export const composeEntitySubscriberRegistry = composeEntitySubscribersRegistry;
-export const composeEntitySubscribers = composeEntitySubscribersRegistry;
-
-export const entitySubscribersDeferredIds = entitySubscribersDeferredOperationIds;
-export const EntityFollowersList = entityFollowersListId;
-export const EntityFollowersAdd = entityFollowersAddId;
-export const EntityFollowersRemove = entityFollowersRemoveId;

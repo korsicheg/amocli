@@ -5,56 +5,60 @@ import { join } from 'node:path';
 import { Client, InMemoryTransport } from '@modelcontextprotocol/client';
 import { afterEach, describe, expect, it } from 'vitest';
 import { runCli } from '../../../src/cli/index.js';
+import { cliPath } from './cli-path.js';
 import { ACCOUNT_ID_ENV, ACCOUNT_SUBDOMAIN_ENV, ACCOUNT_TOKEN_ENV } from '../../../src/index.js';
-import { Currencies_get } from '../../../src/operations/metadata/currencies/index.js';
-import { Pipelines_update } from '../../../src/operations/metadata/pipelines/index.js';
-import { PipelineStatuses_update } from '../../../src/operations/metadata/pipeline-statuses/index.js';
-import { Tags_list } from '../../../src/operations/metadata/tags/index.js';
-import { CustomFields_list } from '../../../src/operations/metadata/custom-fields/index.js';
-import { CustomFieldGroups_list } from '../../../src/operations/metadata/custom-field-groups/index.js';
-import { LossReasons_get } from '../../../src/operations/metadata/loss-reasons/index.js';
+import { currenciesGetId } from '../../../src/operations/metadata/currencies/index.js';
+import { pipelinesUpdateId } from '../../../src/operations/metadata/pipelines/index.js';
+import { pipelineStatusesUpdateId } from '../../../src/operations/metadata/pipeline-statuses/index.js';
+import { tagsListId } from '../../../src/operations/metadata/tags/index.js';
+import { customFieldsListId } from '../../../src/operations/metadata/custom-fields/index.js';
+import { customFieldGroupsListId } from '../../../src/operations/metadata/custom-field-groups/index.js';
+import { lossReasonsGetId } from '../../../src/operations/metadata/loss-reasons/index.js';
 import { catalogOverlayOperationIds } from '../../../src/operations/catalogs/catalogs/overlay.js';
-import { CatalogElements_list } from '../../../src/operations/catalogs/elements/overlay.js';
-import { Customers_create } from '../../../src/operations/customers/crud/overlay.js';
+import { catalogElementsListId } from '../../../src/operations/catalogs/elements/overlay.js';
+import { customersCreateId } from '../../../src/operations/customers/crud/overlay.js';
 import { customersListId } from '../../../src/operations/customers/discovery/index.js';
-import { CustomerTransactions_list } from '../../../src/operations/customers/transactions-read/overlay.js';
-import { CustomerTransactions_create } from '../../../src/operations/customers/transactions-write/overlay.js';
-import { CustomerBonusPoints_change } from '../../../src/operations/customers/bonus-points/overlay.js';
+import { customerTransactionsListId } from '../../../src/operations/customers/transactions-read/overlay.js';
+import { customerTransactionsCreateId } from '../../../src/operations/customers/transactions-write/overlay.js';
+import { customerBonusPointsChangeId } from '../../../src/operations/customers/bonus-points/overlay.js';
 import {
-  CustomerSegments_list,
-  CustomersMode_setMode,
+  customerSegmentsListId,
+  customersModeSetModeId,
 } from '../../../src/operations/customer-config/mode-segments-read/overlay.js';
-import { CustomerSegments_create } from '../../../src/operations/customer-config/segments-write/overlay.js';
-import { CustomerStatuses_create } from '../../../src/operations/customer-config/statuses-write/index.js';
+import { customerSegmentsCreateId } from '../../../src/operations/customer-config/segments-write/overlay.js';
+import { customerStatusesCreateId } from '../../../src/operations/customer-config/statuses-write/index.js';
 import {
   customerStatusesListId,
   customerStatusesGetByIdId,
 } from '../../../src/operations/customer-config/statuses-read/index.js';
-import { Users_list, Users_getById } from '../../../src/operations/admin/users-read/index.js';
-import { Users_create } from '../../../src/operations/admin/users-write/index.js';
-import { Roles_list, Roles_getById } from '../../../src/operations/admin/roles-read/index.js';
-import { Roles_create } from '../../../src/operations/admin/roles-write/index.js';
-import { Sources_list, Sources_getById } from '../../../src/operations/admin/sources-read/index.js';
+import { usersListId, usersGetByIdId } from '../../../src/operations/admin/users-read/index.js';
+import { usersCreateId } from '../../../src/operations/admin/users-write/index.js';
+import { rolesListId, rolesGetByIdId } from '../../../src/operations/admin/roles-read/index.js';
+import { rolesCreateId } from '../../../src/operations/admin/roles-write/index.js';
 import {
-  Sources_create,
-  Sources_update,
-  Sources_updateById,
-  Sources_delete,
-  Sources_deleteById,
+  sourcesListId,
+  sourcesGetByIdId,
+} from '../../../src/operations/admin/sources-read/index.js';
+import {
+  sourcesCreateId,
+  sourcesUpdateId,
+  sourcesUpdateByIdId,
+  sourcesDeleteId,
+  sourcesDeleteByIdId,
 } from '../../../src/operations/admin/sources-write/index.js';
-import { WebsiteButtons_list } from '../../../src/operations/admin/website-buttons/overlay.js';
-import { Webhooks_list } from '../../../src/operations/integrations/webhooks/index.js';
-import { Widgets_list } from '../../../src/operations/integrations/widgets/index.js';
-import { Talks_getById } from '../../../src/operations/communication/talks/index.js';
-import { WidgetBotContinue_continue } from '../../../src/operations/communication/salesbot/continuation/index.js';
-import { Calls_create } from '../../../src/operations/communication/calls/index.js';
-import { ShortLinks_create } from '../../../src/operations/communication/short-links/index.js';
-import { Files_get } from '../../../src/operations/files/metadata/index.js';
-import { Files_delete } from '../../../src/operations/files/lifecycle/overlay.js';
-import { EntityFiles_get } from '../../../src/operations/files/entity-attachments/read/overlay.js';
-import { EntityFiles_add } from '../../../src/operations/files/entity-attachments/write/overlay.js';
-import { AmmaAgents_list } from '../../../src/operations/amma/reads/index.js';
-import { AmmaAgents_create } from '../../../src/operations/amma/mutations/index.js';
+import { websiteButtonsListId } from '../../../src/operations/admin/website-buttons/overlay.js';
+import { webhooksListId } from '../../../src/operations/integrations/webhooks/index.js';
+import { widgetsListId } from '../../../src/operations/integrations/widgets/index.js';
+import { talksGetByIdId } from '../../../src/operations/communication/talks/index.js';
+import { widgetBotContinueId } from '../../../src/operations/communication/salesbot/continuation/index.js';
+import { callsCreateId } from '../../../src/operations/communication/calls/index.js';
+import { shortLinksCreateId } from '../../../src/operations/communication/short-links/index.js';
+import { filesGetId } from '../../../src/operations/files/metadata/index.js';
+import { filesDeleteId } from '../../../src/operations/files/lifecycle/overlay.js';
+import { entityFilesGetId } from '../../../src/operations/files/entity-attachments/read/overlay.js';
+import { entityFilesAddId } from '../../../src/operations/files/entity-attachments/write/overlay.js';
+import { ammaAgentsListId } from '../../../src/operations/amma/reads/index.js';
+import { ammaAgentsCreateId } from '../../../src/operations/amma/mutations/index.js';
 import { composeOperationRegistry } from '../../../src/operations/index.js';
 import { createDefaultMcpDependencies, createMcpServer } from '../../../src/mcp/index.js';
 import { createRuntimeFactory, type Runtime } from '../../../src/runtime/index.js';
@@ -224,7 +228,7 @@ const ammaAgent = {
 const representatives: readonly Representative[] = [
   {
     name: 'metadata-currencies',
-    operationId: Currencies_get,
+    operationId: currenciesGetId,
     arguments: {},
     expected: [wire('crm', 'GET', '/api/v4/currencies', 'application/hal+json', undefined)],
     response: fixture(
@@ -234,7 +238,7 @@ const representatives: readonly Representative[] = [
   },
   {
     name: 'metadata-pipelines',
-    operationId: Pipelines_update,
+    operationId: pipelinesUpdateId,
     arguments: { body: [{ id: 101, name: 'Sales', request_id: 'pipeline-update-1' }] },
     expected: [
       wire(
@@ -255,7 +259,7 @@ const representatives: readonly Representative[] = [
   },
   {
     name: 'metadata-pipeline-statuses',
-    operationId: PipelineStatuses_update,
+    operationId: pipelineStatusesUpdateId,
     arguments: {
       pipeline_id: 10,
       body: [{ id: 501, name: 'Qualified', request_id: 'status-update-1' }],
@@ -277,14 +281,14 @@ const representatives: readonly Representative[] = [
   },
   {
     name: 'metadata-tags',
-    operationId: Tags_list,
+    operationId: tagsListId,
     arguments: { entity_type: 'contacts' },
     expected: [wire('crm', 'GET', '/api/v4/contacts/tags', 'application/json', undefined)],
     response: fixture({ _embedded: { tags: [{ id: 1, name: 'VIP' }] } }, 'application/hal+json'),
   },
   {
     name: 'metadata-custom-field-groups',
-    operationId: CustomFieldGroups_list,
+    operationId: customFieldGroupsListId,
     arguments: { entity_type: 'companies' },
     expected: [
       wire('crm', 'GET', '/api/v4/companies/custom_fields/groups', 'application/json', undefined),
@@ -295,7 +299,7 @@ const representatives: readonly Representative[] = [
   },
   {
     name: 'metadata-loss-reasons',
-    operationId: LossReasons_get,
+    operationId: lossReasonsGetId,
     arguments: {},
     expected: [wire('crm', 'GET', '/api/v4/leads/loss_reasons', 'application/hal+json', undefined)],
     response: fixture(
@@ -305,7 +309,7 @@ const representatives: readonly Representative[] = [
   },
   {
     name: 'metadata-custom-fields',
-    operationId: CustomFields_list,
+    operationId: customFieldsListId,
     arguments: { entity_type: 'contacts' },
     expected: [
       wire('crm', 'GET', '/api/v4/contacts/custom_fields', 'application/hal+json', undefined),
@@ -324,7 +328,7 @@ const representatives: readonly Representative[] = [
   },
   {
     name: 'catalog-elements',
-    operationId: CatalogElements_list,
+    operationId: catalogElementsListId,
     arguments: { catalog_id: 9 },
     expected: [
       wire('crm', 'GET', '/api/v4/catalogs/9/elements', 'application/hal+json', undefined),
@@ -343,7 +347,7 @@ const representatives: readonly Representative[] = [
   },
   {
     name: 'customers-crud',
-    operationId: Customers_create,
+    operationId: customersCreateId,
     arguments: { body: [{ name: 'Customer', request_id: 'customer-create-1' }] },
     expected: [
       wire(
@@ -369,7 +373,7 @@ const representatives: readonly Representative[] = [
   },
   {
     name: 'customer-transactions-read',
-    operationId: CustomerTransactions_list,
+    operationId: customerTransactionsListId,
     arguments: {},
     expected: [wire('crm', 'GET', '/api/v4/customers/transactions', 'application/json', undefined)],
     response: fixture({
@@ -382,7 +386,7 @@ const representatives: readonly Representative[] = [
   },
   {
     name: 'customer-transactions-write',
-    operationId: CustomerTransactions_create,
+    operationId: customerTransactionsCreateId,
     arguments: { customer_id: 101, body: [{ price: 125, request_id: 'transaction-create-1' }] },
     expected: [
       wire(
@@ -401,7 +405,7 @@ const representatives: readonly Representative[] = [
   },
   {
     name: 'customer-bonus-points',
-    operationId: CustomerBonusPoints_change,
+    operationId: customerBonusPointsChangeId,
     arguments: { customer_id: 101, body: { earn: 500 } },
     expected: [
       wire(
@@ -417,14 +421,14 @@ const representatives: readonly Representative[] = [
   },
   {
     name: 'customer-config',
-    operationId: CustomerSegments_list,
+    operationId: customerSegmentsListId,
     arguments: {},
     expected: [wire('crm', 'GET', '/api/v4/customers/segments', 'application/hal+json', undefined)],
     response: fixture({ _embedded: { segments: [segment] }, _links: {} }, 'application/hal+json'),
   },
   {
     name: 'customer-mode',
-    operationId: CustomersMode_setMode,
+    operationId: customersModeSetModeId,
     arguments: { body: { is_enabled: true, mode: 'segments' } },
     expected: [
       wire(
@@ -440,7 +444,7 @@ const representatives: readonly Representative[] = [
   },
   {
     name: 'customer-segments-write',
-    operationId: CustomerSegments_create,
+    operationId: customerSegmentsCreateId,
     arguments: { body: { name: 'VIP', color: 'ae003f', available_products_price_types: [] } },
     expected: [
       wire(
@@ -456,7 +460,7 @@ const representatives: readonly Representative[] = [
   },
   {
     name: 'customer-statuses-write',
-    operationId: CustomerStatuses_create,
+    operationId: customerStatusesCreateId,
     arguments: { body: [{ name: 'Qualified', sort: 10, request_id: 'status-create-1' }] },
     expected: [
       wire(
@@ -499,14 +503,14 @@ const representatives: readonly Representative[] = [
   },
   {
     name: 'users-read-list',
-    operationId: Users_list,
+    operationId: usersListId,
     arguments: {},
     expected: [wire('crm', 'GET', '/api/v4/users', 'application/json', undefined)],
     response: fixture({ _embedded: { users: [] }, _links: {} }),
   },
   {
     name: 'users-read-by-id-with-role',
-    operationId: Users_getById,
+    operationId: usersGetByIdId,
     arguments: { id: 101, with: 'groups,roles' },
     expected: [
       wire('crm', 'GET', '/api/v4/users/101?with=groups%2Croles', 'application/json', undefined),
@@ -515,7 +519,7 @@ const representatives: readonly Representative[] = [
   },
   {
     name: 'users-create-with-role',
-    operationId: Users_create,
+    operationId: usersCreateId,
     arguments: {
       body: [
         {
@@ -544,21 +548,21 @@ const representatives: readonly Representative[] = [
   },
   {
     name: 'roles-read-list',
-    operationId: Roles_list,
+    operationId: rolesListId,
     arguments: {},
     expected: [wire('crm', 'GET', '/api/v4/roles', 'application/json', undefined)],
     response: fixture({ _embedded: { roles: [] }, _links: {} }),
   },
   {
     name: 'roles-read-by-id',
-    operationId: Roles_getById,
+    operationId: rolesGetByIdId,
     arguments: { id: 8, with: 'users' },
     expected: [wire('crm', 'GET', '/api/v4/roles/8?with=users', 'application/json', undefined)],
     response: fixture(role),
   },
   {
     name: 'roles-create',
-    operationId: Roles_create,
+    operationId: rolesCreateId,
     arguments: {
       body: [
         {
@@ -585,21 +589,21 @@ const representatives: readonly Representative[] = [
   },
   {
     name: 'sources-read-list',
-    operationId: Sources_list,
+    operationId: sourcesListId,
     arguments: {},
     expected: [wire('crm', 'GET', '/api/v4/sources', 'application/json', undefined)],
     response: fixture({ _embedded: { sources: [] }, _links: {} }),
   },
   {
     name: 'sources-read-by-id',
-    operationId: Sources_getById,
+    operationId: sourcesGetByIdId,
     arguments: { id: 42 },
     expected: [wire('crm', 'GET', '/api/v4/sources/42', 'application/json', undefined)],
     response: fixture(source),
   },
   {
     name: 'sources-create',
-    operationId: Sources_create,
+    operationId: sourcesCreateId,
     arguments: {
       body: [{ name: 'Website source', external_id: 'website-42', request_id: 'source-create-1' }],
     },
@@ -620,7 +624,7 @@ const representatives: readonly Representative[] = [
   },
   {
     name: 'sources-update',
-    operationId: Sources_update,
+    operationId: sourcesUpdateId,
     arguments: { body: [{ id: 42, name: 'Updated source', request_id: 'source-update-1' }] },
     expected: [
       wire(
@@ -639,7 +643,7 @@ const representatives: readonly Representative[] = [
   },
   {
     name: 'sources-update-by-id',
-    operationId: Sources_updateById,
+    operationId: sourcesUpdateByIdId,
     arguments: { id: 42, body: { name: 'Updated direct', request_id: 'source-update-one' } },
     expected: [
       wire(
@@ -658,7 +662,7 @@ const representatives: readonly Representative[] = [
   },
   {
     name: 'sources-delete',
-    operationId: Sources_delete,
+    operationId: sourcesDeleteId,
     arguments: { body: [{ id: 42 }] },
     expected: [
       wire(
@@ -674,42 +678,42 @@ const representatives: readonly Representative[] = [
   },
   {
     name: 'sources-delete-by-id',
-    operationId: Sources_deleteById,
+    operationId: sourcesDeleteByIdId,
     arguments: { id: 42 },
     expected: [wire('crm', 'DELETE', '/api/v4/sources/42', 'application/json', undefined)],
     response: fixture({ _embedded: {}, _links: {} }),
   },
   {
     name: 'website-buttons',
-    operationId: WebsiteButtons_list,
+    operationId: websiteButtonsListId,
     arguments: {},
     expected: [wire('crm', 'GET', '/api/v4/website_buttons', 'application/json', undefined)],
     response: fixture({ _embedded: { website_buttons: [websiteButton] }, _links: {}, _page: 1 }),
   },
   {
     name: 'webhooks',
-    operationId: Webhooks_list,
+    operationId: webhooksListId,
     arguments: {},
     expected: [wire('crm', 'GET', '/api/v4/webhooks', 'application/json', undefined)],
     response: fixture({ _embedded: { webhooks: [] }, _links: {} }),
   },
   {
     name: 'widgets',
-    operationId: Widgets_list,
+    operationId: widgetsListId,
     arguments: {},
     expected: [wire('crm', 'GET', '/api/v4/widgets', 'application/json', undefined)],
     response: fixture({ _embedded: { widgets: [{ code: 'demo_widget', id: 7 }] }, _links: {} }),
   },
   {
     name: 'talks',
-    operationId: Talks_getById,
+    operationId: talksGetByIdId,
     arguments: { id: 1 },
     expected: [wire('crm', 'GET', '/api/v4/talks/1', 'application/json', undefined)],
     response: fixture(talk),
   },
   {
     name: 'talk-continuation',
-    operationId: WidgetBotContinue_continue,
+    operationId: widgetBotContinueId,
     arguments: { bot_type: 'salesbot', bot_id: 1, continue_id: 1, body: {} },
     expected: [
       wire(
@@ -725,7 +729,7 @@ const representatives: readonly Representative[] = [
   },
   {
     name: 'calls',
-    operationId: Calls_create,
+    operationId: callsCreateId,
     arguments: {
       body: [
         {
@@ -767,7 +771,7 @@ const representatives: readonly Representative[] = [
   },
   {
     name: 'short-links',
-    operationId: ShortLinks_create,
+    operationId: shortLinksCreateId,
     arguments: {
       body: [
         { url: 'https://example.com/target', metadata: { entity_type: 'contacts', entity_id: 1 } },
@@ -801,7 +805,7 @@ const representatives: readonly Representative[] = [
   },
   {
     name: 'files',
-    operationId: Files_get,
+    operationId: filesGetId,
     arguments: {},
     expected: [
       wire('crm', 'GET', '/api/v4/account?with=drive_url', 'application/json', undefined),
@@ -811,7 +815,7 @@ const representatives: readonly Representative[] = [
   },
   {
     name: 'files-lifecycle',
-    operationId: Files_delete,
+    operationId: filesDeleteId,
     arguments: { body: [{ uuid: 'file-uuid' }] },
     expected: [
       wire(
@@ -827,7 +831,7 @@ const representatives: readonly Representative[] = [
   },
   {
     name: 'entity-files-read',
-    operationId: EntityFiles_get,
+    operationId: entityFilesGetId,
     arguments: { entity_type: 'contacts', entity_id: 1 },
     expected: [wire('crm', 'GET', '/api/v4/contacts/1/files', 'application/hal+json', undefined)],
     response: fixture(
@@ -842,7 +846,7 @@ const representatives: readonly Representative[] = [
   },
   {
     name: 'entity-files-write',
-    operationId: EntityFiles_add,
+    operationId: entityFilesAddId,
     arguments: { entity_type: 'contacts', entity_id: 1, body: [{ file_uuid: 'file-uuid' }] },
     expected: [
       wire(
@@ -858,7 +862,7 @@ const representatives: readonly Representative[] = [
   },
   {
     name: 'amma',
-    operationId: AmmaAgents_list,
+    operationId: ammaAgentsListId,
     arguments: {},
     expected: [
       wire('crm', 'GET', '/api/v4/amma/agents?page=1&limit=50', 'application/json', undefined),
@@ -873,7 +877,7 @@ const representatives: readonly Representative[] = [
   },
   {
     name: 'amma-write',
-    operationId: AmmaAgents_create,
+    operationId: ammaAgentsCreateId,
     arguments: {
       body: [
         {
@@ -1111,8 +1115,7 @@ describe('production CLI/MCP long-tail parity', () => {
         const confirmationRequired = operation.metadata.risk.confirmation !== 'never';
         const cliResult = await runCli(
           [
-            'call',
-            representative.operationId,
+            ...cliPath(representative.operationId),
             '--stdin',
             ...(confirmationRequired ? ['--confirm'] : []),
           ],
@@ -1215,7 +1218,7 @@ describe('production CLI/MCP long-tail parity', () => {
 
     const cliDelayed = delayedFetch();
     const cliController = new AbortController();
-    const cliPromise = runCli(['call', Users_list], {
+    const cliPromise = runCli(cliPath(usersListId), {
       runtimeFactory: createRuntimeFactory({
         environment: cliEnvironment,
         stateDirectory: cliDirectory,
@@ -1242,7 +1245,7 @@ describe('production CLI/MCP long-tail parity', () => {
     });
     const executorController = new AbortController();
     const executorPromise = executorDependencies.executor.execute({
-      operationId: Users_list,
+      operationId: usersListId,
       arguments: {},
       signal: executorController.signal,
     });
@@ -1265,7 +1268,7 @@ describe('production CLI/MCP long-tail parity', () => {
     try {
       const protocolController = new AbortController();
       const protocolCall = client.callTool(
-        { name: 'operation_call', arguments: { operationId: Users_list, arguments: {} } },
+        { name: 'operation_call', arguments: { operationId: usersListId, arguments: {} } },
         { signal: protocolController.signal },
       );
       await protocolDelayed.started;
@@ -1301,7 +1304,7 @@ describe('production CLI/MCP long-tail parity', () => {
       fetch: deniedFetch,
       operationOptions: { shortLinks: { allowedDestinationOrigins: ['https://example.com'] } },
     });
-    const cliResult = await runCli(['call', ShortLinks_create, '--stdin'], {
+    const cliResult = await runCli([...cliPath(shortLinksCreateId), '--stdin'], {
       runtimeFactory,
       stdin: {
         async *[Symbol.asyncIterator]() {
@@ -1310,7 +1313,7 @@ describe('production CLI/MCP long-tail parity', () => {
         },
       },
     });
-    expect(registry.operations[ShortLinks_create]?.metadata.risk.externalEffect).toBe(
+    expect(registry.operations[shortLinksCreateId]?.metadata.risk.externalEffect).toBe(
       'creates-public-link',
     );
     expect(cliResult.exitCode).toBe(1);
@@ -1330,7 +1333,7 @@ describe('production CLI/MCP long-tail parity', () => {
       const mcpResult = await client.callTool({
         name: 'operation_call',
         arguments: {
-          operationId: ShortLinks_create,
+          operationId: shortLinksCreateId,
           arguments: deniedArguments,
         },
       });

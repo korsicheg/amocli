@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createSingleAccountConfig } from '../../../../src/account/index.js';
 import {
   compileSourcesReadRequest,
-  composeSourcesRead,
+  composeSourcesReadOperations,
   createSourcesReadWorkflowHandlers,
   parseSourcesReadResponse,
   sourcesReadOperationIds,
@@ -107,7 +107,7 @@ describe('source read wire workflows', () => {
 
   it('uses custom read handlers and maps documented status, body and response failures', async () => {
     const captures: TransportRequest[] = [];
-    const composition = composeSourcesRead(generatedRegistry, {
+    const composition = composeSourcesReadOperations(generatedRegistry, {
       request: (request, observer) => {
         captures.push(request);
         observer?.onDispatch();
@@ -227,7 +227,7 @@ describe('source read wire workflows', () => {
   });
 
   it('maps a read transport failure to a bounded normalized error without throwing', async () => {
-    const composition = composeSourcesRead(generatedRegistry, {
+    const composition = composeSourcesReadOperations(generatedRegistry, {
       request: () => Promise.reject(new Error('read connection failed')),
     });
     const operation = composition.registry.operations[get];

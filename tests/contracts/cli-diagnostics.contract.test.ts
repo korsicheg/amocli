@@ -24,7 +24,7 @@ describe('JSON parse diagnostics', () => {
   });
 
   it('identifies an invalid option value without revealing it', async () => {
-    const result = await runCli(['call', 'leads.get', '--confirm=token-secret', '--json'], {});
+    const result = await runCli(['leads', 'get', '--confirm=token-secret', '--json'], {});
     expect(result.exitCode).toBe(2);
     expect(result.stdout).toBeUndefined();
     expect(result.stderr).not.toContain('token-secret');
@@ -35,10 +35,10 @@ describe('JSON parse diagnostics', () => {
   });
 
   it('omits ambiguous suggestions and never echoes untrusted input', async () => {
-    const ambiguous = await runCli(['operations', 's', '--json'], {});
+    const ambiguous = await runCli(['leads', 's', '--json'], {});
     expect(JSON.parse(ambiguous.stderr!)).not.toHaveProperty('suggestion');
     const secret = 'password=synthetic-secret';
-    const result = await runCli(['call', secret, '--json'], {});
+    const result = await runCli([secret, '--json'], {});
     expect(result.exitCode).toBe(2);
     expect(result.stderr).not.toContain(secret);
     expect(JSON.parse(result.stderr!)).toHaveProperty('code');
@@ -53,7 +53,7 @@ describe('JSON parse diagnostics', () => {
         return Promise.resolve(errorResult(id, executorError('UPSTREAM_FAILURE', 'never')));
       },
     });
-    const args = ['call', 'leads.get', '--id', '123'];
+    const args = ['leads', 'get', '123'];
     const plain = await runCli(args, { runtimeFactory });
     const json = await runCli([...args, '--json'], { runtimeFactory });
     expect(json).toEqual(plain);

@@ -10,7 +10,6 @@ export const FILES_MAX_UUID_LENGTH = 128;
 export const FILES_UPLOAD_MAX_BYTES = 1024 * 1024 * 1024;
 export const FILES_UPLOAD_MAX_PART_BYTES = 64 * 1024 * 1024;
 export const FILES_UPLOAD_MAX_PARTS = 1_000_000;
-export const FILES_DELETE_BATCH_MAX = FILES_COLLECTION_MAX;
 
 const MAX_SAFE_INTEGER = Number.MAX_SAFE_INTEGER;
 
@@ -114,7 +113,7 @@ export const fileLifecycleDeleteItemSchema: JsonSchema = objectSchema(
 
 export const fileLifecycleDeleteBodySchema = arraySchema(
   fileLifecycleDeleteItemSchema,
-  FILES_DELETE_BATCH_MAX,
+  FILES_COLLECTION_MAX,
 );
 
 export const fileLifecycleDeleteInputSchema: JsonSchema = objectSchema(
@@ -161,16 +160,10 @@ export const filesDeleteId = canonicalOperationId({
   path: FILES_PATH,
 });
 
-export const Files_uploadSession = filesUploadSessionId;
-export const Files_delete = filesDeleteId;
-export const fileLifecycleUploadSessionId = filesUploadSessionId;
-export const fileLifecycleDeleteId = filesDeleteId;
-
 export const filesLifecycleOperationIds = Object.freeze({
   Files_uploadSession: filesUploadSessionId,
   Files_delete: filesDeleteId,
 });
-export const fileLifecycleOperationIds = filesLifecycleOperationIds;
 
 export type FilesLifecycleOverlayOperation = {
   readonly id: OperationId;
@@ -192,8 +185,6 @@ export const filesLifecycleOverlayOperations: Readonly<
     requestBodySchema: fileLifecycleDeleteBodySchema,
   },
 });
-
-export const fileLifecycleOverlayOperations = filesLifecycleOverlayOperations;
 
 export const filesLifecycleOverlayProjection = Object.freeze({
   schema_version: 1 as const,
@@ -223,7 +214,7 @@ export const filesLifecycleOverlayProjection = Object.freeze({
     },
     delete_semantics: {
       request: 'root-array-of-uuid-only-items',
-      limits: { max_items: FILES_DELETE_BATCH_MAX },
+      limits: { max_items: FILES_COLLECTION_MAX },
       confirmation: 'required',
       unknown_outcome: 'never-retry-after-dispatch',
     },
@@ -239,7 +230,3 @@ export const filesLifecycleOverlayProjection = Object.freeze({
     },
   },
 });
-
-export const fileLifecycleOverlayProjection = filesLifecycleOverlayProjection;
-export const filesLifecycleOverlay = filesLifecycleOverlayProjection;
-export const fileLifecycleOverlay = filesLifecycleOverlayProjection;

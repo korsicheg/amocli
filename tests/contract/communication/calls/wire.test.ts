@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createSingleAccountConfig } from '../../../../src/account/index.js';
 import {
-  Calls_create,
+  callsCreateId,
   compileCallsRequest,
   composeCalls,
   correlateCallsArguments,
@@ -71,7 +71,7 @@ function argumentsValue(overrides: Record<string, unknown> = {}) {
 describe('calls wire workflows', () => {
   it('emits the exact logging route, JSON root-array body, and no retry policy', () => {
     const request = compileCallsRequest(
-      Calls_create,
+      callsCreateId,
       argumentsValue(),
       account.identity.accountId,
       signal,
@@ -81,7 +81,7 @@ describe('calls wire workflows', () => {
       method: 'POST',
       path: '/api/v4/calls',
       effect: 'create-or-action',
-      operationId: Calls_create,
+      operationId: callsCreateId,
       headers: { accept: 'application/json', 'content-type': 'application/json' },
       body: JSON.stringify(argumentsValue().body),
       signal,
@@ -95,7 +95,7 @@ describe('calls wire workflows', () => {
 
   it('forwards an audio URL as opaque data without fetching it', () => {
     const request = compileCallsRequest(
-      Calls_create,
+      callsCreateId,
       argumentsValue({ link: 'https://audio.example.test/recording.mp3' }),
       account.identity.accountId,
       signal,
@@ -105,14 +105,14 @@ describe('calls wire workflows', () => {
 
   it('correlates response count, request IDs, and the bound account', () => {
     expect(
-      parseCallsResponse(Calls_create, response(callResponse()), {
+      parseCallsResponse(callsCreateId, response(callResponse()), {
         count: 1,
         requestIds: ['call-1'],
         expectedAccountId: '12345',
       }),
     ).toMatchObject({ outcome: 'success', value: { _embedded: { calls: [{ id: 201 }] } } });
     expect(
-      parseCallsResponse(Calls_create, response(callResponse('other')), {
+      parseCallsResponse(callsCreateId, response(callResponse('other')), {
         count: 1,
         requestIds: ['call-1'],
         expectedAccountId: '12345',
@@ -122,7 +122,7 @@ describe('calls wire workflows', () => {
       error: { code: 'UNKNOWN_OUTCOME', details: { reason: 'response-correlation-invalid' } },
     });
     expect(
-      parseCallsResponse(Calls_create, response(callResponse('call-1', 99999)), {
+      parseCallsResponse(callsCreateId, response(callResponse('call-1', 99999)), {
         count: 1,
         requestIds: ['call-1'],
         expectedAccountId: '12345',
@@ -132,7 +132,7 @@ describe('calls wire workflows', () => {
       error: { code: 'UNKNOWN_OUTCOME', details: { reason: 'response-correlation-invalid' } },
     });
     expect(
-      parseCallsResponse(Calls_create, response({ _embedded: { calls: [{ id: 201 }] } }), {
+      parseCallsResponse(callsCreateId, response({ _embedded: { calls: [{ id: 201 }] } }), {
         count: 2,
         requestIds: [undefined, undefined],
       }),
@@ -142,7 +142,7 @@ describe('calls wire workflows', () => {
     });
     expect(
       parseCallsResponse(
-        Calls_create,
+        callsCreateId,
         response({ _embedded: { calls: [{ id: 201 }] }, errors: [{}] }),
         {
           count: 1,
@@ -155,24 +155,24 @@ describe('calls wire workflows', () => {
   });
 
   it('requires the documented 200 JSON response and separates known failures', () => {
-    expect(parseCallsResponse(Calls_create, response(callResponse(), 400))).toMatchObject({
+    expect(parseCallsResponse(callsCreateId, response(callResponse(), 400))).toMatchObject({
       outcome: 'error',
       error: { code: 'VALIDATION_ERROR', retryability: 'never', status: 400 },
     });
-    expect(parseCallsResponse(Calls_create, response(callResponse(), 401))).toMatchObject({
+    expect(parseCallsResponse(callsCreateId, response(callResponse(), 401))).toMatchObject({
       outcome: 'error',
       error: { code: 'AUTHENTICATION_ERROR', status: 401 },
     });
-    expect(parseCallsResponse(Calls_create, response(callResponse(), 402))).toMatchObject({
+    expect(parseCallsResponse(callsCreateId, response(callResponse(), 402))).toMatchObject({
       outcome: 'error',
       error: { code: 'FEATURE_UNAVAILABLE', status: 402 },
     });
-    expect(parseCallsResponse(Calls_create, response(callResponse(), 429))).toMatchObject({
+    expect(parseCallsResponse(callsCreateId, response(callResponse(), 429))).toMatchObject({
       outcome: 'error',
       error: { code: 'THROTTLED', retryability: 'never', status: 429 },
     });
     for (const status of [408, 500, 502, 503, 504]) {
-      expect(parseCallsResponse(Calls_create, response(callResponse(), status))).toMatchObject({
+      expect(parseCallsResponse(callsCreateId, response(callResponse(), status))).toMatchObject({
         outcome: 'error',
         error: { code: 'UNKNOWN_OUTCOME', retryability: 'after-reconciliation', status },
       });
@@ -184,7 +184,7 @@ describe('calls wire workflows', () => {
       response({}),
       response({ _embedded: { calls: [{}] } }),
     ]) {
-      expect(parseCallsResponse(Calls_create, invalid, { count: 1 })).toMatchObject({
+      expect(parseCallsResponse(callsCreateId, invalid, { count: 1 })).toMatchObject({
         outcome: 'error',
         error: { code: 'UNKNOWN_OUTCOME', retryability: 'after-reconciliation' },
       });
@@ -200,8 +200,8 @@ describe('calls wire workflows', () => {
         return Promise.resolve(response(callResponse()));
       },
     });
-    const output = await composition.customWorkflowHandlers[Calls_create]?.({
-      operation: composition.registry.operations[Calls_create]!,
+    const output = await composition.customWorkflowHandlers[callsCreateId]?.({
+      operation: composition.registry.operations[callsCreateId]!,
       arguments: argumentsValue(),
       accountId: account.identity.accountId,
       signal,
@@ -220,8 +220,8 @@ describe('calls wire workflows', () => {
       undefined,
       composition.registry,
     );
-    const failure = await failing[Calls_create]?.({
-      operation: composition.registry.operations[Calls_create]!,
+    const failure = await failing[callsCreateId]?.({
+      operation: composition.registry.operations[callsCreateId]!,
       arguments: argumentsValue(),
       accountId: account.identity.accountId,
       signal,

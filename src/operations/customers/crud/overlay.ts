@@ -197,21 +197,11 @@ export const customersUpdateByIdId = canonicalOperationId({
   path: '/api/v4/customers/{id}',
 });
 
-export const customerCreateId = customersCreateId;
-export const customerUpdateId = customersUpdateId;
-export const customerUpdateByIdId = customersUpdateByIdId;
-export const Customers_create = customersCreateId;
-export const Customers_update = customersUpdateId;
-export const Customers_updateById = customersUpdateByIdId;
-
 export const customerCrudOperationIds = Object.freeze({
   Customers_create: customersCreateId,
   Customers_update: customersUpdateId,
   Customers_updateById: customersUpdateByIdId,
 });
-export const customersCrudOperationIds = customerCrudOperationIds;
-export const customerOperationIds = customerCrudOperationIds;
-export const customersOperationIds = customerCrudOperationIds;
 
 export type CustomerCrudOverlayOperation = {
   readonly id: OperationId;
@@ -290,12 +280,8 @@ export const customersOverlayProjection = {
   },
 } as const;
 
-export const customerCrudOverlayProjection = customersOverlayProjection;
-export const customerOverlayProjection = customersOverlayProjection;
-export const customersOverlayOperations = customerCrudOverlayOperations;
 export const customerOverlay = Object.freeze({
   schemaVersion: 1 as const,
   source: 'specs/overlays/customers/crud/operations.json',
   operations: customerCrudOverlayOperations,
 });
-export const customersOverlay = customerOverlay;

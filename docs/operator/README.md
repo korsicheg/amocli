@@ -11,7 +11,7 @@ export AMOCRM_SUBDOMAIN='example'
 
 Replace both values with those for your account. You can set `AMOCRM_BASE_URL` to the exact HTTPS origin `https://<subdomain>.amocrm.ru/` instead of `AMOCRM_SUBDOMAIN`; `AMOCRM_ACCOUNT_ID` remains required. If you set both the subdomain and base URL, they must refer to the same account. Do not include a port, path, query, fragment, or credentials in the URL.
 
-Save your API token to a regular file owned by your user, with no group or world permissions. Set `AMOCRM_TOKEN_FILE` to that file's absolute path. Alternatively set `AMOCRM_TOKEN` or `AMOCRM_ACCESS_TOKEN` through your secret manager. Configure only one credential source.
+Save your API token to a regular file owned by the current user, with permissions exactly `0600` and a maximum size of 8 KiB. Set `AMOCRM_TOKEN_FILE` to its absolute path. Alternatively set `AMOCRM_TOKEN` through your secret manager. Configure only one credential source.
 
 Set `AMOCRM_STATE_DIR` to an absolute, owner-controlled directory if you need to override the default state location.
 
@@ -46,8 +46,6 @@ Common CLI controls include:
 - `--dry-run`: validate and authorize without dispatching upstream.
 - `--confirm`: provide explicit confirmation required by the immutable server-side classification.
 - `--table` or `--plain`: select a supported readable output format. JSON is the default.
-
-Existing scripts can keep using the legacy commands and `--human`; see the [migration reference](../cli-migration.md).
 
 ## 4. Dry-run and server-side confirmation classification
 
@@ -84,7 +82,7 @@ Uploads and other local-file workflows may use only this absolute, trusted root.
 
 Treat the normalized result envelope as authoritative. Important outcomes include:
 
-- `POLICY_DENIED`: confirmation was not supplied for the immutable server-side classification, or a compatibility denial was returned. Do not bypass it with a different host, method, effect, or caller authorization field.
+- `POLICY_DENIED`: the server denied the operation, for example because required confirmation was not supplied. Do not bypass it with a different host, method, effect, or caller authorization field.
 - `VALIDATION_ERROR`: correct the executor arguments or schema mismatch; no upstream request was dispatched.
 - `AUTHENTICATION_ERROR`: stop and correct the owner-only credential configuration or account binding. Never print or paste the credential.
 - `FEATURE_UNAVAILABLE`: record the capability as gated; do not retry blindly.

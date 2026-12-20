@@ -3,7 +3,6 @@ import { mkdir, mkdtemp, rename, rm, symlink, writeFile } from 'node:fs/promises
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { describe, expect, it } from 'vitest';
-import { readOperationId } from '../../contracts/fixtures/contracts.fixture.js';
 import { CLI_EXIT_CODES, runCli, type SharedOperationExecutor } from '../../../src/cli/index.js';
 
 function unusedExecutor(): SharedOperationExecutor {
@@ -27,11 +26,11 @@ describe('CLI structured input file safety', () => {
     await symlink(targetDirectory, parentLink);
 
     try {
-      const finalResult = await runCli(['call', readOperationId, '--input', finalLink], {
+      const finalResult = await runCli(['leads', 'list', '--input', finalLink], {
         executor: unusedExecutor(),
       });
       const parentResult = await runCli(
-        ['call', readOperationId, '--input', join(parentLink, 'input.json')],
+        ['leads', 'list', '--input', join(parentLink, 'input.json')],
         { executor: unusedExecutor() },
       );
 
@@ -55,7 +54,7 @@ describe('CLI structured input file safety', () => {
     await writeFile(inputPath, '{}', 'utf8');
 
     try {
-      const result = await runCli(['call', readOperationId, '--input', inputPath], {
+      const result = await runCli(['leads', 'list', '--input', inputPath], {
         executor: unusedExecutor(),
         inputPathHook: async (phase) => {
           if (phase !== 'before-open') return;
@@ -82,7 +81,7 @@ describe('CLI structured input file safety', () => {
     await writeFile(inputPath, '{}', 'utf8');
 
     try {
-      const result = await runCli(['call', readOperationId, '--input', inputPath], {
+      const result = await runCli(['leads', 'list', '--input', inputPath], {
         executor: unusedExecutor(),
         inputPathHook: async (phase) => {
           if (phase !== 'after-open') return;
@@ -117,14 +116,14 @@ describe('CLI structured input file safety', () => {
         server.listen(socketPath, () => resolve());
       });
 
-      const socketResult = await runCli(['call', readOperationId, '--input', socketPath], {
+      const socketResult = await runCli(['leads', 'list', '--input', socketPath], {
         executor: unusedExecutor(),
       });
       expect(socketResult.exitCode).toBe(CLI_EXIT_CODES.USAGE);
       expect(socketResult.stderr).toContain('regular file');
 
       if (process.platform !== 'win32') {
-        const deviceResult = await runCli(['call', readOperationId, '--input', '/dev/null'], {
+        const deviceResult = await runCli(['leads', 'list', '--input', '/dev/null'], {
           executor: unusedExecutor(),
         });
         expect(deviceResult.exitCode).toBe(CLI_EXIT_CODES.USAGE);

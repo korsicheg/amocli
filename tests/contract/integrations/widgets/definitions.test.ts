@@ -3,15 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { operationIdentityFromId } from '../../../../src/contracts/operation.js';
 import {
   WIDGETS_MAX_OBJECT_PROPERTIES,
-  Widgets_getByCode,
-  Widgets_install,
-  Widgets_list,
-  Widgets_uninstall,
+  widgetsGetByCodeId,
+  widgetsInstallId,
+  widgetsListId,
+  widgetsUninstallId,
   composeWidgetsRegistry,
   compileWidgetsRequest,
   normalizeWidgetsOverlay,
   widgetArgumentSchemas,
-  widgetMutationFieldExtractors,
+  widgetsMutationFieldExtractors,
   widgetOperationDefinitions,
   widgetOperationIds,
   widgetResponseValidators,
@@ -60,10 +60,10 @@ describe('widget definitions', () => {
       },
     ]);
     for (const operationId of [
-      Widgets_list,
-      Widgets_getByCode,
-      Widgets_install,
-      Widgets_uninstall,
+      widgetsListId,
+      widgetsGetByCodeId,
+      widgetsInstallId,
+      widgetsUninstallId,
     ]) {
       expect(composed.operations[operationId]?.metadata).toMatchObject({
         family: 'widgets',
@@ -74,7 +74,7 @@ describe('widget definitions', () => {
         definition(operationId).response.schema,
       );
     }
-    expect(composed.operations[Widgets_install]?.metadata.risk).toMatchObject({
+    expect(composed.operations[widgetsInstallId]?.metadata.risk).toMatchObject({
       effect: 'create-or-action',
       level: 'high',
       blastRadius: 'account',
@@ -82,7 +82,7 @@ describe('widget definitions', () => {
       confirmation: 'required',
       reversible: true,
     });
-    expect(composed.operations[Widgets_uninstall]?.metadata.risk).toMatchObject({
+    expect(composed.operations[widgetsUninstallId]?.metadata.risk).toMatchObject({
       effect: 'delete-or-unlink',
       level: 'high',
       blastRadius: 'account',
@@ -93,31 +93,31 @@ describe('widget definitions', () => {
   });
 
   it('bounds pagination, widget codes, opaque install bodies, and HAL-shaped responses', () => {
-    expect(validateOperationInput(composed, Widgets_list, { page: 2, limit: 50 }).success).toBe(
+    expect(validateOperationInput(composed, widgetsListId, { page: 2, limit: 50 }).success).toBe(
       true,
     );
-    expect(validateOperationInput(composed, Widgets_list, { page: 0, limit: 50 }).success).toBe(
+    expect(validateOperationInput(composed, widgetsListId, { page: 0, limit: 50 }).success).toBe(
       false,
     );
-    expect(validateOperationInput(composed, Widgets_list, { page: 2, limit: 251 }).success).toBe(
+    expect(validateOperationInput(composed, widgetsListId, { page: 2, limit: 251 }).success).toBe(
       false,
     );
     expect(
-      validateOperationInput(composed, Widgets_getByCode, { widget_code: 'demo_widget' }).success,
+      validateOperationInput(composed, widgetsGetByCodeId, { widget_code: 'demo_widget' }).success,
     ).toBe(true);
     expect(
-      validateOperationInput(composed, Widgets_getByCode, {
+      validateOperationInput(composed, widgetsGetByCodeId, {
         widget_code: 'x'.repeat(129),
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composed, Widgets_install, {
+      validateOperationInput(composed, widgetsInstallId, {
         widget_code: 'demo_widget',
         body: { settings: { enabled: true }, mode: 'safe' },
       }).success,
     ).toBe(true);
     expect(
-      validateOperationInput(composed, Widgets_install, {
+      validateOperationInput(composed, widgetsInstallId, {
         widget_code: 'demo_widget',
         body: Object.fromEntries(
           Array.from({ length: WIDGETS_MAX_OBJECT_PROPERTIES + 1 }, (_, index) => [
@@ -128,24 +128,24 @@ describe('widget definitions', () => {
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composed, Widgets_uninstall, { widget_code: 'demo_widget' }).success,
+      validateOperationInput(composed, widgetsUninstallId, { widget_code: 'demo_widget' }).success,
     ).toBe(true);
     expect(
-      widgetResponseValidators[Widgets_getByCode]?.({ code: 'demo_widget', settings: null })
+      widgetResponseValidators[widgetsGetByCodeId]?.({ code: 'demo_widget', settings: null })
         .success,
     ).toBe(true);
     expect(
-      widgetResponseValidators[Widgets_list]?.({ _embedded: { widgets: [] }, _links: {} }).success,
+      widgetResponseValidators[widgetsListId]?.({ _embedded: { widgets: [] }, _links: {} }).success,
     ).toBe(true);
     expect(
-      widgetResponseValidators[Widgets_uninstall]?.({ _embedded: {}, _links: {} }).success,
+      widgetResponseValidators[widgetsUninstallId]?.({ _embedded: {}, _links: {} }).success,
     ).toBe(true);
     expect(widgetsInstallBodySchema).toMatchObject({ type: 'object', maxProperties: 128 });
     expect(Object.keys(widgetArgumentSchemas)).toHaveLength(4);
   });
 
   it('compiles exact widget routes and only gives safe reads a retry policy', () => {
-    const list = compileWidgetsRequest(Widgets_list, { page: 2, limit: 25 }, '12345', signal);
+    const list = compileWidgetsRequest(widgetsListId, { page: 2, limit: 25 }, '12345', signal);
     expect(list).toMatchObject({
       method: 'GET',
       path: '/api/v4/widgets',
@@ -156,7 +156,7 @@ describe('widget definitions', () => {
     expect(list.retryPolicy).toMatchObject({ mode: 'safe-only', maxAttempts: 3 });
 
     const get = compileWidgetsRequest(
-      Widgets_getByCode,
+      widgetsGetByCodeId,
       { widget_code: 'demo_widget' },
       '12345',
       signal,
@@ -168,7 +168,7 @@ describe('widget definitions', () => {
     });
 
     const install = compileWidgetsRequest(
-      Widgets_install,
+      widgetsInstallId,
       {
         widget_code: 'demo_widget',
         body: { settings: { enabled: true }, mode: 'safe' },
@@ -186,7 +186,7 @@ describe('widget definitions', () => {
     expect(install.retryPolicy).toBeUndefined();
 
     const uninstall = compileWidgetsRequest(
-      Widgets_uninstall,
+      widgetsUninstallId,
       { widget_code: 'demo_widget' },
       '12345',
       signal,
@@ -201,21 +201,21 @@ describe('widget definitions', () => {
   });
 
   it('publishes trusted mutation fields for install and uninstall', () => {
-    expect(Object.keys(widgetMutationFieldExtractors).sort()).toEqual(
-      [Widgets_install, Widgets_uninstall].sort(),
+    expect(Object.keys(widgetsMutationFieldExtractors).sort()).toEqual(
+      [widgetsInstallId, widgetsUninstallId].sort(),
     );
-    const installOperation = composed.operations[Widgets_install];
-    const uninstallOperation = composed.operations[Widgets_uninstall];
+    const installOperation = composed.operations[widgetsInstallId];
+    const uninstallOperation = composed.operations[widgetsUninstallId];
     if (installOperation === undefined || uninstallOperation === undefined) {
       throw new Error('widget mutation operation is missing');
     }
     expect(
-      widgetMutationFieldExtractors[Widgets_install]?.(
+      widgetsMutationFieldExtractors[widgetsInstallId]?.(
         { body: { settings: { enabled: true } } },
         installOperation,
       ),
     ).toContain('/body/settings/enabled');
-    expect(widgetMutationFieldExtractors[Widgets_uninstall]?.({}, uninstallOperation)).toEqual([
+    expect(widgetsMutationFieldExtractors[widgetsUninstallId]?.({}, uninstallOperation)).toEqual([
       '/action',
     ]);
   });

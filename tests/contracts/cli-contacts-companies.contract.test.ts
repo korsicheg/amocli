@@ -20,11 +20,14 @@ describe.each(['contacts', 'companies'])('%s commands', (resource) => {
     const stdin = async function* () {
       yield await Promise.resolve('{"query":"+00123","with":"leads"}');
     };
-    const canonical = await runCli(['call', id, '--stdin'], { executor, stdin: stdin() });
+    const canonical = await runCli([resource, 'list', '--stdin'], { executor, stdin: stdin() });
     const actual = await runCli([resource, 'search', '+00123', '--with', 'leads'], { executor });
     expect(actual).toEqual(canonical);
     expect(calls[1]).toEqual(calls[0]);
-    expect(calls[1]).toMatchObject({ arguments: { query: '+00123', with: 'leads' } });
+    expect(calls[1]).toMatchObject({
+      operationId: id,
+      arguments: { query: '+00123', with: 'leads' },
+    });
   });
   it('matches canonical get and writes, while rejecting unsupported options', async () => {
     const calls: unknown[] = [];
@@ -62,12 +65,13 @@ describe.each(['contacts', 'companies'])('%s commands', (resource) => {
         yield await Promise.resolve(input);
       };
       const canonical = await runCli(
-        ['call', id, '--stdin', ...(method === 'GET' ? [] : ['--confirm'])],
+        [resource, action, '--stdin', ...(method === 'GET' ? [] : ['--confirm'])],
         { executor, stdin: stdin() },
       );
       const actual = await runCli([resource, action, ...args], { executor });
       expect(actual).toEqual(canonical);
       expect(calls.at(-1)).toEqual(calls.at(-2));
+      expect(calls.at(-1)).toMatchObject({ operationId: id });
     }
     const count = calls.length;
     for (const args of [

@@ -7,8 +7,8 @@ import { createOperationExecutor } from '../../../../src/executor/index.js';
 import type { ExecutorTransport } from '../../../../src/executor/types.js';
 import {
   companiesCreateId,
-  companiesOperationDefinitions,
-  companiesResponseValidators,
+  companyOperationDefinitions,
+  companyResponseValidators,
   companiesUpdateByIdId,
   companiesUpdateId,
   composeCompanies,
@@ -49,7 +49,7 @@ function response(value: unknown, status = 200): BoundedHttpResponse {
 
 describe('company mutation definitions', () => {
   it('composes exactly the three company mutations and consumes the checked-in overlay', () => {
-    expect(Object.keys(companiesOperationDefinitions)).toEqual([
+    expect(Object.keys(companyOperationDefinitions)).toEqual([
       companiesCreateId,
       companiesUpdateId,
       companiesUpdateByIdId,
@@ -57,7 +57,7 @@ describe('company mutation definitions', () => {
     expect(validateRegistry(composed.registry)).toBeUndefined();
     expect(normalizeCompanyOverlay()).toEqual(normalizeOverlay(overlay, 't12b-companies'));
     expect(companyOverlayProjection).toEqual(overlay);
-    for (const operationId of Object.keys(companiesOperationDefinitions)) {
+    for (const operationId of Object.keys(companyOperationDefinitions)) {
       expect(composed.registry.operations[operationId]?.metadata.implementation).toBe(
         'custom-workflow',
       );
@@ -201,8 +201,8 @@ describe('company mutation definitions', () => {
   });
 
   it('requires HAL companies and operation-specific response fields', () => {
-    const createValidator = companiesResponseValidators[companiesCreateId];
-    const updateValidator = companiesResponseValidators[companiesUpdateId];
+    const createValidator = companyResponseValidators[companiesCreateId];
+    const updateValidator = companyResponseValidators[companiesUpdateId];
     expect(
       createValidator?.({
         _embedded: {

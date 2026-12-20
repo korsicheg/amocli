@@ -7,11 +7,11 @@ import { createSingleAccountConfig } from '../../../../src/account/index.js';
 import type { CredentialMaterial, CredentialProvider } from '../../../../src/contracts/index.js';
 import { createOperationExecutor } from '../../../../src/executor/index.js';
 import {
-  CatalogElements_create,
-  CatalogElements_getById,
-  CatalogElements_list,
-  CatalogElements_update,
-  CatalogElements_updateById,
+  catalogElementsCreateId,
+  catalogElementsGetByIdId,
+  catalogElementsListId,
+  catalogElementsUpdateId,
+  catalogElementsUpdateByIdId,
   composeCatalogElements,
 } from '../../../../src/operations/catalogs/elements/index.js';
 import { generatedRegistry } from '../../../../src/registry/generated/registry.js';
@@ -193,7 +193,7 @@ describe('catalog element lifecycle production loopback', () => {
 
     try {
       const list = await executor.execute({
-        operationId: CatalogElements_list,
+        operationId: catalogElementsListId,
         arguments: {
           catalog_id: 9,
           filter: { id: [701, 702] },
@@ -205,11 +205,11 @@ describe('catalog element lifecycle production loopback', () => {
         },
       });
       const get = await executor.execute({
-        operationId: CatalogElements_getById,
+        operationId: catalogElementsGetByIdId,
         arguments: { catalog_id: 9, id: 701, with: 'invoice_link' },
       });
       const update = await executor.execute({
-        operationId: CatalogElements_update,
+        operationId: catalogElementsUpdateId,
         confirmationProvided: true,
         arguments: {
           catalog_id: 9,
@@ -227,12 +227,12 @@ describe('catalog element lifecycle production loopback', () => {
         },
       });
       const updateById = await executor.execute({
-        operationId: CatalogElements_updateById,
+        operationId: catalogElementsUpdateByIdId,
         confirmationProvided: true,
         arguments: { catalog_id: 9, id: 701, body: { name: 'Phone 2' } },
       });
       const create = await executor.execute({
-        operationId: CatalogElements_create,
+        operationId: catalogElementsCreateId,
         confirmationProvided: true,
         arguments: {
           catalog_id: 9,

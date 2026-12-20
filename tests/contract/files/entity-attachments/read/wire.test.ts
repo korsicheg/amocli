@@ -5,7 +5,7 @@ import { createSingleAccountConfig } from '../../../../../src/account/index.js';
 import type { CredentialProvider } from '../../../../../src/contracts/index.js';
 import { createFilesServiceClient } from '../../../../../src/files/client/index.js';
 import {
-  EntityFiles_get,
+  entityFilesGetId,
   composeEntityFilesReadRegistry,
   entityFilesReadOperationDefinitions,
   createEntityFilesReadWorkflowHandlers,
@@ -71,8 +71,8 @@ describe('entity file-link read wire contract', () => {
     try {
       const handlers = createEntityFilesReadWorkflowHandlers(transport, account, composed);
       let dispatches = 0;
-      const result = await handlers[EntityFiles_get]!({
-        operation: composed.operations[EntityFiles_get]!,
+      const result = await handlers[entityFilesGetId]!({
+        operation: composed.operations[entityFilesGetId]!,
         arguments: {
           entity_type: 'leads',
           entity_id: 123,
@@ -114,12 +114,12 @@ describe('entity file-link read wire contract', () => {
       resolveStarted();
       return pendingResponse;
     });
-    const definition = entityFilesReadOperationDefinitions[EntityFiles_get]!;
+    const definition = entityFilesReadOperationDefinitions[entityFilesGetId]!;
     const originalId = definition.id;
     try {
       const handlers = createEntityFilesReadWorkflowHandlers(transport, account, composed);
-      const resultPromise = handlers[EntityFiles_get]!({
-        operation: composed.operations[EntityFiles_get]!,
+      const resultPromise = handlers[entityFilesGetId]!({
+        operation: composed.operations[entityFilesGetId]!,
         arguments: { entity_type: 'leads', entity_id: 1 },
         accountId: account.identity.accountId,
         signal: new AbortController().signal,
@@ -134,7 +134,7 @@ describe('entity file-link read wire contract', () => {
       resolveResponse(jsonResponse(collection));
       const result = await resultPromise;
       expect(result.result).toMatchObject({
-        operationId: EntityFiles_get,
+        operationId: entityFilesGetId,
         outcome: 'success',
       });
     } finally {
@@ -157,8 +157,8 @@ describe('entity file-link read wire contract', () => {
     try {
       const handlers = createEntityFilesReadWorkflowHandlers(transport, account, composed);
       await expect(
-        handlers[EntityFiles_get]!({
-          operation: composed.operations[EntityFiles_get]!,
+        handlers[entityFilesGetId]!({
+          operation: composed.operations[entityFilesGetId]!,
           arguments: { entity_type: 'catalogs:1001', entity_id: 42 },
           accountId: account.identity.accountId,
           signal: new AbortController().signal,
@@ -203,8 +203,8 @@ describe('entity file-link read wire contract', () => {
       const transport = crmTransport(root, () => Promise.resolve(jsonResponse(collection)));
       const handlers = createEntityFilesReadWorkflowHandlers(transport, account, composed);
       await expect(
-        handlers[EntityFiles_get]!({
-          operation: composed.operations[EntityFiles_get]!,
+        handlers[entityFilesGetId]!({
+          operation: composed.operations[entityFilesGetId]!,
           arguments: { entity_type: 'leads', entity_id: 1 },
           accountId: '99999',
           signal: new AbortController().signal,

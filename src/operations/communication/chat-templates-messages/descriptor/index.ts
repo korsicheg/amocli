@@ -20,7 +20,6 @@ export type ChatTemplatesMessagesDescriptor = {
 
 export const chatTemplatesMessagesDescriptors: readonly ChatTemplatesMessagesDescriptor[] =
   Object.freeze(chatTemplatesMessagesEvidence.nonCallable);
-export const chatTemplatesMessagesNonCallableDescriptors = chatTemplatesMessagesDescriptors;
 
 export const chatTemplatesMessagesOperationDefinitions = Object.freeze({});
 export const chatTemplatesMessagesArgumentSchemas = Object.freeze({});
@@ -38,8 +37,6 @@ export function normalizeChatTemplatesMessagesOverlay(
   }
   return normalized;
 }
-
-export const normalizeChatTemplatesMessages = normalizeChatTemplatesMessagesOverlay;
 
 export function chatTemplatesMessagesDescriptor(
   descriptorId: unknown,
@@ -101,5 +98,3 @@ export function composeChatTemplatesMessagesRegistry(
   );
   return { ...registry, families };
 }
-
-export const composeChatTemplatesMessages = composeChatTemplatesMessagesRegistry;

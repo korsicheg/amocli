@@ -9,14 +9,9 @@ import {
   type CredentialProviderDescription,
   type CredentialRequest,
 } from '../contracts/index.js';
-import {
-  openSecureTokenFile,
-  parseSingleToken,
-  SecureTokenFileError,
-} from '../secrets/secure-token-file.js';
+import { readBoundedSecureTokenFile, SecureTokenFileError } from '../secrets/secure-token-file.js';
 
 export const ACCOUNT_TOKEN_ENV = 'AMOCRM_TOKEN';
-export const ACCOUNT_ACCESS_TOKEN_ENV = 'AMOCRM_ACCESS_TOKEN';
 export const ACCOUNT_TOKEN_FILE_ENV = 'AMOCRM_TOKEN_FILE';
 
 export class CredentialConfigurationError extends Error {
@@ -108,31 +103,26 @@ export class ExternalTokenFileCredentialProvider implements CredentialProvider {
     const parsed = parseRequest(request);
     if (parsed.audience !== 'crm-service') return null;
     if (context?.signal?.aborted) throw abortReason(context.signal);
-    let opened: Awaited<ReturnType<typeof openSecureTokenFile>> | undefined;
     let token: string;
     try {
-      // Legacy CRM policy: owner-only (no group/world bits) and owner-readable,
-      // so 0400/0600/0700 are accepted. No size limit, matching the prior
-      // stdio/CLI contract; the whole file is read.
-      opened = await openSecureTokenFile(this.#path, 'legacy');
-      const contents = await opened.handle.readFile({ encoding: 'utf8' });
+      token = await readBoundedSecureTokenFile(this.#path);
       if (context?.signal?.aborted) throw abortReason(context.signal);
-      token = parseSingleToken(contents);
     } catch (error) {
       if (context?.signal?.aborted) throw abortReason(context.signal);
       if (error instanceof SecureTokenFileError) {
         if (error.code === 'invalid') {
           throw new CredentialConfigurationError('token file must contain exactly one token');
         }
+        if (error.code === 'too-large') {
+          throw new CredentialConfigurationError('token file is too large');
+        }
         if (error.code !== 'unreadable') {
           throw new CredentialConfigurationError(
-            'token file must be a readable owner-only regular file',
+            'token file must be a regular 0600 file owned by the current user',
           );
         }
       }
       throw new CredentialConfigurationError('token file could not be opened safely');
-    } finally {
-      await opened?.handle.close().catch(() => undefined);
     }
     if (context?.signal?.aborted) throw abortReason(context.signal);
     return CredentialMaterialSchema.parse({
@@ -166,21 +156,13 @@ export function credentialProviderFromEnvironment(
   environment: CredentialEnvironment = process.env,
 ): CredentialProvider {
   const token = environment[ACCOUNT_TOKEN_ENV];
-  const accessToken = environment[ACCOUNT_ACCESS_TOKEN_ENV];
   const tokenFile = environment[ACCOUNT_TOKEN_FILE_ENV];
-  if (
-    (token !== undefined ? 1 : 0) +
-      (accessToken !== undefined ? 1 : 0) +
-      (tokenFile !== undefined ? 1 : 0) >
-    1
-  ) {
+  if (token !== undefined && tokenFile !== undefined) {
     throw new CredentialConfigurationError(
       'configure exactly one token environment variable or token file',
     );
   }
   if (token !== undefined) return new EnvironmentCredentialProvider(token);
-  if (accessToken !== undefined)
-    return new EnvironmentCredentialProvider(accessToken, 'access-token-environment');
   if (tokenFile !== undefined) return new ExternalTokenFileCredentialProvider(tokenFile);
   return new MissingCredentialProvider();
 }

@@ -11,7 +11,7 @@ import {
   createLeadComplexWorkflowHandlers,
   leadComplexOperationDefinitions,
   leadsCreateComplexId,
-  leadsComplexResponseValidators,
+  leadComplexResponseValidators,
 } from '../../../../src/operations/leads/complex/index.js';
 import { leadComplexOverlayProjection } from '../../../../src/operations/leads/complex/overlay.js';
 import { generatedRegistry } from '../../../../src/registry/generated/registry.js';
@@ -212,7 +212,7 @@ describe('lead complex definitions', () => {
       }).success,
     ).toBe(false);
 
-    const validator = leadsComplexResponseValidators[leadsCreateComplexId];
+    const validator = leadComplexResponseValidators[leadsCreateComplexId];
     expect(
       validator?.([
         { id: 101, request_id: ['r-1', 'r-2'], contact_id: 7, company_id: 8, merged: false },

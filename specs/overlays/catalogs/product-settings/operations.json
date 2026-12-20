@@ -19,7 +19,7 @@
     "registry": "composeProductSettingsRegistry",
     "handlers": "none",
     "extractors": "none",
-    "status": "descriptor-only; deferred to "
+    "status": "descriptor-only"
   },
   "operations": {
     "[\"amocrm\",\"crm\",\"GET\",\"/api/v4/catalogs/products/settings\"]": {

@@ -7,8 +7,6 @@ export const CUSTOMER_SEGMENT_BY_ID_PATH = '/api/v4/customers/segments/{id}' as 
 
 export const CUSTOMER_MODE_VALUES = Object.freeze(['segments', 'periodicity'] as const);
 export type CustomerMode = (typeof CUSTOMER_MODE_VALUES)[number];
-export const customerModeValues = CUSTOMER_MODE_VALUES;
-export const customerModes = CUSTOMER_MODE_VALUES;
 
 const modeBodySchema: JsonSchema = {
   type: 'object',
@@ -23,7 +21,6 @@ const modeBodySchema: JsonSchema = {
 
 export const customersModeSetModeBodySchema = modeBodySchema;
 export const customerModeBodySchema = customersModeSetModeBodySchema;
-export const customerConfigModeBodySchema = customerModeBodySchema;
 
 export const customerConfigModeSegmentsOperationIds = Object.freeze({
   CustomersMode_setMode: canonicalOperationId({
@@ -46,22 +43,10 @@ export const customerConfigModeSegmentsOperationIds = Object.freeze({
   }),
 });
 
-export const customerModeSegmentsOperationIds = customerConfigModeSegmentsOperationIds;
-export const customerConfigOperationIds = customerConfigModeSegmentsOperationIds;
-export const customerModeOperationIds = customerConfigModeSegmentsOperationIds;
-export const customerSegmentsOperationIds = customerConfigModeSegmentsOperationIds;
-
 export const customersModeSetModeId = customerConfigModeSegmentsOperationIds.CustomersMode_setMode;
 export const customerSegmentsListId = customerConfigModeSegmentsOperationIds.CustomerSegments_list;
 export const customerSegmentsGetByIdId =
   customerConfigModeSegmentsOperationIds.CustomerSegments_getById;
-export const customerModeSetModeId = customersModeSetModeId;
-export const customerModeId = customersModeSetModeId;
-export const customerSegmentListId = customerSegmentsListId;
-export const customerSegmentGetByIdId = customerSegmentsGetByIdId;
-export const CustomersMode_setMode = customersModeSetModeId;
-export const CustomerSegments_list = customerSegmentsListId;
-export const CustomerSegments_getById = customerSegmentsGetByIdId;
 
 export type CustomerConfigModeSegmentsOverlayOperation = {
   readonly id: OperationId;
@@ -80,11 +65,6 @@ export const customerConfigModeSegmentsOverlayOperations: Readonly<
   [customerSegmentsListId]: { id: customerSegmentsListId, rawBody: false },
   [customerSegmentsGetByIdId]: { id: customerSegmentsGetByIdId, rawBody: false },
 });
-
-export const customerModeSegmentsOverlayOperations = customerConfigModeSegmentsOverlayOperations;
-export const customerConfigOverlayOperations = customerConfigModeSegmentsOverlayOperations;
-export const customerModeOverlayOperations = customerConfigModeSegmentsOverlayOperations;
-export const customerSegmentsOverlayOperations = customerConfigModeSegmentsOverlayOperations;
 
 export const customerConfigModeSegmentsOverlayProjection = {
   schema_version: 1,
@@ -163,17 +143,8 @@ export const customerConfigModeSegmentsOverlayProjection = {
   },
 } as const;
 
-export const customerModeSegmentsOverlayProjection = customerConfigModeSegmentsOverlayProjection;
-export const customerConfigOverlayProjection = customerConfigModeSegmentsOverlayProjection;
-export const customerModeOverlayProjection = customerConfigModeSegmentsOverlayProjection;
-export const customerSegmentsOverlayProjection = customerConfigModeSegmentsOverlayProjection;
-
 export const customerConfigModeSegmentsOverlay = Object.freeze({
   schemaVersion: 1 as const,
   source: 'specs/overlays/customer-config/mode-segments-read/operations.json',
   operations: customerConfigModeSegmentsOverlayOperations,
 });
-export const customerModeSegmentsOverlay = customerConfigModeSegmentsOverlay;
-export const customerConfigOverlay = customerConfigModeSegmentsOverlay;
-export const customerModeOverlay = customerConfigModeSegmentsOverlay;
-export const customerSegmentsOverlay = customerConfigModeSegmentsOverlay;

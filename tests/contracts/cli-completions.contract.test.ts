@@ -21,15 +21,15 @@ describe('offline terminal conveniences', () => {
     expect(runtimeFactory).not.toHaveBeenCalled();
   });
 
-  it('makes status and version equivalent to the offline flags', async () => {
+  it('provides offline status and version without the removed status flag', async () => {
     const runtimeFactory = vi.fn(() => {
       throw new Error('must remain offline');
     });
-    for (const name of ['status', 'version']) {
-      expect(await runCli([name], { runtimeFactory })).toEqual(
-        await runCli([`--${name}`], { runtimeFactory }),
-      );
-    }
+    expect((await runCli(['status'], { runtimeFactory })).exitCode).toBe(0);
+    expect((await runCli(['--status'], { runtimeFactory })).exitCode).toBe(2);
+    expect(await runCli(['version'], { runtimeFactory })).toEqual(
+      await runCli(['--version'], { runtimeFactory }),
+    );
     expect(runtimeFactory).not.toHaveBeenCalled();
   });
 });

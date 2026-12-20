@@ -3,12 +3,6 @@ import type { JsonSchema } from '../../../registry/types.js';
 
 export const CUSTOMER_SEGMENTS_PATH = '/api/v4/customers/segments' as const;
 export const CUSTOMER_SEGMENT_BY_ID_PATH = '/api/v4/customers/segments/{id}' as const;
-export const CUSTOMER_SEGMENTS_CREATE_PATH = CUSTOMER_SEGMENTS_PATH;
-export const CUSTOMER_SEGMENTS_UPDATE_BY_ID_PATH = CUSTOMER_SEGMENT_BY_ID_PATH;
-export const CUSTOMER_SEGMENTS_DELETE_BY_ID_PATH = CUSTOMER_SEGMENT_BY_ID_PATH;
-export const CUSTOMER_SEGMENT_CREATE_PATH = CUSTOMER_SEGMENTS_CREATE_PATH;
-export const CUSTOMER_SEGMENT_UPDATE_BY_ID_PATH = CUSTOMER_SEGMENTS_UPDATE_BY_ID_PATH;
-export const CUSTOMER_SEGMENT_DELETE_BY_ID_PATH = CUSTOMER_SEGMENTS_DELETE_BY_ID_PATH;
 
 export const CUSTOMER_SEGMENTS_MAX_TEXT_LENGTH = 4096;
 export const CUSTOMER_SEGMENTS_MAX_REQUEST_ID_LENGTH = 128;
@@ -133,9 +127,6 @@ export const customerSegmentCreateItemSchema: JsonSchema = objectSchema(
 
 export const customerSegmentsCreateBodySchema: JsonSchema = customerSegmentCreateItemSchema;
 
-export const customerSegmentCreateBodySchema = customerSegmentsCreateBodySchema;
-export const customerSegmentsCreateRequestBodySchema = customerSegmentsCreateBodySchema;
-
 export const customerSegmentsUpdateByIdBodySchema: JsonSchema = {
   allOf: [
     objectSchema(
@@ -163,68 +154,38 @@ export const customerSegmentsUpdateByIdBodySchema: JsonSchema = {
   ],
 };
 
-export const customerSegmentUpdateByIdBodySchema = customerSegmentsUpdateByIdBodySchema;
-export const customerSegmentsUpdateByIdRequestBodySchema = customerSegmentsUpdateByIdBodySchema;
-
 export const customerSegmentsWriteOperationIds = Object.freeze({
   CustomerSegments_create: canonicalOperationId({
     product: 'amocrm',
     service: 'crm',
     method: 'POST',
-    path: CUSTOMER_SEGMENTS_CREATE_PATH,
+    path: CUSTOMER_SEGMENTS_PATH,
   }),
   CustomerSegments_updateById: canonicalOperationId({
     product: 'amocrm',
     service: 'crm',
     method: 'PATCH',
-    path: CUSTOMER_SEGMENTS_UPDATE_BY_ID_PATH,
+    path: CUSTOMER_SEGMENT_BY_ID_PATH,
   }),
   CustomerSegments_deleteById: canonicalOperationId({
     product: 'amocrm',
     service: 'crm',
     method: 'DELETE',
-    path: CUSTOMER_SEGMENTS_DELETE_BY_ID_PATH,
+    path: CUSTOMER_SEGMENT_BY_ID_PATH,
   }),
 });
-
-export const customerSegmentsMutationOperationIds = customerSegmentsWriteOperationIds;
-export const customerSegmentsOperationIds = customerSegmentsWriteOperationIds;
-export const customerSegmentOperationIds = customerSegmentsWriteOperationIds;
-export const customerSegmentMutationOperationIds = customerSegmentsWriteOperationIds;
-export const customerConfigOperationIds = customerSegmentsWriteOperationIds;
-export const customerConfigSegmentsWriteOperationIds = customerSegmentsWriteOperationIds;
-export const customerConfigSegmentsOperationIds = customerSegmentsWriteOperationIds;
 
 export const customerSegmentsCreateId = customerSegmentsWriteOperationIds.CustomerSegments_create;
 export const customerSegmentsUpdateByIdId =
   customerSegmentsWriteOperationIds.CustomerSegments_updateById;
 export const customerSegmentsDeleteByIdId =
   customerSegmentsWriteOperationIds.CustomerSegments_deleteById;
-export const customerSegmentCreateId = customerSegmentsCreateId;
-export const customerSegmentUpdateByIdId = customerSegmentsUpdateByIdId;
-export const customerSegmentDeleteByIdId = customerSegmentsDeleteByIdId;
-export const customerSegmentsCreateOperationId = customerSegmentsCreateId;
-export const customerSegmentsUpdateByIdOperationId = customerSegmentsUpdateByIdId;
-export const customerSegmentsDeleteByIdOperationId = customerSegmentsDeleteByIdId;
-export const customerSegmentCreateOperationId = customerSegmentsCreateId;
-export const customerSegmentUpdateByIdOperationId = customerSegmentsUpdateByIdId;
-export const customerSegmentDeleteByIdOperationId = customerSegmentsDeleteByIdId;
-export const customerSegmentsCreate = customerSegmentsCreateId;
-export const customerSegmentsUpdateById = customerSegmentsUpdateByIdId;
-export const customerSegmentsDeleteById = customerSegmentsDeleteByIdId;
-export const customerSegmentCreate = customerSegmentsCreateId;
-export const customerSegmentUpdateById = customerSegmentsUpdateByIdId;
-export const customerSegmentDeleteById = customerSegmentsDeleteByIdId;
-export const CustomerSegments_create = customerSegmentsCreateId;
-export const CustomerSegments_updateById = customerSegmentsUpdateByIdId;
-export const CustomerSegments_deleteById = customerSegmentsDeleteByIdId;
 
 export type CustomerSegmentsWriteOverlayOperation = {
   readonly id: OperationId;
   readonly rawBody: false;
   readonly requestBodySchema?: JsonSchema;
 };
-export type CustomerSegmentWriteOverlayOperation = CustomerSegmentsWriteOverlayOperation;
 
 export const customerSegmentsWriteOverlayOperations: Readonly<
   Record<string, CustomerSegmentsWriteOverlayOperation>
@@ -244,11 +205,6 @@ export const customerSegmentsWriteOverlayOperations: Readonly<
     rawBody: false,
   },
 });
-
-export const customerSegmentWriteOverlayOperations = customerSegmentsWriteOverlayOperations;
-export const customerSegmentsMutationOverlayOperations = customerSegmentsWriteOverlayOperations;
-export const customerSegmentsOverlayOperations = customerSegmentsWriteOverlayOperations;
-export const customerConfigSegmentsOverlayOperations = customerSegmentsWriteOverlayOperations;
 
 export const customerSegmentsWriteOverlayProjection = {
   schema_version: 1,
@@ -271,13 +227,13 @@ export const customerSegmentsWriteOverlayProjection = {
       role: 'official custom field value semantics used by segment payloads',
     },
     request_behavior: {
-      create_route: CUSTOMER_SEGMENTS_CREATE_PATH,
+      create_route: CUSTOMER_SEGMENTS_PATH,
       create_method: 'POST',
       create_root: 'object',
       create_required_fields: ['name'],
       create_optional_fields: ['color', 'available_products_price_types', 'custom_fields_values'],
       create_request_id: 'not-supported',
-      update_by_id_route: CUSTOMER_SEGMENTS_UPDATE_BY_ID_PATH,
+      update_by_id_route: CUSTOMER_SEGMENT_BY_ID_PATH,
       update_by_id_method: 'PATCH',
       update_by_id_body: 'object',
       update_by_id_body_excludes_id: true,
@@ -290,7 +246,7 @@ export const customerSegmentsWriteOverlayProjection = {
       ],
       update_by_id_minimum_fields: 1,
       custom_fields_values: 'forwarded-as-provided; no condition editing is exposed',
-      delete_by_id_route: CUSTOMER_SEGMENTS_DELETE_BY_ID_PATH,
+      delete_by_id_route: CUSTOMER_SEGMENT_BY_ID_PATH,
       delete_by_id_method: 'DELETE',
       delete_by_id_body: 'none',
       limits: {
@@ -402,17 +358,8 @@ export const customerSegmentsWriteOverlayProjection = {
   },
 } as const;
 
-export const customerSegmentWriteOverlayProjection = customerSegmentsWriteOverlayProjection;
-export const customerSegmentsMutationOverlayProjection = customerSegmentsWriteOverlayProjection;
-export const customerSegmentsOverlayProjection = customerSegmentsWriteOverlayProjection;
-export const customerConfigSegmentsOverlayProjection = customerSegmentsWriteOverlayProjection;
-
 export const customerSegmentsWriteOverlay = Object.freeze({
   schemaVersion: 1 as const,
   source: 'specs/overlays/customer-config/segments-write/operations.json',
   operations: customerSegmentsWriteOverlayOperations,
 });
-export const customerSegmentWriteOverlay = customerSegmentsWriteOverlay;
-export const customerSegmentsMutationOverlay = customerSegmentsWriteOverlay;
-export const customerSegmentsOverlay = customerSegmentsWriteOverlay;
-export const customerConfigSegmentsOverlay = customerSegmentsWriteOverlay;

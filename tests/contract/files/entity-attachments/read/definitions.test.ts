@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { operationIdentityFromId } from '../../../../../src/contracts/operation.js';
 import {
-  EntityFiles_get,
+  entityFilesGetId,
   ENTITY_FILES_COLLECTION_MAX,
   ENTITY_FILES_MAX_BEFORE_ID,
   ENTITY_FILES_MAX_UUID_LENGTH,
@@ -73,17 +73,17 @@ const collection = {
 
 describe('entity file-link read definitions', () => {
   it('owns exactly EntityFiles_get and switches the inventory row to CRM routing', () => {
-    expect(Object.keys(entityFilesReadOperationDefinitions)).toEqual([EntityFiles_get]);
+    expect(Object.keys(entityFilesReadOperationDefinitions)).toEqual([entityFilesGetId]);
     expect(normalizeEntityFilesReadOverlay(overlay).operations).toEqual(
       normalizeEntityFilesReadOverlay().operations,
     );
-    expect(operationIdentityFromId(EntityFiles_get)).toEqual({
+    expect(operationIdentityFromId(entityFilesGetId)).toEqual({
       product: 'amocrm',
       service: 'crm',
       method: 'GET',
       path: '/api/v4/{entity_type}/{entity_id}/files',
     });
-    expect(composed.operations[EntityFiles_get]).toMatchObject({
+    expect(composed.operations[entityFilesGetId]).toMatchObject({
       dispatchable: true,
       metadata: {
         implementation: 'custom-workflow',
@@ -100,7 +100,7 @@ describe('entity file-link read definitions', () => {
       },
       routing: { serviceOrigin: 'account-subdomain', credentialAudience: 'crm-service' },
     });
-    expect(composed.operations[EntityFiles_get]?.response?.schema).toBe(
+    expect(composed.operations[entityFilesGetId]?.response?.schema).toBe(
       entityFilesGetResponseSchema,
     );
   });
@@ -109,7 +109,7 @@ describe('entity file-link read definitions', () => {
     expect(entityFilesEntityTypeSchema).toBeDefined();
     expect(entityFilesBeforeIdSchema).toBeDefined();
     expect(
-      validateOperationInput(composed, EntityFiles_get, {
+      validateOperationInput(composed, entityFilesGetId, {
         entity_type: 'leads',
         entity_id: 123,
         limit: ENTITY_FILES_COLLECTION_MAX,
@@ -118,41 +118,43 @@ describe('entity file-link read definitions', () => {
     ).toBe(true);
     for (const entityType of ['catalogs:1001', 'contacts/../leads', 'users']) {
       expect(
-        validateOperationInput(composed, EntityFiles_get, { entity_type: entityType, entity_id: 1 })
-          .success,
+        validateOperationInput(composed, entityFilesGetId, {
+          entity_type: entityType,
+          entity_id: 1,
+        }).success,
       ).toBe(false);
     }
     for (const entityId of [0, -1, Number.MAX_SAFE_INTEGER + 1, 1.5]) {
       expect(
-        validateOperationInput(composed, EntityFiles_get, {
+        validateOperationInput(composed, entityFilesGetId, {
           entity_type: 'leads',
           entity_id: entityId,
         }).success,
       ).toBe(false);
     }
     expect(
-      validateOperationInput(composed, EntityFiles_get, {
+      validateOperationInput(composed, entityFilesGetId, {
         entity_type: 'leads',
         entity_id: 1,
         limit: ENTITY_FILES_COLLECTION_MAX + 1,
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composed, EntityFiles_get, {
+      validateOperationInput(composed, entityFilesGetId, {
         entity_type: 'leads',
         entity_id: 1,
         before_id: ENTITY_FILES_MAX_BEFORE_ID + 1,
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composed, EntityFiles_get, {
+      validateOperationInput(composed, entityFilesGetId, {
         entity_type: 'leads',
         entity_id: 1,
         page: 2,
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composed, EntityFiles_get, {
+      validateOperationInput(composed, entityFilesGetId, {
         entity_type: 'leads',
         entity_id: 1,
         filter: { unsupported: true },
@@ -162,7 +164,7 @@ describe('entity file-link read definitions', () => {
   });
 
   it('rejects catalogs at runtime even when a composed schema is widened', () => {
-    const operation = composed.operations[EntityFiles_get]!;
+    const operation = composed.operations[entityFilesGetId]!;
     const widenedOperation = {
       ...operation,
       request: {
@@ -180,7 +182,7 @@ describe('entity file-link read definitions', () => {
     } as typeof operation;
     expect(() =>
       compileEntityFilesReadRequest(
-        EntityFiles_get,
+        entityFilesGetId,
         { entity_type: 'catalogs:1001', entity_id: 42 },
         '12345',
         new AbortController().signal,
@@ -192,18 +194,18 @@ describe('entity file-link read definitions', () => {
   it('compiles CRM paths, only the documented query parameters, and safe retries', () => {
     const signal = new AbortController().signal;
     const list = compileEntityFilesReadRequest(
-      EntityFiles_get,
+      entityFilesGetId,
       { entity_type: 'leads', entity_id: 123, limit: 50, before_id: 900 },
       '12345',
       signal,
-      composed.operations[EntityFiles_get],
+      composed.operations[entityFilesGetId],
     );
     expect(list).toMatchObject({
       accountId: '12345',
       method: 'GET',
       path: '/api/v4/leads/123/files',
       effect: 'read',
-      operationId: EntityFiles_get,
+      operationId: entityFilesGetId,
       headers: { accept: 'application/hal+json' },
     });
     expect((list.query as URLSearchParams).toString()).toBe('limit=50&before_id=900');
@@ -217,49 +219,49 @@ describe('entity file-link read definitions', () => {
   });
 
   it('models file links as file_uuid records with bounded additive unknown fields', () => {
-    expect(entityFilesReadResponseValidators[EntityFiles_get]!(collection).success).toBe(true);
+    expect(entityFilesReadResponseValidators[entityFilesGetId]!(collection).success).toBe(true);
     expect(validateJsonValue(collection, entityFilesGetResponseSchema).success).toBe(true);
     expect(
-      entityFilesReadResponseValidators[EntityFiles_get]!({
+      entityFilesReadResponseValidators[entityFilesGetId]!({
         _links: {},
         _embedded: { files: [{ file_uuid: 'file-one' }] },
       }).success,
     ).toBe(false);
     expect(
-      entityFilesReadResponseValidators[EntityFiles_get]!({
+      entityFilesReadResponseValidators[entityFilesGetId]!({
         _embedded: { files: [{ version_uuid: 'version-only' }] },
       }).success,
     ).toBe(false);
     expect(
-      entityFilesReadResponseValidators[EntityFiles_get]!({
+      entityFilesReadResponseValidators[entityFilesGetId]!({
         _embedded: { files: [{ file_uuid: 'file-one', id: 987654 }] },
         _links: {},
         unknown_top_level: { retained: true },
       }).success,
     ).toBe(true);
     expect(
-      entityFilesReadResponseValidators[EntityFiles_get]!({
+      entityFilesReadResponseValidators[entityFilesGetId]!({
         _embedded: { files: [{ file_uuid: 'file-one', id: 987654 }] },
         _links: {},
         unknown_top_level: { a: { b: { c: { d: true } } } },
       }).success,
     ).toBe(true);
     expect(
-      entityFilesReadResponseValidators[EntityFiles_get]!({
+      entityFilesReadResponseValidators[entityFilesGetId]!({
         _embedded: { files: [{ file_uuid: 'file-one', id: 987654 }] },
         _links: {},
         unknown_top_level: { a: { b: { c: { d: { e: true } } } } },
       }).success,
     ).toBe(false);
     expect(
-      entityFilesReadResponseValidators[EntityFiles_get]!({
+      entityFilesReadResponseValidators[entityFilesGetId]!({
         _embedded: { files: [{ file_uuid: 'file-one', id: 987654 }] },
         _links: {},
         unknown_top_level: { value: 'x'.repeat(ENTITY_FILES_OPAQUE_MAX_STRING_LENGTH + 1) },
       }).success,
     ).toBe(false);
     expect(
-      entityFilesReadResponseValidators[EntityFiles_get]!({
+      entityFilesReadResponseValidators[entityFilesGetId]!({
         _embedded: { files: [{ file_uuid: 'file-one', id: 987654 }] },
         _links: {},
         unknown_top_level: {
@@ -271,43 +273,45 @@ describe('entity file-link read definitions', () => {
   });
 
   it('enforces exact documented statuses and media types', () => {
-    expect(parseEntityFilesReadResponse(EntityFiles_get, response(collection))).toMatchObject({
+    expect(parseEntityFilesReadResponse(entityFilesGetId, response(collection))).toMatchObject({
       outcome: 'success',
       value: collection,
     });
     expect(
-      parseEntityFilesReadResponse(EntityFiles_get, response(undefined, 204, '')),
+      parseEntityFilesReadResponse(entityFilesGetId, response(undefined, 204, '')),
     ).toMatchObject({
       outcome: 'success',
       value: [],
     });
     expect(
-      parseEntityFilesReadResponse(EntityFiles_get, response(undefined, 200, '')),
+      parseEntityFilesReadResponse(entityFilesGetId, response(undefined, 200, '')),
     ).toMatchObject({
       outcome: 'error',
       error: { code: 'UPSTREAM_FAILURE', details: { reason: 'response-body-empty' } },
     });
-    expect(parseEntityFilesReadResponse(EntityFiles_get, response(collection, 204))).toMatchObject({
-      outcome: 'error',
-      error: { code: 'UPSTREAM_FAILURE', details: { reason: 'response-body-nonempty' } },
-    });
+    expect(parseEntityFilesReadResponse(entityFilesGetId, response(collection, 204))).toMatchObject(
+      {
+        outcome: 'error',
+        error: { code: 'UPSTREAM_FAILURE', details: { reason: 'response-body-nonempty' } },
+      },
+    );
     for (const status of [201, 202]) {
       expect(
-        parseEntityFilesReadResponse(EntityFiles_get, response(collection, status)),
+        parseEntityFilesReadResponse(entityFilesGetId, response(collection, status)),
       ).toMatchObject({
         outcome: 'error',
         error: { code: 'UPSTREAM_FAILURE', status, details: { reason: 'response-status-invalid' } },
       });
     }
     expect(
-      parseEntityFilesReadResponse(EntityFiles_get, response(collection, 200, 'text/plain')),
+      parseEntityFilesReadResponse(entityFilesGetId, response(collection, 200, 'text/plain')),
     ).toMatchObject({
       outcome: 'error',
       error: { code: 'UPSTREAM_FAILURE', details: { reason: 'response-media-type-invalid' } },
     });
     expect(
       parseEntityFilesReadResponse(
-        EntityFiles_get,
+        entityFilesGetId,
         response(collection, 400, 'application/problem+json'),
       ),
     ).toMatchObject({
@@ -316,7 +320,7 @@ describe('entity file-link read definitions', () => {
     });
     expect(
       parseEntityFilesReadResponse(
-        EntityFiles_get,
+        entityFilesGetId,
         response(collection, 408, 'application/problem+json'),
       ),
     ).toMatchObject({
@@ -325,7 +329,7 @@ describe('entity file-link read definitions', () => {
     });
     expect(
       parseEntityFilesReadResponse(
-        EntityFiles_get,
+        entityFilesGetId,
         response(collection, 429, 'application/problem+json'),
       ),
     ).toMatchObject({
@@ -334,7 +338,7 @@ describe('entity file-link read definitions', () => {
     });
     expect(
       parseEntityFilesReadResponse(
-        EntityFiles_get,
+        entityFilesGetId,
         response(collection, 402, 'application/problem+json'),
       ),
     ).toMatchObject({
@@ -342,7 +346,7 @@ describe('entity file-link read definitions', () => {
       error: { code: 'FEATURE_UNAVAILABLE', status: 402 },
     });
     expect(
-      parseEntityFilesReadResponse(EntityFiles_get, response(collection, 404, 'application/json')),
+      parseEntityFilesReadResponse(entityFilesGetId, response(collection, 404, 'application/json')),
     ).toMatchObject({
       outcome: 'error',
       error: {

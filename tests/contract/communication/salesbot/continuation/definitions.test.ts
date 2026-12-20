@@ -4,7 +4,7 @@ import { generatedRegistry } from '../../../../../src/registry/generated/registr
 import { normalizeOverlay } from '../../../../../src/registry/overlay.js';
 import { validateOperationInput } from '../../../../../src/registry/build.js';
 import {
-  WidgetBotContinue_continue,
+  widgetBotContinueId,
   composeWidgetBotContinue,
   normalizeWidgetBotContinueOverlay,
   widgetBotContinueBodySchema,
@@ -31,15 +31,13 @@ function input(body: unknown = { data: { answer: 'ok' } }) {
 }
 
 describe('widget bot continuation definitions', () => {
-  it('owns only the newer continuation route and keeps deferred Salesbot_run out of the module', () => {
-    expect(Object.keys(widgetBotContinueOperationDefinitions)).toEqual([
-      WidgetBotContinue_continue,
-    ]);
+  it('owns only the newer continuation route', () => {
+    expect(Object.keys(widgetBotContinueOperationDefinitions)).toEqual([widgetBotContinueId]);
     expect(normalizeWidgetBotContinueOverlay()).toEqual(
       normalizeOverlay(overlay, 't20b-widget-bot-continuation'),
     );
     expect(widgetBotContinueOverlayProjection).toEqual(overlay);
-    expect(composition.registry.operations[WidgetBotContinue_continue]?.metadata).toMatchObject({
+    expect(composition.registry.operations[widgetBotContinueId]?.metadata).toMatchObject({
       family: 'salesbot',
       availability: 'documented',
       implementation: 'custom-workflow',
@@ -56,41 +54,39 @@ describe('widget bot continuation definitions', () => {
   });
 
   it('bounds continuation IDs and data, rejects server-side handlers, and validates EmptyResponse', () => {
-    expect(
-      validateOperationInput(composition.registry, WidgetBotContinue_continue, input()).success,
-    ).toBe(true);
+    expect(validateOperationInput(composition.registry, widgetBotContinueId, input()).success).toBe(
+      true,
+    );
     expect(
       validateOperationInput(
         composition.registry,
-        WidgetBotContinue_continue,
+        widgetBotContinueId,
         input({ execute_handlers: [{ handler: 'unsafe', params: {} }] }),
       ).success,
     ).toBe(false);
     expect(
       validateOperationInput(
         composition.registry,
-        WidgetBotContinue_continue,
+        widgetBotContinueId,
         input({ data: { values: Array.from({ length: 251 }, () => 'x') } }),
       ).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composition.registry, WidgetBotContinue_continue, {
+      validateOperationInput(composition.registry, widgetBotContinueId, {
         ...input(),
         bot_type: 'unknown',
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composition.registry, WidgetBotContinue_continue, {
+      validateOperationInput(composition.registry, widgetBotContinueId, {
         ...input(),
         bot_id: 0,
       }).success,
     ).toBe(false);
-    expect(widgetBotContinueResponseValidators[WidgetBotContinue_continue]?.({}).success).toBe(
-      true,
+    expect(widgetBotContinueResponseValidators[widgetBotContinueId]?.({}).success).toBe(true);
+    expect(widgetBotContinueResponseValidators[widgetBotContinueId]?.({ _links: [] }).success).toBe(
+      false,
     );
-    expect(
-      widgetBotContinueResponseValidators[WidgetBotContinue_continue]?.({ _links: [] }).success,
-    ).toBe(false);
     expect(widgetBotContinueBodySchema).toMatchObject({ type: 'object', maxProperties: 1 });
   });
 });

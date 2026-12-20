@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { operationIdentityFromId } from '../../../../../src/contracts/operation.js';
 import {
-  EntityFiles_add,
-  EntityFiles_delete,
-  ENTITY_FILES_WRITE_BATCH_MAX,
+  entityFilesAddId,
+  entityFilesDeleteId,
+  ENTITY_FILES_COLLECTION_MAX,
   composeEntityFilesWriteRegistry,
   compileEntityFilesWriteRequest,
   entityFilesEntityIdSchema,
@@ -70,8 +70,8 @@ const correlation = { fileUuids: ['file-one', 'file-two'] };
 describe('entity file-link write definitions', () => {
   it('owns exactly the pinned PUT and DELETE operations and switches to CRM routing', () => {
     expect(Object.keys(entityFilesWriteOperationDefinitions)).toEqual([
-      EntityFiles_add,
-      EntityFiles_delete,
+      entityFilesAddId,
+      entityFilesDeleteId,
     ]);
     expect(normalizeEntityFilesWriteOverlay(overlay).operations).toEqual(
       normalizeEntityFilesWriteOverlay().operations,
@@ -94,7 +94,7 @@ describe('entity file-link write definitions', () => {
         path: '/api/v4/{entity_type}/{entity_id}/files',
       },
     ]);
-    expect(composed.operations[EntityFiles_add]).toMatchObject({
+    expect(composed.operations[entityFilesAddId]).toMatchObject({
       dispatchable: true,
       metadata: {
         implementation: 'custom-workflow',
@@ -112,7 +112,7 @@ describe('entity file-link write definitions', () => {
       },
       routing: { serviceOrigin: 'account-subdomain', credentialAudience: 'crm-service' },
     });
-    expect(composed.operations[EntityFiles_delete]).toMatchObject({
+    expect(composed.operations[entityFilesDeleteId]).toMatchObject({
       metadata: {
         auth: { serviceOrigin: 'account-subdomain', credentialAudience: 'crm-service' },
         risk: {
@@ -129,43 +129,43 @@ describe('entity file-link write definitions', () => {
 
   it('accepts only bounded file_uuid arrays for the four documented entity kinds', () => {
     const valid = { entity_type: 'leads', entity_id: 123, body: [{ file_uuid: 'file-one' }] };
-    expect(validateOperationInput(composed, EntityFiles_add, valid).success).toBe(true);
-    expect(validateOperationInput(composed, EntityFiles_delete, valid).success).toBe(true);
+    expect(validateOperationInput(composed, entityFilesAddId, valid).success).toBe(true);
+    expect(validateOperationInput(composed, entityFilesDeleteId, valid).success).toBe(true);
     expect(
-      validateOperationInput(composed, EntityFiles_add, {
+      validateOperationInput(composed, entityFilesAddId, {
         entity_type: 'catalogs:1001',
         entity_id: 123,
         body: [{ file_uuid: 'file-one' }],
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composed, EntityFiles_add, {
+      validateOperationInput(composed, entityFilesAddId, {
         entity_type: 'leads',
         entity_id: 123,
         body: [{ file_uuid: 'file-one', version_uuid: 'version-one' }],
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composed, EntityFiles_add, {
+      validateOperationInput(composed, entityFilesAddId, {
         entity_type: 'leads',
         entity_id: 123,
         body: [],
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composed, EntityFiles_add, {
+      validateOperationInput(composed, entityFilesAddId, {
         entity_type: 'leads',
         entity_id: 123,
-        body: Array.from({ length: ENTITY_FILES_WRITE_BATCH_MAX + 1 }, () => ({
+        body: Array.from({ length: ENTITY_FILES_COLLECTION_MAX + 1 }, () => ({
           file_uuid: 'file-one',
         })),
       }).success,
     ).toBe(false);
-    expect(entityFilesWriteArgumentSchemas[EntityFiles_add]).toBeDefined();
+    expect(entityFilesWriteArgumentSchemas[entityFilesAddId]).toBeDefined();
   });
 
   it('rejects catalogs at runtime even when a composed schema is widened', () => {
-    const operation = composed.operations[EntityFiles_add]!;
+    const operation = composed.operations[entityFilesAddId]!;
     const widenedOperation = {
       ...operation,
       request: {
@@ -193,7 +193,7 @@ describe('entity file-link write definitions', () => {
     } as typeof operation;
     expect(() =>
       compileEntityFilesWriteRequest(
-        EntityFiles_add,
+        entityFilesAddId,
         { entity_type: 'catalogs:1001', entity_id: 42, body: [{ file_uuid: 'file-one' }] },
         '12345',
         new AbortController().signal,
@@ -205,7 +205,7 @@ describe('entity file-link write definitions', () => {
   it('compiles exact CRM paths, UUID-only bodies, and no retry policy', () => {
     const signal = new AbortController().signal;
     const add = compileEntityFilesWriteRequest(
-      EntityFiles_add,
+      entityFilesAddId,
       {
         entity_type: 'leads',
         entity_id: 123,
@@ -213,25 +213,25 @@ describe('entity file-link write definitions', () => {
       },
       '12345',
       signal,
-      composed.operations[EntityFiles_add],
+      composed.operations[entityFilesAddId],
     );
     expect(add).toMatchObject({
       accountId: '12345',
       method: 'PUT',
       path: '/api/v4/leads/123/files',
       effect: 'link-or-replace',
-      operationId: EntityFiles_add,
+      operationId: entityFilesAddId,
       headers: { accept: 'application/hal+json', 'content-type': 'application/json' },
       body: '[{"file_uuid":"file-one"},{"file_uuid":"file-two"}]',
     });
     expect(add.retryPolicy).toBeUndefined();
 
     const remove = compileEntityFilesWriteRequest(
-      EntityFiles_delete,
+      entityFilesDeleteId,
       { entity_type: 'leads', entity_id: 123, body: [{ file_uuid: 'file-one' }] },
       '12345',
       signal,
-      composed.operations[EntityFiles_delete],
+      composed.operations[entityFilesDeleteId],
     );
     expect(remove).toMatchObject({
       method: 'DELETE',
@@ -243,7 +243,7 @@ describe('entity file-link write definitions', () => {
     expect(remove.retryPolicy).toBeUndefined();
     expect(() =>
       compileEntityFilesWriteRequest(
-        EntityFiles_add,
+        entityFilesAddId,
         {
           entity_type: 'leads',
           entity_id: 123,
@@ -256,17 +256,19 @@ describe('entity file-link write definitions', () => {
   });
 
   it('requires exact 202 empty write responses and reconciles every dispatched failure', () => {
-    expect(entityFilesWriteResponseValidators[EntityFiles_add]!(undefined).success).toBe(true);
-    expect(entityFilesWriteResponseValidators[EntityFiles_delete]!(undefined).success).toBe(true);
-    expect(parseEntityFilesWriteResponse(EntityFiles_add, response(undefined, 202))).toMatchObject({
-      outcome: 'success',
-    });
+    expect(entityFilesWriteResponseValidators[entityFilesAddId]!(undefined).success).toBe(true);
+    expect(entityFilesWriteResponseValidators[entityFilesDeleteId]!(undefined).success).toBe(true);
+    expect(parseEntityFilesWriteResponse(entityFilesAddId, response(undefined, 202))).toMatchObject(
+      {
+        outcome: 'success',
+      },
+    );
     expect(
-      parseEntityFilesWriteResponse(EntityFiles_delete, response(undefined, 202)),
+      parseEntityFilesWriteResponse(entityFilesDeleteId, response(undefined, 202)),
     ).toMatchObject({ outcome: 'success' });
     for (const contentType of ['', 'application/json']) {
       expect(
-        parseEntityFilesWriteResponse(EntityFiles_add, response(undefined, 202, contentType)),
+        parseEntityFilesWriteResponse(entityFilesAddId, response(undefined, 202, contentType)),
       ).toMatchObject({
         outcome: 'error',
         error: {
@@ -277,7 +279,7 @@ describe('entity file-link write definitions', () => {
       });
     }
     expect(
-      parseEntityFilesWriteResponse(EntityFiles_add, response(links, 202), correlation),
+      parseEntityFilesWriteResponse(entityFilesAddId, response(links, 202), correlation),
     ).toMatchObject({
       outcome: 'error',
       error: {
@@ -288,7 +290,7 @@ describe('entity file-link write definitions', () => {
     });
     for (const status of [200, 201, 204, 408, 500, 503]) {
       expect(
-        parseEntityFilesWriteResponse(EntityFiles_add, response(undefined, status, '')),
+        parseEntityFilesWriteResponse(entityFilesAddId, response(undefined, status, '')),
       ).toMatchObject({
         outcome: 'error',
         error: {
@@ -300,7 +302,7 @@ describe('entity file-link write definitions', () => {
     }
     expect(
       parseEntityFilesWriteResponse(
-        EntityFiles_add,
+        entityFilesAddId,
         response({ error: 'forbidden' }, 403, 'application/problem+json'),
         correlation,
       ),
@@ -309,7 +311,7 @@ describe('entity file-link write definitions', () => {
       error: { code: 'UNKNOWN_OUTCOME', retryability: 'after-reconciliation', status: 403 },
     });
     expect(
-      parseEntityFilesWriteResponse(EntityFiles_add, response(undefined, 202, 'application/json')),
+      parseEntityFilesWriteResponse(entityFilesAddId, response(undefined, 202, 'application/json')),
     ).toMatchObject({
       outcome: 'error',
       error: { code: 'UNKNOWN_OUTCOME', retryability: 'after-reconciliation' },
@@ -317,10 +319,10 @@ describe('entity file-link write definitions', () => {
   });
 
   it('does not expose undocumented write response collections', () => {
-    expect(entityFilesWriteResponseValidators[EntityFiles_add]!(undefined).success).toBe(true);
-    expect(entityFilesWriteResponseValidators[EntityFiles_add]!(links).success).toBe(false);
+    expect(entityFilesWriteResponseValidators[entityFilesAddId]!(undefined).success).toBe(true);
+    expect(entityFilesWriteResponseValidators[entityFilesAddId]!(links).success).toBe(false);
     expect(
-      parseEntityFilesWriteResponse(EntityFiles_add, response(links, 202), correlation),
+      parseEntityFilesWriteResponse(entityFilesAddId, response(links, 202), correlation),
     ).toMatchObject({
       outcome: 'error',
       error: { details: { reason: 'response-body-nonempty' } },
@@ -329,10 +331,10 @@ describe('entity file-link write definitions', () => {
 
   it('treats DELETE as unlink-only and requires the documented empty 202 response', () => {
     expect(
-      parseEntityFilesWriteResponse(EntityFiles_delete, response(undefined, 202), correlation),
+      parseEntityFilesWriteResponse(entityFilesDeleteId, response(undefined, 202), correlation),
     ).toMatchObject({ outcome: 'success' });
     expect(
-      parseEntityFilesWriteResponse(EntityFiles_delete, response(undefined, 204, ''), correlation),
+      parseEntityFilesWriteResponse(entityFilesDeleteId, response(undefined, 204, ''), correlation),
     ).toMatchObject({
       outcome: 'error',
       error: { code: 'UNKNOWN_OUTCOME', retryability: 'after-reconciliation' },
@@ -341,21 +343,21 @@ describe('entity file-link write definitions', () => {
 
   it('extracts only trusted file_uuid mutation fields for policy authorization', () => {
     expect(
-      entityFilesWriteMutationFieldExtractors[EntityFiles_add]?.(
+      entityFilesWriteMutationFieldExtractors[entityFilesAddId]?.(
         { entity_type: 'leads', entity_id: 123, body: [{ file_uuid: 'file-one' }] },
-        composed.operations[EntityFiles_add]!,
+        composed.operations[entityFilesAddId]!,
       ),
     ).toEqual(['/body/file_uuid']);
     expect(
-      entityFilesWriteMutationFieldExtractors[EntityFiles_delete]?.(
+      entityFilesWriteMutationFieldExtractors[entityFilesDeleteId]?.(
         { entity_type: 'leads', entity_id: 123, body: [{ file_uuid: 'file-one' }] },
-        composed.operations[EntityFiles_delete]!,
+        composed.operations[entityFilesDeleteId]!,
       ),
     ).toEqual(['/body/file_uuid']);
     expect(() =>
-      entityFilesWriteMutationFieldExtractors[EntityFiles_add]?.(
+      entityFilesWriteMutationFieldExtractors[entityFilesAddId]?.(
         { body: [{ file_uuid: 'file-one', id: 1 }] },
-        composed.operations[EntityFiles_add]!,
+        composed.operations[entityFilesAddId]!,
       ),
     ).toThrow(/untrusted/u);
   });

@@ -17,7 +17,7 @@ Set `AMOCLI_READONLY_CONFIG` to an **absolute path outside the repository**. The
 ]
 ```
 
-`name` is a local alias only; binding checks use the numeric account ID and amoCRM subdomain returned by the account API. The subdomain resolves to `https://<subdomain>.amocrm.ru`. Each token file must likewise be an absolute path outside the repository, a current-user-owned regular file with no group/world permissions, containing only the token. Do not commit the config or token files. Multiple accounts run in array order; each subdomain must be unique.
+`name` is a local alias only; binding checks use the numeric account ID and amoCRM subdomain returned by the account API. The subdomain resolves to `https://<subdomain>.amocrm.ru`. Each token file must be an absolute path outside the repository, a regular file owned by the current user with permissions exactly `0600`, containing only the token and at most 8 KiB. Do not commit the config or token files. Multiple accounts run in array order; each subdomain must be unique.
 
 ```sh
 AMOCLI_READONLY_CONFIG=/absolute/private/config.json pnpm smoke:live:readonly

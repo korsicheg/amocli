@@ -2,7 +2,6 @@ import { canonicalOperationId, type OperationId } from '../../../contracts/opera
 import type { JsonSchema } from '../../../registry/types.js';
 
 export const CUSTOMER_BONUS_POINTS_PATH = '/api/v4/customers/{customer_id}/bonus_points' as const;
-export const CUSTOMER_BONUS_POINTS_CHANGE_PATH = CUSTOMER_BONUS_POINTS_PATH;
 
 const MAX_SAFE_ID = Number.MAX_SAFE_INTEGER;
 
@@ -33,13 +32,6 @@ export const customerBonusPointsRedeemSchema = redeemSchema;
 export const customerBonusPointsBodySchema: JsonSchema = {
   oneOf: [earnSchema, redeemSchema],
 };
-export const customerBonusPointsRequestBodySchema = customerBonusPointsBodySchema;
-export const customerBonusPointsChangeAmountSchema = customerBonusPointsAmountSchema;
-export const customerBonusPointsChangeBodySchema = customerBonusPointsBodySchema;
-export const customerBonusPointsChangeRequestBodySchema = customerBonusPointsBodySchema;
-export const bonusPointsAmountSchema = customerBonusPointsAmountSchema;
-export const bonusPointsBodySchema = customerBonusPointsBodySchema;
-export const bonusPointsRequestBodySchema = customerBonusPointsBodySchema;
 
 export const customerBonusPointsChangeId = canonicalOperationId({
   product: 'amocrm',
@@ -47,19 +39,10 @@ export const customerBonusPointsChangeId = canonicalOperationId({
   method: 'POST',
   path: CUSTOMER_BONUS_POINTS_PATH,
 });
-export const customerBonusPointsChangeOperationId = customerBonusPointsChangeId;
-export const customerBonusPointsOperationId = customerBonusPointsChangeId;
-export const customerBonusPointsId = customerBonusPointsChangeId;
-export const customerBonusPointsChange = customerBonusPointsChangeId;
-export const bonusPointsChangeId = customerBonusPointsChangeId;
-export const bonusPointsChangeOperationId = customerBonusPointsChangeId;
-export const CustomerBonusPoints_change = customerBonusPointsChangeId;
 
 export const customerBonusPointsOperationIds = Object.freeze({
   CustomerBonusPoints_change: customerBonusPointsChangeId,
 });
-export const customerBonusPointsChangeOperationIds = customerBonusPointsOperationIds;
-export const bonusPointsOperationIds = customerBonusPointsOperationIds;
 
 export type CustomerBonusPointsOverlayOperation = {
   readonly id: OperationId;
@@ -76,8 +59,6 @@ export const customerBonusPointsOverlayOperations: Readonly<
     requestBodySchema: customerBonusPointsBodySchema,
   },
 });
-export const customerBonusPointsChangeOverlayOperations = customerBonusPointsOverlayOperations;
-export const bonusPointsOverlayOperations = customerBonusPointsOverlayOperations;
 
 export const customerBonusPointsOverlayProjection = {
   schema_version: 1,
@@ -140,12 +121,8 @@ export const customerBonusPointsOverlayProjection = {
   },
 } as const;
 
-export const customerBonusPointsChangeOverlayProjection = customerBonusPointsOverlayProjection;
-export const bonusPointsOverlayProjection = customerBonusPointsOverlayProjection;
 export const customerBonusPointsOverlay = Object.freeze({
   schemaVersion: 1 as const,
   source: 'specs/overlays/customers/bonus-points/operations.json',
   operations: customerBonusPointsOverlayOperations,
 });
-export const customerBonusPointsChangeOverlay = customerBonusPointsOverlay;
-export const bonusPointsOverlay = customerBonusPointsOverlay;

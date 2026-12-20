@@ -40,12 +40,8 @@ import { validateJsonValue } from '../../../../registry/validator.js';
 import { SafeHttpTransport } from '../../../../transport/client.js';
 import type { BoundedHttpResponse, TransportRequest } from '../../../../transport/client.js';
 import {
-  ENTITY_FILES_WRITE_BATCH_MAX,
+  ENTITY_FILES_COLLECTION_MAX,
   ENTITY_FILES_WRITE_PATH,
-  EntityFile_add,
-  EntityFile_delete,
-  EntityFiles_add,
-  EntityFiles_delete,
   entityFilesAddId,
   entityFilesAddResponseSchema,
   entityFilesDeleteId,
@@ -84,7 +80,6 @@ export type EntityFilesWriteOperationDefinition = {
   };
   readonly response: RegistryResponseProjection;
 };
-export type EntityFileWriteOperationDefinition = EntityFilesWriteOperationDefinition;
 
 function jsonBody(schema: JsonSchema): RegistryRequestBody {
   return {
@@ -199,25 +194,17 @@ export function normalizeEntityFilesWriteOverlay(
 ): NormalizedOverlay {
   return normalizeOverlay(input, 't22d-entity-files-write');
 }
-export const normalizeEntityFileWriteOverlay = normalizeEntityFilesWriteOverlay;
-export const normalizeEntityFilesMutationOverlay = normalizeEntityFilesWriteOverlay;
 
 const defaultOverlay = normalizeEntityFilesWriteOverlay();
 const effectiveDefinitions = definitionsForOverlay(defaultOverlay);
 
 export const entityFilesWriteOperationDefinitions = keyed(effectiveDefinitions);
-export const entityFileWriteOperationDefinitions = entityFilesWriteOperationDefinitions;
-export const entityFilesMutationOperationDefinitions = entityFilesWriteOperationDefinitions;
-export const entityFilesOperationDefinitions = entityFilesWriteOperationDefinitions;
 
 export const entityFilesWriteArgumentSchemas = Object.freeze(
   Object.fromEntries(
     effectiveDefinitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const entityFileWriteArgumentSchemas = entityFilesWriteArgumentSchemas;
-export const entityFilesMutationArgumentSchemas = entityFilesWriteArgumentSchemas;
-export const entityFilesArgumentSchemas = entityFilesWriteArgumentSchemas;
 
 export const entityFilesWriteResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -230,9 +217,6 @@ export const entityFilesWriteResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, EntityFilesWriteResponseValidator>>;
-export const entityFileWriteResponseValidators = entityFilesWriteResponseValidators;
-export const entityFilesMutationResponseValidators = entityFilesWriteResponseValidators;
-export const entityFilesResponseValidators = entityFilesWriteResponseValidators;
 
 export function entityFilesWriteOperationDefinition(
   operationId: unknown,
@@ -245,9 +229,6 @@ export function entityFilesWriteOperationDefinition(
   }
   return { ...definition, id: parsed.data };
 }
-export const entityFileWriteOperationDefinition = entityFilesWriteOperationDefinition;
-export const entityFilesMutationOperationDefinition = entityFilesWriteOperationDefinition;
-export const entityFilesOperationDefinition = entityFilesWriteOperationDefinition;
 
 const addRisk = Object.freeze({
   effect: 'link-or-replace' as const,
@@ -329,8 +310,6 @@ export function composeEntityFilesWriteOperation(
     },
   };
 }
-export const composeEntityFileWriteOperation = composeEntityFilesWriteOperation;
-export const composeEntityFilesMutationOperation = composeEntityFilesWriteOperation;
 
 export function composeEntityFilesWriteRegistry(
   registry: Registry,
@@ -347,9 +326,6 @@ export function composeEntityFilesWriteRegistry(
   }
   return { ...registry, operations };
 }
-export const composeEntityFileWriteRegistry = composeEntityFilesWriteRegistry;
-export const composeEntityFilesMutationRegistry = composeEntityFilesWriteRegistry;
-export const composeEntityFilesRegistry = composeEntityFilesWriteRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -406,10 +382,6 @@ export type EntityFilesWriteResponseCorrelation = {
   readonly entityType?: string;
   readonly entityId?: number;
 };
-export type EntityFilesResponseCorrelation = EntityFilesWriteResponseCorrelation;
-export type EntityFileWriteResponseCorrelation = EntityFilesWriteResponseCorrelation;
-export type EntityFilesAddResponseCorrelation = EntityFilesWriteResponseCorrelation;
-export type EntityFilesDeleteResponseCorrelation = EntityFilesWriteResponseCorrelation;
 
 function normalizeWriteArguments(
   inputSchema: JsonSchema,
@@ -423,7 +395,7 @@ function normalizeWriteArguments(
   const entityId = assertEntityId(args['entity_id'], 'entity_id');
   entityTypePath(entityType);
   const body = args['body'];
-  if (!Array.isArray(body) || body.length === 0 || body.length > ENTITY_FILES_WRITE_BATCH_MAX) {
+  if (!Array.isArray(body) || body.length === 0 || body.length > ENTITY_FILES_COLLECTION_MAX) {
     throw new ExecutorValidationError('entity-files write body must be a bounded non-empty array');
   }
   const fileUuids: string[] = [];
@@ -502,9 +474,6 @@ export function compileEntityFilesWriteRequest(
     body,
   };
 }
-export const compileEntityFileWriteRequest = compileEntityFilesWriteRequest;
-export const compileEntityFilesMutationRequest = compileEntityFilesWriteRequest;
-export const compileEntityFilesRequest = compileEntityFilesWriteRequest;
 
 export function compileEntityFilesAddRequest(
   argumentsValue: unknown,
@@ -534,8 +503,6 @@ export function compileEntityFilesDeleteRequest(
     composedOperation,
   );
 }
-export const compileEntityFileAddRequest = compileEntityFilesAddRequest;
-export const compileEntityFileDeleteRequest = compileEntityFilesDeleteRequest;
 
 function mediaType(response: BoundedHttpResponse): string {
   return response.headers.get('content-type')?.toLowerCase().split(';', 1)[0]?.trim() ?? '';
@@ -643,9 +610,6 @@ export function parseEntityFilesWriteResponse(
   }
   return successResult(definition.id);
 }
-export const parseEntityFileWriteResponse = parseEntityFilesWriteResponse;
-export const parseEntityFilesMutationResponse = parseEntityFilesWriteResponse;
-export const parseEntityFilesResponse = parseEntityFilesWriteResponse;
 
 export function parseEntityFilesAddResponse(
   response: BoundedHttpResponse,
@@ -659,8 +623,6 @@ export function parseEntityFilesDeleteResponse(
 ): ResultEnvelope {
   return parseEntityFilesWriteResponse(entityFilesDeleteId, response, correlation);
 }
-export const parseEntityFileAddResponse = parseEntityFilesAddResponse;
-export const parseEntityFileDeleteResponse = parseEntityFilesDeleteResponse;
 
 function mutationTransportFailure(error: unknown): NormalizedError {
   const rawStatus =
@@ -790,8 +752,6 @@ export function createEntityFilesWriteWorkflowHandlers(
   }
   return Object.freeze(handlers);
 }
-export const createEntityFileWriteWorkflowHandlers = createEntityFilesWriteWorkflowHandlers;
-export const createEntityFilesMutationWorkflowHandlers = createEntityFilesWriteWorkflowHandlers;
 
 function extractEntityFilesWriteMutationFieldPaths(
   argumentsValue: unknown,
@@ -818,8 +778,6 @@ export const entityFilesWriteMutationFieldExtractors: Readonly<
   [entityFilesAddId]: extractEntityFilesWriteMutationFieldPaths,
   [entityFilesDeleteId]: extractEntityFilesWriteMutationFieldPaths,
 });
-export const entityFileWriteMutationFieldExtractors = entityFilesWriteMutationFieldExtractors;
-export const entityFilesMutationFieldExtractors = entityFilesWriteMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors =
   entityFilesWriteMutationFieldExtractors;
 
@@ -828,7 +786,6 @@ export type EntityFilesWriteComposition = {
   readonly customWorkflowHandlers: EntityFilesWriteWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type EntityFileWriteComposition = EntityFilesWriteComposition;
 
 export function composeEntityFilesWrite(
   registry: Registry,
@@ -849,17 +806,9 @@ export function composeEntityFilesWrite(
     mutationFieldExtractors: entityFilesWriteMutationFieldExtractors,
   });
 }
-export const composeEntityFileWrite = composeEntityFilesWrite;
-export const composeEntityFilesMutation = composeEntityFilesWrite;
-export const composeEntityFilesWriteOperations = composeEntityFilesWrite;
 export const entityFilesWriteNormalizedOverlay = defaultOverlay;
 
 export {
-  ENTITY_FILES_WRITE_BATCH_MAX,
-  EntityFile_add,
-  EntityFile_delete,
-  EntityFiles_add,
-  EntityFiles_delete,
   entityFilesAddId,
   entityFilesDeleteId,
   entityFilesWriteBodySchema,

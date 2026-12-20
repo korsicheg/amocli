@@ -36,9 +36,6 @@ export async function appendAuditEvent(
   throw new AuditValidationError('audit sink is invalid');
 }
 
-export const emitAuditEvent = appendAuditEvent;
-export const writeAuditEvent = appendAuditEvent;
-
 export function auditEventMetadata(event: AuditMetadata): AuditMetadata {
   return sanitizeAuditMetadata(event);
 }

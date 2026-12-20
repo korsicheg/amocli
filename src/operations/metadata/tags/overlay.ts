@@ -146,16 +146,10 @@ export const tagsCreateId = canonicalOperationId({
   path: TAGS_PATH,
 });
 
-export const Tags_list = tagsListId;
-export const Tags_create = tagsCreateId;
-export const tagListId = tagsListId;
-export const tagCreateId = tagsCreateId;
-
 export const tagsOperationIds = Object.freeze({
   Tags_list: tagsListId,
   Tags_create: tagsCreateId,
 });
-export const tagOperationIds = tagsOperationIds;
 
 export type TagsOverlayOperation = {
   readonly id: OperationId;
@@ -199,7 +193,3 @@ export const tagsOverlayProjection = Object.freeze({
     },
   },
 });
-
-export const tagOverlayProjection = tagsOverlayProjection;
-export const tagsOverlay = tagsOverlayProjection;
-export const tagOverlay = tagsOverlayProjection;

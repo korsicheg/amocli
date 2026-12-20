@@ -11,13 +11,13 @@ import { normalizeOverlay } from '../../../../../src/registry/overlay.js';
 import { validateRegistry } from '../../../../../src/registry/validate.js';
 import type { BoundedHttpResponse } from '../../../../../src/transport/client.js';
 import {
-  EntityNotes_pin,
-  EntityNotes_unpin,
+  entityNotesPinId,
+  entityNotesUnpinId,
   NOTE_PIN_ACTION_FIELD_PATH,
   composeNotePinActions,
   compileNotePinActionRequest,
   createNotePinActionWorkflowHandlers,
-  entityNotesPinActionMutationFieldExtractors,
+  notePinActionMutationFieldExtractors,
   entityNotesPinActionOperationIds,
   extractNotePinActionMutationFieldPaths,
   notePinActionOperationDefinitions,
@@ -60,12 +60,12 @@ describe('note pin action definitions', () => {
     ) as unknown;
 
     expect(Object.keys(notePinActionOperationDefinitions)).toEqual([
-      EntityNotes_pin,
-      EntityNotes_unpin,
+      entityNotesPinId,
+      entityNotesUnpinId,
     ]);
     expect(entityNotesPinActionOperationIds).toEqual({
-      EntityNotes_pin,
-      EntityNotes_unpin,
+      EntityNotes_pin: entityNotesPinId,
+      EntityNotes_unpin: entityNotesUnpinId,
     });
     expect(normalizeNotePinActionsOverlay()).toEqual(
       normalizeOverlay(overlay, 't13e-notes-pin-actions'),
@@ -120,7 +120,7 @@ describe('note pin action definitions', () => {
     }
     expect(() =>
       compileNotePinActionRequest(
-        EntityNotes_pin,
+        entityNotesPinId,
         { entity_type: 'leads', id: '101' },
         '12345',
         new AbortController().signal,
@@ -130,13 +130,13 @@ describe('note pin action definitions', () => {
 
   it('compiles bodyless pin and unpin requests without retry', () => {
     const pin = compileNotePinActionRequest(
-      EntityNotes_pin,
+      entityNotesPinId,
       { entity_type: 'leads', id: 101 },
       '12345',
       new AbortController().signal,
     );
     const unpin = compileNotePinActionRequest(
-      EntityNotes_unpin,
+      entityNotesUnpinId,
       { entity_type: 'contacts', id: 202 },
       '12345',
       new AbortController().signal,
@@ -161,24 +161,24 @@ describe('note pin action definitions', () => {
   });
 
   it('extracts one action field and accepts only an empty 204 response', () => {
-    const operation = composed.operations[EntityNotes_pin];
+    const operation = composed.operations[entityNotesPinId];
     if (operation === undefined) throw new Error('pin operation is missing');
     expect(
       extractNotePinActionMutationFieldPaths({ entity_type: 'leads', id: 101 }, operation),
     ).toEqual([NOTE_PIN_ACTION_FIELD_PATH]);
     expect(
-      entityNotesPinActionMutationFieldExtractors[EntityNotes_unpin]?.(
+      notePinActionMutationFieldExtractors[entityNotesUnpinId]?.(
         { entity_type: 'leads', id: 101 },
-        composed.operations[EntityNotes_unpin]!,
+        composed.operations[entityNotesUnpinId]!,
       ),
     ).toEqual([NOTE_PIN_ACTION_FIELD_PATH]);
-    expect(notePinActionResponseValidators[EntityNotes_pin]?.({}).success).toBe(false);
+    expect(notePinActionResponseValidators[entityNotesPinId]?.({}).success).toBe(false);
 
     expect(
-      parseNotePinActionResponse(EntityNotes_unpin, transportResponse(undefined, 204)),
+      parseNotePinActionResponse(entityNotesUnpinId, transportResponse(undefined, 204)),
     ).toMatchObject({ outcome: 'success' });
     expect(
-      parseNotePinActionResponse(EntityNotes_pin, transportResponse(undefined, 200)),
+      parseNotePinActionResponse(entityNotesPinId, transportResponse(undefined, 200)),
     ).toMatchObject({
       outcome: 'error',
       error: {
@@ -187,11 +187,11 @@ describe('note pin action definitions', () => {
         details: { reason: 'response-status-invalid' },
       },
     });
-    expect(parseNotePinActionResponse(EntityNotes_pin, transportResponse({}, 200))).toMatchObject({
+    expect(parseNotePinActionResponse(entityNotesPinId, transportResponse({}, 200))).toMatchObject({
       outcome: 'error',
       error: { code: 'UPSTREAM_FAILURE', status: 200 },
     });
-    expect(parseNotePinActionResponse(EntityNotes_pin, transportResponse({}, 204))).toMatchObject({
+    expect(parseNotePinActionResponse(entityNotesPinId, transportResponse({}, 204))).toMatchObject({
       outcome: 'error',
       error: {
         code: 'UPSTREAM_FAILURE',
@@ -200,26 +200,26 @@ describe('note pin action definitions', () => {
       },
     });
     expect(
-      parseNotePinActionResponse(EntityNotes_pin, transportResponse({ error: 'bad' }, 400)),
+      parseNotePinActionResponse(entityNotesPinId, transportResponse({ error: 'bad' }, 400)),
     ).toMatchObject({ outcome: 'error', error: { code: 'VALIDATION_ERROR', status: 400 } });
     expect(
-      parseNotePinActionResponse(EntityNotes_pin, transportResponse({ error: 'auth' }, 403)),
+      parseNotePinActionResponse(entityNotesPinId, transportResponse({ error: 'auth' }, 403)),
     ).toMatchObject({ outcome: 'error', error: { code: 'AUTHENTICATION_ERROR', status: 403 } });
     expect(
-      parseNotePinActionResponse(EntityNotes_pin, transportResponse({ error: 'feature' }, 402)),
+      parseNotePinActionResponse(entityNotesPinId, transportResponse({ error: 'feature' }, 402)),
     ).toMatchObject({ outcome: 'error', error: { code: 'FEATURE_UNAVAILABLE', status: 402 } });
     expect(
-      parseNotePinActionResponse(EntityNotes_pin, transportResponse({ error: 'busy' }, 429)),
+      parseNotePinActionResponse(entityNotesPinId, transportResponse({ error: 'busy' }, 429)),
     ).toMatchObject({ outcome: 'error', error: { code: 'THROTTLED', retryability: 'never' } });
   });
 
   it('reports a returned invalid response as a dispatched known failure', async () => {
     const handler = createNotePinActionWorkflowHandlers({
       request: () => Promise.resolve(transportResponse(undefined, 200)),
-    })[EntityNotes_pin];
+    })[entityNotesPinId];
     if (handler === undefined) throw new Error('pin handler is missing');
     const output = await handler({
-      operation: composed.operations[EntityNotes_pin]!,
+      operation: composed.operations[entityNotesPinId]!,
       arguments: { entity_type: 'leads', id: 101 },
       accountId: '12345',
       signal: new AbortController().signal,
@@ -255,7 +255,7 @@ describe('note pin action definitions', () => {
     });
 
     const unconfirmed = await executor.execute({
-      operationId: EntityNotes_pin,
+      operationId: entityNotesPinId,
       arguments: { entity_type: 'leads', id: 101 },
     });
     expect(unconfirmed).toMatchObject({
@@ -274,7 +274,7 @@ describe('note pin action definitions', () => {
       createCorrelationId: () => 't13e-field-correlation',
     });
     const fieldDenied = await wrongFieldPolicy.execute({
-      operationId: EntityNotes_pin,
+      operationId: entityNotesPinId,
       confirmationProvided: true,
       arguments: { entity_type: 'leads', id: 101 },
     });
@@ -285,7 +285,7 @@ describe('note pin action definitions', () => {
     expect(dispatches).toBe(1);
 
     const unknown = await executor.execute({
-      operationId: EntityNotes_pin,
+      operationId: entityNotesPinId,
       confirmationProvided: true,
       arguments: { entity_type: 'leads', id: 101 },
     });
@@ -303,7 +303,7 @@ describe('note pin action definitions', () => {
     expect(Object.keys(handlers).sort()).toEqual(
       Object.keys(notePinActionOperationDefinitions).sort(),
     );
-    expect(Object.keys(entityNotesPinActionMutationFieldExtractors).sort()).toEqual(
+    expect(Object.keys(notePinActionMutationFieldExtractors).sort()).toEqual(
       Object.keys(notePinActionOperationDefinitions).sort(),
     );
   });

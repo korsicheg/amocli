@@ -36,13 +36,11 @@ import type {
 import { validateJsonValue } from '../../../registry/validator.js';
 import type { BoundedHttpResponse, TransportRequest } from '../../../transport/client.js';
 import {
-  DEFAULT_SOURCES_BATCH_MAX,
-  PROJECT_SOURCES_BATCH_MAX,
   SOURCES_MAX_OPAQUE_PROPERTIES,
   SOURCES_MAX_REQUEST_ID_LENGTH,
   SOURCES_MAX_TEXT_LENGTH,
   SOURCES_WRITE_BATCH_MAX,
-  sourceCreateId,
+  sourcesCreateId,
   sourcesDeleteId,
   sourcesUpdateId,
   sourcesUpdateByIdId,
@@ -58,49 +56,27 @@ import {
 } from './overlay.js';
 
 export {
-  DEFAULT_SOURCES_BATCH_MAX,
-  PROJECT_SOURCES_BATCH_MAX,
-  SOURCES_BATCH_MAX,
   SOURCES_BY_ID_PATH,
-  SOURCES_CREATE_BATCH_MAX,
-  SOURCES_DELETE_BATCH_MAX,
   SOURCES_MAX_OPAQUE_DEPTH,
   SOURCES_MAX_OPAQUE_PROPERTIES,
   SOURCES_MAX_REQUEST_ID_LENGTH,
   SOURCES_MAX_SERVICE_ITEMS,
   SOURCES_MAX_TEXT_LENGTH,
   SOURCES_PATH,
-  SOURCES_UPDATE_BATCH_MAX,
   SOURCES_WRITE_BATCH_MAX,
-  Sources_create,
-  Sources_delete,
-  Sources_deleteById,
-  Sources_update,
-  Sources_updateById,
-  sourceCreateBodySchema,
-  sourceCreateId,
   sourceCreateItemSchema,
-  sourceDeleteBodySchema,
-  sourceDeleteByIdId,
-  sourceDeleteId,
   sourceDeleteItemSchema,
   sourceUpdateByIdBodySchema,
-  sourceUpdateByIdRequestBodySchema,
-  sourceUpdateBodySchema,
-  sourceUpdateId,
   sourceUpdateItemSchema,
   sourcesCreateBodySchema,
-  sourcesCreateRequestBodySchema,
   sourcesCreateId,
   sourcesDeleteBodySchema,
   sourcesDeleteByIdId,
   sourcesDeleteId,
-  sourcesDeleteRequestBodySchema,
   sourcesUpdateBodySchema,
   sourcesUpdateByIdBodySchema,
   sourcesUpdateByIdId,
   sourcesUpdateId,
-  sourcesUpdateRequestBodySchema,
   sourcesWriteOperationIds,
   sourceWriteExternalIdSchema,
   sourceWriteNameSchema,
@@ -111,12 +87,6 @@ export {
   sourcesWriteOverlayOperations,
   sourcesWriteOverlayProjection,
   sourcesWritePositiveIdSchema,
-  sourceWriteOperationIds,
-  sourceMutationOperationIds,
-  sourcesMutationOperationIds,
-  sourcesMutationOverlayProjection,
-  sourceMutationOverlayProjection,
-  sourcesOverlayProjection,
 } from './overlay.js';
 
 const MAX_SAFE_ID = Number.MAX_SAFE_INTEGER;
@@ -125,7 +95,6 @@ const JSON_MEDIA_TYPE = 'application/json';
 const GENERATED_REQUEST_ID_PREFIX = 'amocli-t18f-';
 
 export const SOURCES_DELETE_ACTION_FIELD_PATH = '/action';
-export const SOURCE_DELETE_ACTION_FIELD_PATH = SOURCES_DELETE_ACTION_FIELD_PATH;
 
 const positiveIdSchema: JsonSchema = sourcesWritePositiveIdSchema;
 const requestIdSchema: JsonSchema = sourceWriteRequestIdSchema;
@@ -209,13 +178,6 @@ export const sourcesWriteResponseSchema = withOpaqueDefinitions(
   ),
 );
 
-export const sourceCreateResponseSchema = sourcesWriteResponseSchema;
-export const sourceUpdateResponseSchema = sourcesWriteResponseSchema;
-export const sourcesCreateResponseSchema = sourcesWriteResponseSchema;
-export const sourcesUpdateResponseSchema = sourcesWriteResponseSchema;
-export const sourceUpdateByIdResponseSchema = sourcesWriteResponseSchema;
-export const sourcesUpdateByIdResponseSchema = sourcesWriteResponseSchema;
-
 export const sourcesWriteEmptyResponseSchema = withOpaqueDefinitions(
   objectSchema(
     {
@@ -227,10 +189,6 @@ export const sourcesWriteEmptyResponseSchema = withOpaqueDefinitions(
     SOURCES_MAX_OPAQUE_PROPERTIES,
   ),
 );
-export const sourceDeleteResponseSchema = sourcesWriteEmptyResponseSchema;
-export const sourcesDeleteResponseSchema = sourcesWriteEmptyResponseSchema;
-export const sourceDeleteByIdResponseSchema = sourcesWriteEmptyResponseSchema;
-export const sourcesDeleteByIdResponseSchema = sourcesWriteEmptyResponseSchema;
 
 const collectionResponse: RegistryResponseProjection = {
   mediaType: JSON_MEDIA_TYPE,
@@ -250,14 +208,9 @@ export type SourcesWriteOperationDefinition = {
   };
   readonly response: RegistryResponseProjection;
 };
-export type SourceWriteOperationDefinition = SourcesWriteOperationDefinition;
-export type SourcesMutationOperationDefinition = SourcesWriteOperationDefinition;
 export type SourcesWriteResponseValidator = (value: unknown) => ValidationResult;
-export type SourceWriteResponseValidator = SourcesWriteResponseValidator;
 export type SourcesWriteWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type SourceWriteWorkflowHandlers = SourcesWriteWorkflowHandlers;
 export type SourcesWriteHandlerOptions = { readonly maxBatchSize?: number };
-export type SourceWriteHandlerOptions = SourcesWriteHandlerOptions;
 
 const sourceIdParameter: RegistryParameter = {
   name: 'id',
@@ -296,7 +249,7 @@ function definitionsForOverlay(
   overlay: NormalizedOverlay,
 ): readonly SourcesWriteOperationDefinition[] {
   const expected = [
-    sourceCreateId,
+    sourcesCreateId,
     sourcesUpdateId,
     sourcesUpdateByIdId,
     sourcesDeleteId,
@@ -311,7 +264,7 @@ function definitionsForOverlay(
       throw new Error(`sources-write overlay RAW_BODY projection is invalid: ${operationId}`);
     }
   }
-  const createBody = overlay.operations[sourceCreateId]?.requestBodySchema;
+  const createBody = overlay.operations[sourcesCreateId]?.requestBodySchema;
   const updateBody = overlay.operations[sourcesUpdateId]?.requestBodySchema;
   const updateByIdBody = overlay.operations[sourcesUpdateByIdId]?.requestBodySchema;
   const deleteBody = overlay.operations[sourcesDeleteId]?.requestBodySchema;
@@ -324,7 +277,7 @@ function definitionsForOverlay(
   }
   return [
     {
-      id: sourceCreateId,
+      id: sourcesCreateId,
       request: {
         parameters: [],
         body: jsonBody(createBody),
@@ -379,9 +332,6 @@ export function normalizeSourcesWriteOverlay(
   return normalized;
 }
 
-export const normalizeSourceWriteOverlay = normalizeSourcesWriteOverlay;
-export const normalizeSourcesMutationOverlay = normalizeSourcesWriteOverlay;
-
 const defaultOverlay = normalizeSourcesWriteOverlay();
 const definitions = definitionsForOverlay(defaultOverlay);
 
@@ -394,20 +344,12 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const sourcesWriteOperationDefinitions = keyed(definitions);
-export const sourcesMutationOperationDefinitions = sourcesWriteOperationDefinitions;
-export const sourceWriteOperationDefinitions = sourcesWriteOperationDefinitions;
-export const sourceMutationOperationDefinitions = sourcesWriteOperationDefinitions;
-export const sourcesOperationDefinitions = sourcesWriteOperationDefinitions;
 
 export const sourcesWriteArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const sourcesMutationArgumentSchemas = sourcesWriteArgumentSchemas;
-export const sourceWriteArgumentSchemas = sourcesWriteArgumentSchemas;
-export const sourceMutationArgumentSchemas = sourcesWriteArgumentSchemas;
-export const sourcesArgumentSchemas = sourcesWriteArgumentSchemas;
 
 export const sourcesWriteResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -417,10 +359,6 @@ export const sourcesWriteResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, SourcesWriteResponseValidator>>;
-export const sourcesMutationResponseValidators = sourcesWriteResponseValidators;
-export const sourceWriteResponseValidators = sourcesWriteResponseValidators;
-export const sourceMutationResponseValidators = sourcesWriteResponseValidators;
-export const sourcesResponseValidators = sourcesWriteResponseValidators;
 
 export function sourcesWriteOperationDefinition(
   operationId: unknown,
@@ -433,11 +371,6 @@ export function sourcesWriteOperationDefinition(
   }
   return definition;
 }
-
-export const sourceWriteOperationDefinition = sourcesWriteOperationDefinition;
-export const sourcesMutationOperationDefinition = sourcesWriteOperationDefinition;
-export const sourceMutationOperationDefinition = sourcesWriteOperationDefinition;
-export const sourcesOperationDefinition = sourcesWriteOperationDefinition;
 
 function definitionPath(definition: SourcesWriteOperationDefinition): string {
   return operationIdentityFromId(definition.id).path;
@@ -452,7 +385,7 @@ function expectedRisk(operationId: OperationId): {
   readonly externalEffect: 'account-configuration-change';
   readonly reversible: boolean;
 } {
-  if (operationId === sourceCreateId) {
+  if (operationId === sourcesCreateId) {
     return {
       method: 'POST',
       effect: 'create-or-action',
@@ -532,9 +465,6 @@ export function composeSourcesWriteOperation(
   };
 }
 
-export const composeSourceWriteOperation = composeSourcesWriteOperation;
-export const composeSourcesMutationOperation = composeSourcesWriteOperation;
-
 export function composeSourcesWriteRegistry(
   registry: Registry,
   overlayInput: unknown = sourcesWriteOverlayProjection,
@@ -550,11 +480,6 @@ export function composeSourcesWriteRegistry(
   }
   return { ...registry, operations };
 }
-
-export const composeSourceWriteRegistry = composeSourcesWriteRegistry;
-export const composeSourcesMutationRegistry = composeSourcesWriteRegistry;
-export const composeSourceMutationRegistry = composeSourcesWriteRegistry;
-export const composeSourcesRegistry = composeSourcesWriteRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -625,7 +550,6 @@ export type SourceRequestIdCorrelation = {
   readonly requestId: string;
   readonly provided: boolean;
 };
-export type SourcesRequestIdCorrelation = SourceRequestIdCorrelation;
 export type SourcesWriteBatchResponseCorrelation = {
   readonly kind: 'create' | 'update';
   readonly responseShape: 'collection';
@@ -641,8 +565,6 @@ export type SourcesWriteResponseCorrelation =
       readonly entityId: number;
       readonly requestId?: string;
     };
-export type SourceWriteResponseCorrelation = SourcesWriteResponseCorrelation;
-export type SourcesMutationResponseCorrelation = SourcesWriteResponseCorrelation;
 
 function nextGeneratedRequestId(index: number, reserved: ReadonlySet<string>): string {
   let candidateIndex = index;
@@ -738,7 +660,7 @@ function normalizedMutationArguments(
   readonly correlation?: SourcesWriteResponseCorrelation;
 } {
   const inputSchema = definition.request.inputSchema;
-  if (definition.id === sourceCreateId || definition.id === sourcesUpdateId) {
+  if (definition.id === sourcesCreateId || definition.id === sourcesUpdateId) {
     return normalizeBatchArguments(definition, value, inputSchema);
   }
   const args = assertArguments(value, inputSchema);
@@ -768,19 +690,17 @@ function normalizedMutationArguments(
 
 export function correlateSourcesCreateArguments(
   argumentsValue: unknown,
-  inputSchema: JsonSchema = sourcesWriteOperationDefinitions[sourceCreateId]!.request.inputSchema,
+  inputSchema: JsonSchema = sourcesWriteOperationDefinitions[sourcesCreateId]!.request.inputSchema,
 ): {
   readonly arguments: Record<string, unknown>;
   readonly correlation: SourcesWriteBatchResponseCorrelation;
 } {
   return normalizeBatchArguments(
-    sourcesWriteOperationDefinitions[sourceCreateId]!,
+    sourcesWriteOperationDefinitions[sourcesCreateId]!,
     argumentsValue,
     inputSchema,
   );
 }
-
-export const correlateSourceCreateArguments = correlateSourcesCreateArguments;
 
 export function correlateSourcesUpdateArguments(
   argumentsValue: unknown,
@@ -795,8 +715,6 @@ export function correlateSourcesUpdateArguments(
     inputSchema,
   );
 }
-
-export const correlateSourceUpdateArguments = correlateSourcesUpdateArguments;
 
 export function compileSourcesWriteRequest(
   operationId: unknown,
@@ -834,11 +752,6 @@ export function compileSourcesWriteRequest(
     signal,
   };
 }
-
-export const compileSourceWriteRequest = compileSourcesWriteRequest;
-export const compileSourcesMutationRequest = compileSourcesWriteRequest;
-export const compileSourceMutationRequest = compileSourcesWriteRequest;
-export const compileSourcesRequest = compileSourcesWriteRequest;
 
 function jsonMediaType(mediaType: string | null | undefined): boolean {
   if (mediaType === null || mediaType === undefined) return false;
@@ -1013,7 +926,7 @@ function assertResponseCorrelation(
     return;
   }
   if (
-    (correlation.kind === 'create' && operationId !== sourceCreateId) ||
+    (correlation.kind === 'create' && operationId !== sourcesCreateId) ||
     (correlation.kind === 'update' && operationId !== sourcesUpdateId)
   ) {
     throw new Error('source response correlation operation is invalid');
@@ -1059,11 +972,6 @@ export function parseSourcesWriteResponse(
   return successResult(definition.id, parsed.data);
 }
 
-export const parseSourceWriteResponse = parseSourcesWriteResponse;
-export const parseSourcesMutationResponse = parseSourcesWriteResponse;
-export const parseSourceMutationResponse = parseSourcesWriteResponse;
-export const parseSourcesResponse = parseSourcesWriteResponse;
-
 function transportMutationFailure(error: unknown): NormalizedError {
   const rawStatus =
     error instanceof Error ? (error as Error & { status?: unknown }).status : undefined;
@@ -1079,11 +987,9 @@ function transportMutationFailure(error: unknown): NormalizedError {
 }
 
 function validatedMaxBatchSize(options: SourcesWriteHandlerOptions | undefined): number {
-  const maximum = options?.maxBatchSize ?? DEFAULT_SOURCES_BATCH_MAX;
-  if (!Number.isSafeInteger(maximum) || maximum < 1 || maximum > PROJECT_SOURCES_BATCH_MAX) {
-    throw new TypeError(
-      `sources-write batch max must be between 1 and ${PROJECT_SOURCES_BATCH_MAX}`,
-    );
+  const maximum = options?.maxBatchSize ?? SOURCES_WRITE_BATCH_MAX;
+  if (!Number.isSafeInteger(maximum) || maximum < 1 || maximum > SOURCES_WRITE_BATCH_MAX) {
+    throw new TypeError(`sources-write batch max must be between 1 and ${SOURCES_WRITE_BATCH_MAX}`);
   }
   return maximum;
 }
@@ -1148,11 +1054,6 @@ export function createSourcesWriteWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createSourceWriteWorkflowHandlers = createSourcesWriteWorkflowHandlers;
-export const createSourcesMutationWorkflowHandlers = createSourcesWriteWorkflowHandlers;
-export const createSourceMutationWorkflowHandlers = createSourcesWriteWorkflowHandlers;
-export const createSourcesWorkflowHandlers = createSourcesWriteWorkflowHandlers;
-
 function trustedBodyMutationFieldPaths(argumentsValue: unknown): readonly string[] {
   return normalizeMutatedFieldPaths(
     collectBodyMutatedFieldPaths(argumentsValue).filter(
@@ -1172,20 +1073,14 @@ export function extractSourcesWriteMutationFieldPaths(
   return trustedBodyMutationFieldPaths(argumentsValue);
 }
 
-export const extractSourceWriteMutationFieldPaths = extractSourcesWriteMutationFieldPaths;
-export const extractSourcesMutationFieldPaths = extractSourcesWriteMutationFieldPaths;
-
 export const sourcesWriteMutationFieldExtractors: Readonly<Record<string, MutationFieldExtractor>> =
   Object.freeze({
-    [sourceCreateId]: extractSourcesWriteMutationFieldPaths,
+    [sourcesCreateId]: extractSourcesWriteMutationFieldPaths,
     [sourcesUpdateId]: extractSourcesWriteMutationFieldPaths,
     [sourcesUpdateByIdId]: extractSourcesWriteMutationFieldPaths,
     [sourcesDeleteId]: extractSourcesWriteMutationFieldPaths,
     [sourcesDeleteByIdId]: extractSourcesWriteMutationFieldPaths,
   });
-export const sourceWriteMutationFieldExtractors = sourcesWriteMutationFieldExtractors;
-export const sourcesMutationFieldExtractors = sourcesWriteMutationFieldExtractors;
-export const sourceMutationFieldExtractors = sourcesWriteMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors = sourcesWriteMutationFieldExtractors;
 
 export type SourcesWriteComposition = {
@@ -1193,8 +1088,6 @@ export type SourcesWriteComposition = {
   readonly customWorkflowHandlers: SourcesWriteWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type SourceWriteComposition = SourcesWriteComposition;
-export type SourcesMutationComposition = SourcesWriteComposition;
 
 export function composeSourcesWrite(
   registry: Registry,
@@ -1213,12 +1106,3 @@ export function composeSourcesWrite(
     mutationFieldExtractors: sourcesWriteMutationFieldExtractors,
   });
 }
-
-export const composeSourceWrite = composeSourcesWrite;
-export const composeSourcesMutation = composeSourcesWrite;
-export const composeSourceMutation = composeSourcesWrite;
-export const composeSourcesWriteOperations = composeSourcesWrite;
-export const composeSourcesMutationOperations = composeSourcesWrite;
-export const sourcesWriteOverlay = sourcesWriteOverlayProjection;
-export const sourcesMutationOverlay = sourcesWriteOverlayProjection;
-export const sourceWriteOverlay = sourcesWriteOverlayProjection;

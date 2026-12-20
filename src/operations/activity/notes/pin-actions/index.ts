@@ -31,7 +31,6 @@ import type {
 import { validateJsonValue } from '../../../../registry/validator.js';
 import type { BoundedHttpResponse, TransportRequest } from '../../../../transport/client.js';
 import {
-  entityNotesPinActionOperationIds,
   entityNotesPinId,
   entityNotesUnpinId,
   notePinActionInputSchema,
@@ -44,8 +43,6 @@ import {
 } from './overlay.js';
 
 export {
-  EntityNotes_pin,
-  EntityNotes_unpin,
   entityNotesPinActionOperationIds,
   entityNotesPinId,
   entityNotesUnpinId,
@@ -57,12 +54,6 @@ export {
   notePinIdSchema,
   notePinEntityTypes,
 } from './overlay.js';
-
-export const EntityNotes_pinOperationId = entityNotesPinId;
-export const EntityNotes_unpinOperationId = entityNotesUnpinId;
-export const entityNotesPinOperationId = entityNotesPinId;
-export const entityNotesUnpinOperationId = entityNotesUnpinId;
-export const notePinActionOperationIds = entityNotesPinActionOperationIds;
 
 export const NOTE_PIN_ACTION_FIELD_PATH = '/action';
 
@@ -168,14 +159,12 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const notePinActionOperationDefinitions = keyed(definitions);
-export const entityNotesPinActionOperationDefinitions = notePinActionOperationDefinitions;
 
 export const notePinActionArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const entityNotesPinActionArgumentSchemas = notePinActionArgumentSchemas;
 
 export const notePinActionResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -185,7 +174,6 @@ export const notePinActionResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, NotePinActionResponseValidator>>;
-export const entityNotesPinActionResponseValidators = notePinActionResponseValidators;
 
 export function notePinActionOperationDefinition(
   operationId: unknown,
@@ -272,8 +260,6 @@ export function composeNotePinActionsRegistry(
   return { ...registry, operations };
 }
 
-export const composeEntityNotesPinActionsRegistry = composeNotePinActionsRegistry;
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
@@ -353,8 +339,6 @@ export function compileNotePinActionRequest(
   };
 }
 
-export const compileEntityNotesPinActionRequest = compileNotePinActionRequest;
-
 function responseError(response: BoundedHttpResponse): NormalizedError | undefined {
   if (response.status === 204) return undefined;
   if (response.status === 400 || response.status === 422) {
@@ -416,8 +400,6 @@ export function parseNotePinActionResponse(
   return successResult(definition.id);
 }
 
-export const parseEntityNotesPinActionResponse = parseNotePinActionResponse;
-
 export function extractNotePinActionMutationFieldPaths(
   _argumentsValue: unknown,
   operation: RegistryOperation,
@@ -434,7 +416,6 @@ export const notePinActionMutationFieldExtractors: Readonly<
   [entityNotesPinId]: extractNotePinActionMutationFieldPaths,
   [entityNotesUnpinId]: extractNotePinActionMutationFieldPaths,
 });
-export const entityNotesPinActionMutationFieldExtractors = notePinActionMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors =
   notePinActionMutationFieldExtractors;
 
@@ -494,8 +475,6 @@ export function createNotePinActionWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createEntityNotesPinActionWorkflowHandlers = createNotePinActionWorkflowHandlers;
-
 export type NotePinActionComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: NotePinActionWorkflowHandlers;
@@ -519,9 +498,6 @@ export function composeNotePinActions(
     mutationFieldExtractors: notePinActionMutationFieldExtractors,
   });
 }
-
-export const composeEntityNotesPinActions = composeNotePinActions;
-export const composeNotePinActionOperations = composeNotePinActions;
 
 export const notePinActionSchemas = Object.freeze({
   input: notePinActionInputSchema,

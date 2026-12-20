@@ -42,8 +42,6 @@ import {
 } from './overlay.js';
 
 export const CONTACTS_BATCH_MAX = 50;
-export const DEFAULT_CONTACTS_BATCH_MAX = CONTACTS_BATCH_MAX;
-export const PROJECT_CONTACTS_BATCH_MAX = CONTACTS_BATCH_MAX;
 
 const MAX_SAFE_ID = Number.MAX_SAFE_INTEGER;
 const JSON_MEDIA_TYPE = 'application/json';
@@ -74,19 +72,13 @@ export const contactMutationFieldExtractors: Readonly<Record<string, MutationFie
     [contactsUpdateId]: collectBodyMutatedFieldPaths,
     [contactsUpdateByIdId]: collectBodyMutatedFieldPaths,
   });
-export const contactsMutationFieldExtractors = contactMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors = contactMutationFieldExtractors;
-
-export const contactCreateId = contactsCreateId;
-export const contactUpdateId = contactsUpdateId;
-export const contactUpdateByIdId = contactsUpdateByIdId;
 
 export const contactOperationIds = Object.freeze({
   Contacts_create: contactsCreateId,
   Contacts_update: contactsUpdateId,
   Contacts_updateById: contactsUpdateByIdId,
 });
-export const contactsOperationIds = contactOperationIds;
 
 export type ContactOperationDefinition = {
   readonly id: OperationId;
@@ -105,9 +97,7 @@ export type ContactOperationDefinition = {
 
 export type ContactResponseValidator = (value: unknown) => ValidationResult;
 export type ContactWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type ContactsWorkflowHandlers = ContactWorkflowHandlers;
 export type ContactHandlerOptions = { readonly maxBatchSize?: number };
-export type ContactsHandlerOptions = ContactHandlerOptions;
 
 const positiveIdSchema: JsonSchema = {
   type: 'integer',
@@ -254,15 +244,12 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const contactOperationDefinitions = keyed(definitions);
-export const contactsOperationDefinitions = contactOperationDefinitions;
-export const contactMutationOperationDefinitions = contactOperationDefinitions;
 
 export const contactArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const contactsArgumentSchemas = contactArgumentSchemas;
 
 export const contactResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -272,7 +259,6 @@ export const contactResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, ContactResponseValidator>>;
-export const contactsResponseValidators = contactResponseValidators;
 
 export function contactOperationDefinition(operationId: unknown): ContactOperationDefinition {
   const parsed = OperationIdSchema.safeParse(operationId);
@@ -283,8 +269,6 @@ export function contactOperationDefinition(operationId: unknown): ContactOperati
   }
   return definition;
 }
-
-export const contactsOperationDefinition = contactOperationDefinition;
 
 function definitionPath(definition: ContactOperationDefinition): string {
   return operationIdentityFromId(definition.id).path;
@@ -376,9 +360,6 @@ export function composeContactRegistry(
   }
   return { ...registry, operations };
 }
-
-export const composeContactsRegistry = composeContactRegistry;
-export const composeContactMutationsRegistry = composeContactRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -710,9 +691,9 @@ export function parseContactResponse(
 }
 
 function validatedMaxBatchSize(options: ContactHandlerOptions | undefined): number {
-  const value = options?.maxBatchSize ?? DEFAULT_CONTACTS_BATCH_MAX;
-  if (!Number.isSafeInteger(value) || value < 1 || value > PROJECT_CONTACTS_BATCH_MAX) {
-    throw new TypeError(`contact batch max must be between 1 and ${PROJECT_CONTACTS_BATCH_MAX}`);
+  const value = options?.maxBatchSize ?? CONTACTS_BATCH_MAX;
+  if (!Number.isSafeInteger(value) || value < 1 || value > CONTACTS_BATCH_MAX) {
+    throw new TypeError(`contact batch max must be between 1 and ${CONTACTS_BATCH_MAX}`);
   }
   return value;
 }
@@ -778,15 +759,11 @@ export function createContactWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createContactsWorkflowHandlers = createContactWorkflowHandlers;
-export const createContactMutationWorkflowHandlers = createContactWorkflowHandlers;
-
 export type ContactComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: ContactWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type ContactsComposition = ContactComposition;
 
 export function composeContacts(
   registry: Registry,
@@ -801,9 +778,5 @@ export function composeContacts(
     mutationFieldExtractors: contactMutationFieldExtractors,
   });
 }
-
-export const composeContactMutations = composeContacts;
-export const composeContactsMutations = composeContacts;
-export const composeContact = composeContacts;
 
 export const contactOverlay = defaultContactOverlay;

@@ -18,13 +18,8 @@ export const customerOverlayOperationIds = Object.freeze({
 
 export const customersListId = customerOverlayOperationIds.Customers_list;
 export const customersGetByIdId = customerOverlayOperationIds.Customers_getById;
-export const customerListId = customersListId;
-export const customerGetByIdId = customersGetByIdId;
-export const Customers_list = customersListId;
-export const Customers_getById = customersGetByIdId;
 
 export const customerOperationIds = customerOverlayOperationIds;
-export const customersOperationIds = customerOperationIds;
 
 export type CustomerOverlayOperation = {
   readonly id: OperationId;
@@ -78,12 +73,8 @@ export const customerOverlayProjection = {
   },
 } as const;
 
-export const customersOverlayProjection = customerOverlayProjection;
-export const customersOverlayOperationIds = customerOverlayOperationIds;
-export const customersOverlayOperations = customerOverlayOperations;
 export const customerOverlay = Object.freeze({
   schemaVersion: 1 as const,
   source: 'specs/overlays/customers/discovery/operations.json',
   operations: customerOverlayOperations,
 });
-export const customersOverlay = customerOverlay;

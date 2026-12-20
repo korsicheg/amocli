@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { createSingleAccountConfig } from '../../../../../src/account/index.js';
 import type { CredentialProvider } from '../../../../../src/contracts/index.js';
 import {
-  EntityFiles_add,
-  EntityFiles_delete,
+  entityFilesAddId,
+  entityFilesDeleteId,
   composeEntityFilesWriteRegistry,
   entityFilesWriteOperationDefinitions,
   createEntityFilesWriteWorkflowHandlers,
@@ -71,8 +71,8 @@ describe('entity file-link write wire contract', () => {
     try {
       const handlers = createEntityFilesWriteWorkflowHandlers(transport, account, composed);
       let dispatches = 0;
-      const addResult = await handlers[EntityFiles_add]!({
-        operation: composed.operations[EntityFiles_add]!,
+      const addResult = await handlers[entityFilesAddId]!({
+        operation: composed.operations[entityFilesAddId]!,
         arguments: {
           entity_type: 'leads',
           entity_id: 123,
@@ -82,8 +82,8 @@ describe('entity file-link write wire contract', () => {
         signal: new AbortController().signal,
         observer: { onDispatch: () => (dispatches += 1) },
       });
-      const deleteResult = await handlers[EntityFiles_delete]!({
-        operation: composed.operations[EntityFiles_delete]!,
+      const deleteResult = await handlers[entityFilesDeleteId]!({
+        operation: composed.operations[entityFilesDeleteId]!,
         arguments: {
           entity_type: 'companies',
           entity_id: 42,
@@ -127,8 +127,8 @@ describe('entity file-link write wire contract', () => {
         configurable: true,
         value: () => Promise.reject(new Error('mutable transport bypass')),
       });
-      const result = await handlers[EntityFiles_add]!({
-        operation: composed.operations[EntityFiles_add]!,
+      const result = await handlers[entityFilesAddId]!({
+        operation: composed.operations[entityFilesAddId]!,
         arguments: { entity_type: 'leads', entity_id: 1, body: [{ file_uuid: 'file-one' }] },
         accountId: account.identity.accountId,
         signal: new AbortController().signal,
@@ -147,8 +147,8 @@ describe('entity file-link write wire contract', () => {
       ).toThrow(/overridden SafeHttpTransport request method/u);
 
       await expect(
-        handlers[EntityFiles_add]!({
-          operation: composed.operations[EntityFiles_add]!,
+        handlers[entityFilesAddId]!({
+          operation: composed.operations[entityFilesAddId]!,
           arguments: { entity_type: 'leads', entity_id: 1, body: [{ file_uuid: 'file-one' }] },
           accountId: '99999',
           signal: new AbortController().signal,
@@ -174,12 +174,12 @@ describe('entity file-link write wire contract', () => {
       resolveStarted();
       return pendingResponse;
     });
-    const definition = entityFilesWriteOperationDefinitions[EntityFiles_add]!;
+    const definition = entityFilesWriteOperationDefinitions[entityFilesAddId]!;
     const originalId = definition.id;
     try {
       const handlers = createEntityFilesWriteWorkflowHandlers(transport, account, composed);
-      const resultPromise = handlers[EntityFiles_add]!({
-        operation: composed.operations[EntityFiles_add]!,
+      const resultPromise = handlers[entityFilesAddId]!({
+        operation: composed.operations[entityFilesAddId]!,
         arguments: { entity_type: 'leads', entity_id: 1, body: [{ file_uuid: 'file-one' }] },
         accountId: account.identity.accountId,
         signal: new AbortController().signal,
@@ -189,12 +189,12 @@ describe('entity file-link write wire contract', () => {
       Object.defineProperty(definition, 'id', {
         configurable: true,
         writable: true,
-        value: EntityFiles_delete,
+        value: entityFilesDeleteId,
       });
       resolveResponse(jsonResponse(undefined, 202));
       const result = await resultPromise;
       expect(result.result).toMatchObject({
-        operationId: EntityFiles_add,
+        operationId: entityFilesAddId,
         outcome: 'success',
       });
     } finally {
@@ -217,8 +217,8 @@ describe('entity file-link write wire contract', () => {
     try {
       const handlers = createEntityFilesWriteWorkflowHandlers(transport, account, composed);
       let dispatches = 0;
-      const result = await handlers[EntityFiles_delete]!({
-        operation: composed.operations[EntityFiles_delete]!,
+      const result = await handlers[entityFilesDeleteId]!({
+        operation: composed.operations[entityFilesDeleteId]!,
         arguments: { entity_type: 'leads', entity_id: 1, body: [{ file_uuid: 'file-one' }] },
         accountId: account.identity.accountId,
         signal: new AbortController().signal,

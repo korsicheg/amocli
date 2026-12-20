@@ -14,11 +14,7 @@ import {
 } from '../contracts/index.js';
 import { createOperationExecutor, executorError } from '../executor/index.js';
 import type { ExecutorAccount } from '../executor/types.js';
-import {
-  composeCoreReadRegistry,
-  coreReadOperationDefinitions,
-} from '../operations/core-read/index.js';
-import { composeOperationRegistry, hasIntegratedOperationSurface } from '../operations/index.js';
+import { COMPOSED_GENERATED_REGISTRY, discoveryRegistry } from '../operations/discovery.js';
 import {
   generatedRegistry,
   lookupOperation,
@@ -30,31 +26,19 @@ import { COMMAND_ALIASES, resolveCommandName, verifyCommandCatalog } from './cat
 import { DIRECTORY_ALIASES, DIRECTORY_SELECTORS, directoryOptions } from './directories.js';
 import { customFieldEntityTypes } from '../operations/metadata/custom-fields/overlay.js';
 import { COMPLETION_SHELLS, generateCompletion, type CompletionShell } from './completion.js';
-import { compactDiscovery, type DiscoveryOptions } from './discovery.js';
 import { leadChangeArguments } from './lead-change.js';
 import { noteAddArguments, noteAddOperationId, NOTE_ADD_VALUES } from './notes-add.js';
-import { exampleFor, requiredInputs, type SchemaView } from './schema-views.js';
-import { collectPages, PAGE_BUDGET } from './pagination.js';
+import { collectPages } from './pagination.js';
 import { formatOutput, type OutputOptions } from './output.js';
 import { compactPipelineList } from './pipeline-output.js';
-import { TASK_ROUTES } from './tasks.js';
 import { PEOPLE_RESOURCES } from './people.js';
-import {
-  inputProperties,
-  positiveId,
-  schemaInteger,
-  schemaId,
-  safePageSize,
-  schemaOptions,
-  schemaOptionHelp,
-} from './arguments.js';
+import { inputProperties, positiveId, schemaInteger, schemaId, safePageSize } from './arguments.js';
 import {
   discoveryCommands,
   findPublicDescriptor,
   PUBLIC_COMMANDS,
   RESOURCE_ROUTES,
 } from './routes.js';
-import { hasCompleteRouteCoverage } from './route-coverage.js';
 import { publicLeafHelp, renderResourceHelp, resourceFlags } from './public-help.js';
 import { relatedCollection, responseRecord } from './related-response.js';
 import { GENERIC_ALIASES } from './generic-routes.js';
@@ -75,69 +59,10 @@ export const CLI_LIMITS = Object.freeze({
   maxOutputBytes: 64 * 1024,
 });
 
-const CORE_READ_OPERATION_IDS = Object.keys(coreReadOperationDefinitions);
-const COMPOSED_GENERATED_REGISTRY = composeOperationRegistry(generatedRegistry);
 verifyCommandCatalog(COMPOSED_GENERATED_REGISTRY, COMMAND_ALIASES);
 
-const HELP_TEXT = `Usage: amocli <command> [options]
-
-Commands:
-  ops list                                List operations in compact pages
-  ops search <query>                      Search compact operation pages
-                                          [--family <family>] [--dispatchable] [--page <number>]
-  operations list                         List registered operations
-  operations search <query>               Search registered operations
-  operations search --query <query>       Search registered operations
-  operations describe <operation-id>      Describe an operation and its schemas
-  schema <operation-id>                  Describe an operation and its schemas
-  call <operation-id>                     Execute one operation through the shared executor
-  leads get <id>                          Fetch one lead
-  leads list [options]                    List leads
-  leads search <query> [options]          Search leads
-  leads show|contacts|tasks|notes|timeline <id>  Read related lead details
-  leads create|create-complex|update|update-batch  Write leads
-  tasks list|get|create|update|update-batch|complete  Manage tasks
-  contacts, companies                     Find and edit contacts and companies
-  leads move|assign <id>                  Change a lead's stage or owner
-  notes add --lead <id> --text <text>      Add a common note to a lead
-  account, users, pipelines, statuses, fields, currencies  Browse account and reference data
-  completion <bash|zsh|fish>              Generate shell completions
-  status                                  Show offline runtime status
-  version                                 Show version
-
-Call options:
-  --input <file>       Read executor arguments as JSON from a file; use - for stdin
-  --stdin              Read executor arguments as JSON from stdin
-  --dry-run            Validate without dispatching
-  --confirm            Provide required server-side confirmation before dispatch
-  --human              Use explicit human-readable call output
-  --json | --table | --plain  Choose result format (JSON is default)
-  --fields <names>     Select comma-separated record fields in order
-  --no-color           Disable terminal colors
-
-Options:
-  -h, --help           Show help
-  -v, --version        Show version
-  --status             Show offline runtime status
-
-Default output is deterministic JSON. Operation input is an executor arguments object; put an
-HTTP request body under its body property. No credential, host, method, auth, risk, or effect
-options are accepted.
-
-Exit codes:
-  0  Success
-  1  Operation returned an error or partial result
-  2  Invalid command, option, operation ID, or JSON input
-  3  Runtime account or executor configuration is unavailable
-  4  Output exceeded the safe size limit
-  124 Deadline exceeded
-  70 Internal adapter failure
-  130 Cancelled by SIGINT
-`;
-
-function visibleHelp(registry: Registry): string {
-  if (!hasCompleteRouteCoverage(registry)) return HELP_TEXT;
-  return `Usage: amocli <command> [options]\n\nCommands:\n${discoveryCommands(true)
+function visibleHelp(): string {
+  return `Usage: amocli <command> [options]\n\nCommands:\n${discoveryCommands()
     .map(({ name, summary }) => `  ${name}  ${summary}`)
     .join(
       '\n',
@@ -149,10 +74,8 @@ const GLOBAL_OPTIONS = new Map([
   ['-h', '--help'],
   ['--version', '--version'],
   ['-v', '--version'],
-  ['--status', '--status'],
 ]);
 
-const CALL_FLAGS = new Set(['--stdin', '--dry-run', '--confirm', '--human']);
 const CALL_VALUES = new Set(['--input']);
 const GET_VALUES = new Set(['--id', '--with']);
 const LIST_VALUES = new Set([
@@ -188,14 +111,6 @@ type ParsedCommand =
   | { readonly kind: 'version' }
   | { readonly kind: 'status' }
   | { readonly kind: 'completion'; readonly shell: CompletionShell }
-  | { readonly kind: 'operations-list'; readonly registry: true }
-  | { readonly kind: 'operations-search'; readonly query: string }
-  | ({ readonly kind: 'ops' } & DiscoveryOptions)
-  | {
-      readonly kind: 'operations-describe';
-      readonly operationId: string;
-      readonly view?: SchemaView;
-    }
   | {
       readonly kind: 'call';
       readonly operationId: string;
@@ -203,7 +118,6 @@ type ParsedCommand =
       readonly arguments?: Readonly<Record<string, unknown>>;
       readonly dryRun: boolean;
       readonly confirmationProvided: boolean;
-      readonly human: boolean;
       readonly search?: boolean;
       readonly pagination?: { readonly maxItems?: number; readonly collection: string };
     };
@@ -332,7 +246,7 @@ function cancellationResult(operationId: string, kind: CliAbortKind): CliResult 
   );
   return {
     exitCode: kind === 'deadline' ? CLI_EXIT_CODES.TIMEOUT : CLI_EXIT_CODES.CANCELLED,
-    stdout: callResultOutput(result, false),
+    stdout: callResultOutput(result),
   };
 }
 
@@ -441,8 +355,6 @@ function parseGlobalOptions(args: readonly string[]): CliResult | ParsedCommand 
       return { kind: 'help' };
     case '--version':
       return { kind: 'version' };
-    case '--status':
-      return { kind: 'status' };
     default:
       return failure(`Unknown option: ${args[0] ?? ''}`);
   }
@@ -459,94 +371,17 @@ function requireOnePositional(parsed: ParsedOptions, label: string): string | Cl
   return parsed.positionals[0]!;
 }
 
-function parseSearch(args: readonly string[]): CliResult | ParsedCommand {
-  const parsed = parseOptionTokens(args, new Set(), SEARCH_VALUES);
-  if ('exitCode' in parsed) return parsed;
-  if (parsed.positionals.length > 1) {
-    return failure(`Unexpected arguments: ${parsed.positionals.slice(1).join(' ')}`);
-  }
-  const positional = parsed.positionals[0];
-  const optionQuery = parsed.values.get('--query');
-  if (positional !== undefined && optionQuery !== undefined) {
-    return failure('Search query was provided more than once');
-  }
-  const query = optionQuery ?? positional;
-  if (query === undefined || query.length === 0) return failure('Search query is required');
-  return { kind: 'operations-search', query };
-}
-
-function parseDescribe(args: readonly string[]): CliResult | ParsedCommand {
-  const parsed = parseOptionTokens(
-    args,
-    new Set(['--required', '--input-only', '--example']),
-    new Set(),
-  );
-  if ('exitCode' in parsed) return parsed;
-  if (parsed.flags.size > 1) return failure('Schema views cannot be combined');
-  const operationId = requireOnePositional(parsed, 'Operation ID');
-  if (typeof operationId !== 'string') return operationId;
-  const flag = [...parsed.flags][0];
-  return {
-    kind: 'operations-describe',
-    operationId,
-    ...(flag ? { view: flag.slice(2) as SchemaView } : {}),
-  };
-}
-
-function parseOps(action: string | undefined, args: readonly string[]): CliResult | ParsedCommand {
-  if (action !== 'list' && action !== 'search') return failure('Expected ops list or ops search');
-  const parsed = parseOptionTokens(
-    args,
-    new Set(['--dispatchable']),
-    new Set(['--query', '--family', '--page']),
-  );
-  if ('exitCode' in parsed) return parsed;
-  if (parsed.positionals.length > (action === 'search' ? 1 : 0))
-    return failure('Unexpected arguments');
-  const positional = parsed.positionals[0];
-  const optionQuery = parsed.values.get('--query');
-  if (positional !== undefined && optionQuery !== undefined)
-    return failure('Search query was provided more than once');
-  const query = optionQuery ?? positional;
-  if (action === 'search' && !query) return failure('Search query is required');
-  if (query === '') return failure('Search query is required');
-  const family = parsed.values.get('--family');
-  if (family === '') return failure('Family cannot be empty');
-  const rawPage = parsed.values.get('--page') ?? '1';
-  const page = Number(rawPage);
-  if (
-    !/^[1-9]\d*$/.test(rawPage) ||
-    !Number.isSafeInteger(page) ||
-    !Number.isSafeInteger((page - 1) * 50)
-  )
-    return failure('Page must be a positive safe integer');
-  return {
-    kind: 'ops',
-    action,
-    ...(query === undefined ? {} : { query }),
-    ...(family === undefined ? {} : { family }),
-    dispatchable: parsed.flags.has('--dispatchable'),
-    page,
-  };
-}
-
 function parseCall(
   args: readonly string[],
   registry: Registry,
-  resourceOperation?: string,
+  resourceOperation: string,
   search = false,
 ): CliResult | ParsedCommand {
-  const operationName = resourceOperation ?? args[0];
-  const directory = DIRECTORY_ALIASES.find(
-    ([, id]) => id === resolveCommandName(operationName ?? ''),
-  )?.[0];
-  if (directory !== undefined)
-    return parseDirectoryCall(args, directory, resourceOperation !== undefined, registry);
-  const resolved = operationName === undefined ? undefined : resolveCommandName(operationName);
-  const task = Object.values(TASK_ROUTES).some((name) => resolveCommandName(name) === resolved);
+  if (Object.hasOwn(DIRECTORY_SELECTORS, resourceOperation))
+    return parseDirectoryCall(args, resourceOperation, registry);
   const is = (action: string): boolean =>
     ['leads', ...PEOPLE_RESOURCES, 'tasks'].some(
-      (resource) => resolved === resolveCommandName(`${resource}.${action}`),
+      (resource) => resourceOperation === `${resource}.${action}`,
     );
   const supportsGet = is('get');
   const isWrite = [
@@ -560,83 +395,24 @@ function parseCall(
     ...PEOPLE_RESOURCES.flatMap((resource) =>
       ['create', 'update', 'update-batch'].map((action) => `${resource}.${action}`),
     ),
-  ].some((name) => resolveCommandName(name) === resolved);
+  ].includes(resourceOperation);
   const isUpdate = is('update');
   const isBatch = is('update-batch');
   const supportsList = is('list');
-  const supportsPagination = supportsList && !task;
-  const isPeople = PEOPLE_RESOURCES.some(
-    (resource) =>
-      resolved !== undefined &&
-      ['list', 'get', 'create', 'update', 'update-batch'].some(
-        (action) => resolved === resolveCommandName(`${resource}.${action}`),
-      ),
-  );
-  const properties = inputProperties(registry, operationName);
-  const canPaginate =
-    supportsPagination &&
-    Object.hasOwn(properties, 'page') &&
-    safePageSize(properties['limit']) !== undefined;
-  const supported = (flags: readonly string[]) =>
-    schemaOptions(registry, operationName ?? '', flags);
-  let values = supportsGet
-    ? new Set([...CALL_VALUES, ...supported([...GET_VALUES])])
-    : supportsList
-      ? new Set(
-          task
-            ? [...CALL_VALUES, ...supported(['--page', '--limit', '--filter', '--order'])]
-            : [
-                ...CALL_VALUES,
-                ...supported(['--query', '--page', '--limit', '--with', '--filter', '--order']),
-                ...(!isPeople && Object.hasOwn(properties, 'filter')
-                  ? ['--pipeline', '--status', '--responsible']
-                  : []),
-                ...(canPaginate ? ['--max-items'] : []),
-              ],
-        )
-      : isWrite
-        ? new Set(
-            task
-              ? [...CALL_VALUES, ...supported(['--body', ...(isUpdate ? ['--id'] : [])])]
-              : [
-                  ...CALL_VALUES,
-                  ...supported(['--body', '--id']),
-                  ...(Object.hasOwn(properties, 'body')
-                    ? isPeople
-                      ? ['--name']
-                      : ['--name', '--price']
-                    : []),
-                ],
-          )
-        : CALL_VALUES;
-  let flags = canPaginate ? new Set([...CALL_FLAGS, '--all']) : CALL_FLAGS;
-  if (resourceOperation !== undefined) {
-    const [group, action] = resourceOperation.split('.');
-    if (group && action) {
-      const shared = resourceFlags(group, search ? 'search' : action, resourceOperation, registry);
-      values = new Set(shared.values);
-      flags = new Set(shared.flags);
-    }
-  }
-  const parsed = parseOptionTokens(args, flags, values);
+  const properties = inputProperties(registry, resourceOperation);
+  const [group, action] = resourceOperation.split('.');
+  const shared = resourceFlags(group!, search ? 'search' : action!, resourceOperation, registry);
+  const parsed = parseOptionTokens(args, new Set(shared.flags), new Set(shared.values));
   if ('exitCode' in parsed) return parsed;
-  if (
-    resourceOperation !== undefined &&
-    GENERIC_ALIASES.some(([name]) => name === resourceOperation) &&
-    parsed.positionals.length
-  )
+  if (GENERIC_ALIASES.some(([name]) => name === resourceOperation) && parsed.positionals.length)
     return failure('Unexpected arguments');
   if (search && !Object.hasOwn(properties, 'query'))
     return failure('Search is not supported by this operation');
-  const operationId = resourceOperation ?? requireOnePositional(parsed, 'Operation ID');
-  if (typeof operationId !== 'string') return operationId;
-  if (resourceOperation !== undefined && parsed.positionals.length > 1)
-    return failure('Unexpected arguments');
-  const positionalId =
-    resourceOperation === undefined || supportsList ? undefined : parsed.positionals[0];
+  const operationId = resourceOperation;
+  if (parsed.positionals.length > 1) return failure('Unexpected arguments');
+  const positionalId = supportsList ? undefined : parsed.positionals[0];
   const positionalQuery = search ? parsed.positionals[0] : undefined;
-  if (supportsList && !search && resourceOperation !== undefined && parsed.positionals.length)
-    return failure('Unexpected arguments');
+  if (supportsList && !search && parsed.positionals.length) return failure('Unexpected arguments');
   if (positionalQuery !== undefined && parsed.values.has('--query'))
     return failure('Search query was provided more than once');
   if (
@@ -756,12 +532,7 @@ function parseCall(
     normalized = { id };
     if (parsed.values.has('--with')) normalized['with'] = parsed.values.get('--with');
   }
-  if (
-    isWrite &&
-    !stdin &&
-    inputPath === undefined &&
-    (resourceOperation !== undefined || hasArguments)
-  ) {
+  if (isWrite && !stdin && inputPath === undefined) {
     const body = parsed.values.get('--body');
     const name = parsed.values.get('--name');
     const price = parsed.values.get('--price');
@@ -810,12 +581,11 @@ function parseCall(
     ...(search ? { search: true } : {}),
     dryRun: parsed.flags.has('--dry-run'),
     confirmationProvided: parsed.flags.has('--confirm'),
-    human: parsed.flags.has('--human'),
     ...(all
       ? {
           pagination: {
             collection: ['leads', ...PEOPLE_RESOURCES].find(
-              (name) => resolved === resolveCommandName(`${name}.list`),
+              (name) => resourceOperation === `${name}.list`,
             )!,
             ...(rawMax === undefined ? {} : { maxItems: Number(rawMax) }),
           },
@@ -827,7 +597,6 @@ function parseCall(
 function parseDirectoryCall(
   args: readonly string[],
   alias: string,
-  resource: boolean,
   registry: Registry,
 ): CliResult | ParsedCommand {
   const selectors = DIRECTORY_SELECTORS[alias]!;
@@ -837,12 +606,8 @@ function parseDirectoryCall(
   const properties = inputProperties(registry, alias);
   const parsed = parseOptionTokens(args, new Set(shared.flags), allowed);
   if ('exitCode' in parsed) return parsed;
-  const positionals = resource ? parsed.positionals : parsed.positionals.slice(1);
-  if (
-    (!resource && parsed.positionals.length === 0) ||
-    positionals.length > (resource ? selectors.length : 0)
-  )
-    return failure('Unexpected arguments');
+  const positionals = parsed.positionals;
+  if (positionals.length > selectors.length) return failure('Unexpected arguments');
   const inputPath = parsed.values.get('--input');
   const stdin = parsed.flags.has('--stdin');
   if (stdin && inputPath !== undefined) return failure('Input file and stdin cannot be combined');
@@ -890,7 +655,6 @@ function parseDirectoryCall(
     ...(stdin || inputPath !== undefined ? {} : { arguments: normalized }),
     dryRun: parsed.flags.has('--dry-run'),
     confirmationProvided: parsed.flags.has('--confirm'),
-    human: parsed.flags.has('--human'),
   };
 }
 
@@ -942,7 +706,6 @@ function parseCommand(args: readonly string[], registry: Registry): CliResult | 
       arguments: normalized.arguments,
       dryRun: parsed.flags.has('--dry-run'),
       confirmationProvided: parsed.flags.has('--confirm'),
-      human: false,
     };
   }
   const routes = RESOURCE_ROUTES[command];
@@ -988,7 +751,6 @@ function parseCommand(args: readonly string[], registry: Registry): CliResult | 
         arguments: { id: parsedId, body: { is_completed: true, result: { text } } },
         dryRun: parsed.flags.has('--dry-run'),
         confirmationProvided: parsed.flags.has('--confirm'),
-        human: false,
       };
     }
     if (command === 'leads' && (action === 'move' || action === 'assign')) {
@@ -1023,7 +785,6 @@ function parseCommand(args: readonly string[], registry: Registry): CliResult | 
         arguments: change.arguments,
         dryRun: parsed.flags.has('--dry-run'),
         confirmationProvided: parsed.flags.has('--confirm'),
-        human: false,
       };
     }
     return parseCall(args.slice(2), registry, operation, action === 'search');
@@ -1037,32 +798,11 @@ function parseCommand(args: readonly string[], registry: Registry): CliResult | 
       return failure('Usage: amocli completion <bash|zsh|fish>');
     return { kind: 'completion', shell: args[1] as CompletionShell };
   }
-  if (command === 'ops') return parseOps(args[1], args.slice(2));
-  if (command === 'call') return parseCall(args.slice(1), registry);
-  if (command === 'schema') return parseDescribe(args.slice(1));
-  if (command === 'operations') {
-    const subcommand = args[1];
-    if (subcommand === undefined) return failure('Operations command is required');
-    if (subcommand.startsWith('-')) {
-      return failure(`Unknown option: ${optionName(subcommand)}`);
-    }
-    if (subcommand === 'list') {
-      const parsed = parseOptionTokens(args.slice(2), new Set(), new Set());
-      if ('exitCode' in parsed) return parsed;
-      if (parsed.positionals.length > 0) {
-        return failure(`Unexpected arguments: ${parsed.positionals.join(' ')}`);
-      }
-      return { kind: 'operations-list', registry: true };
-    }
-    if (subcommand === 'search') return parseSearch(args.slice(2));
-    if (subcommand === 'describe' || subcommand === 'schema') return parseDescribe(args.slice(2));
-    return unknownPath('operations command', subcommand, ['list', 'search', 'describe', 'schema']);
-  }
   if (args.some((arg) => GLOBAL_OPTIONS.has(arg))) return parseGlobalOptions(args);
   return unknownPath(
     'command',
     command,
-    discoveryCommands(hasCompleteRouteCoverage(registry)).map(({ name }) => name),
+    discoveryCommands().map(({ name }) => name),
   );
 }
 
@@ -1100,77 +840,26 @@ function unknownPath(label: string, value: string, candidates: readonly string[]
 function contextHelp(path: readonly string[], registry: Registry): CliResult {
   if (path.some((part) => part.length > 2048) || path.length > 16)
     return failure('Help path exceeds the safe size limit');
-  const [command, subcommand, operationId, ...extra] = path;
-  if (command && subcommand && PUBLIC_COMMANDS.find((item) => item.name === command)?.children) {
-    const descriptor = findPublicDescriptor(command, subcommand);
-    if (
-      descriptor &&
-      (descriptor.target || command === 'notes') &&
-      operationId === undefined &&
-      extra.length === 0
-    )
-      return {
-        exitCode: 0,
-        stdout: renderResourceHelp([command, subcommand], descriptor, registry),
-      };
-  }
-  if (command === 'ops') {
-    if (subcommand === undefined)
-      return { exitCode: 0, stdout: 'Usage: amocli ops <list|search>\n' };
-    if (!['list', 'search'].includes(subcommand))
-      return unknownPath('ops command', subcommand, ['list', 'search']);
-    if (operationId !== undefined) return failure('Unexpected arguments');
-    return {
-      exitCode: 0,
-      stdout: `Usage: amocli ops ${subcommand}${subcommand === 'search' ? ' <query>' : ''} [--query <query>] [--family <family>] [--dispatchable] [--page <n>]\nPages contain 50 operations.\n`,
-    };
-  }
-  if (command === 'notes' && (subcommand === undefined || subcommand === 'add')) {
+  const [command, subcommand, ...extra] = path;
+  const descriptor = PUBLIC_COMMANDS.find((item) => item.name === command);
+  if (descriptor?.children) {
     if (subcommand === undefined)
       return {
         exitCode: 0,
-        stdout: `Usage: amocli notes <${Object.keys(RESOURCE_ROUTES['notes'] ?? {}).join('|')}>\n${(PUBLIC_COMMANDS.find((item) => item.name === 'notes')?.children ?? []).map((item) => `  ${item.name}  ${item.summary}`).join('\n')}\n`,
+        stdout: `Usage: amocli ${command} <${descriptor.children.map(({ name }) => name).join('|')}>\n${descriptor.children.map((item) => `  ${item.name}  ${item.summary}`).join('\n')}\n`,
       };
-    if (subcommand !== 'add') return unknownPath('notes command', subcommand, ['add']);
-    if (operationId !== undefined) return failure('Unexpected arguments');
-    return {
-      exitCode: 0,
-      stdout:
-        'Usage: amocli notes add --lead <id> --text <text> [--dry-run] [--confirm]\nExample: amocli notes add --lead 123 --text "Conversation" --confirm\nCreates a common note on the lead using the parent-scoped note creation operation. Text may contain Unicode and newlines. --dry-run validates without dispatch; writes require explicit --confirm, enforced by the executor.\n',
-    };
+    const child = findPublicDescriptor(command!, subcommand);
+    if (!child)
+      return unknownPath(
+        `${command} command`,
+        subcommand,
+        descriptor.children.map(({ name }) => name),
+      );
+    if (extra.length) return failure(`Unexpected arguments: ${extra.join(' ')}`);
+    return { exitCode: 0, stdout: renderResourceHelp([command!, subcommand], child, registry) };
   }
-  const routes = command === undefined ? undefined : RESOURCE_ROUTES[command];
-  if (routes !== undefined) {
-    if (subcommand === undefined)
-      return {
-        exitCode: 0,
-        stdout: `Usage: amocli ${command} <${Object.keys(routes).join('|')}>\n${(PUBLIC_COMMANDS.find((item) => item.name === command)?.children ?? []).map((item) => `  ${item.name}  ${item.summary}`).join('\n')}\n`,
-      };
-    const operation = routes[subcommand];
-    if (operation === undefined)
-      return unknownPath(`${command} command`, subcommand, Object.keys(routes));
-    if (extra.length > 0) return failure(`Unexpected arguments: ${extra.join(' ')}`);
-    if (
-      command === 'leads' &&
-      ['show', 'contacts', 'tasks', 'notes', 'timeline'].includes(subcommand)
-    )
-      return {
-        exitCode: 0,
-        stdout: `Usage: amocli leads ${subcommand} <id>\nReads the lead once; contacts are embedded. Tasks, notes and events each use at most one page of 32 records scoped to the lead. Timeline combines notes and events ordered by created_at descending, with deterministic source and ID ties; missing timestamps last. A full page may be incomplete. Failed sections are reported separately.\n`,
-      };
-    if (command === 'tasks' && subcommand === 'complete')
-      return {
-        exitCode: 0,
-        stdout:
-          'Usage: amocli tasks complete <id> --result <text> [--dry-run] [--confirm]\nCompletes the selected task with the required result text. --dry-run validates without dispatch; writes require explicit --confirm, enforced by the executor.\n',
-      };
-    if (command === 'leads' && (subcommand === 'move' || subcommand === 'assign'))
-      return {
-        exitCode: 0,
-        stdout: `Usage: amocli leads ${subcommand} <id> ${subcommand === 'move' ? '--status' : '--user'} <id> [--preview | --dry-run | --confirm]\n--preview reads the lead without writing; a later concurrent change may invalidate the comparison. --dry-run validates offline. Writes require --confirm.\n`,
-      };
-    return operationHelp(`${command} ${subcommand}`, operation, registry);
-  }
+  if (descriptor && subcommand !== undefined)
+    return failure(`Unexpected arguments: ${path.slice(1).join(' ')}`);
   if (command === 'completion' && path.length === 1)
     return {
       exitCode: 0,
@@ -1179,206 +868,11 @@ function contextHelp(path: readonly string[], registry: Registry): CliResult {
     };
   if ((command === 'status' || command === 'version') && path.length === 1)
     return { exitCode: 0, stdout: `Usage: amocli ${command}\n` };
-  if (command === 'operations') {
-    if (subcommand === undefined)
-      return {
-        exitCode: 0,
-        stdout: `Usage: amocli operations <list|search|describe|schema>\nExample: amocli operations search leads\n`,
-      };
-    if (!['list', 'search', 'describe', 'schema'].includes(subcommand))
-      return unknownPath('operations command', subcommand, [
-        'list',
-        'search',
-        'describe',
-        'schema',
-      ]);
-    if ((subcommand === 'list' || subcommand === 'search') && operationId !== undefined)
-      return failure(`Unexpected arguments: ${path.slice(2).join(' ')}`);
-    if (extra.length > 0) return failure(`Unexpected arguments: ${extra.join(' ')}`);
-    if (subcommand === 'list')
-      return {
-        exitCode: 0,
-        stdout: 'Usage: amocli operations list\nExample: amocli operations list\n',
-      };
-    if (subcommand === 'search')
-      return {
-        exitCode: 0,
-        stdout:
-          'Usage: amocli operations search <query>\n       amocli operations search --query <query>\nExample: amocli operations search leads\n',
-      };
-    return operationHelp(`operations ${subcommand}`, operationId, registry);
-  }
-  if (command === 'call' || command === 'schema') {
-    if (operationId !== undefined)
-      return failure(`Unexpected arguments: ${path.slice(2).join(' ')}`);
-    return operationHelp(command, subcommand, registry);
-  }
   return unknownPath(
     'command',
     command ?? '',
-    discoveryCommands(hasCompleteRouteCoverage(registry)).map(({ name }) => name),
+    discoveryCommands().map(({ name }) => name),
   );
-}
-
-function operationHelp(command: string, id: string | undefined, registry: Registry): CliResult {
-  let details = '';
-  let write = false;
-  let update = false;
-  let people = false;
-  if (id !== undefined) {
-    const operation = operationValidation(
-      { kind: 'operations-describe', operationId: id },
-      registry,
-    );
-    if ('exitCode' in operation) return operation;
-    const schema = operation.request.inputSchema;
-    const schemaProperties = inputProperties(registry, id);
-    const canPaginate =
-      Object.hasOwn(schemaProperties, 'page') &&
-      safePageSize(schemaProperties['limit']) !== undefined;
-    const required =
-      typeof schema === 'object' && Array.isArray(schema.required) && schema.required.length > 0
-        ? schema.required
-            .slice(0, 64)
-            .map((name) => (typeof name === 'string' ? name.slice(0, 128) : ''))
-            .join(', ')
-        : 'none';
-    const alias = COMMAND_ALIASES.find(([, target]) => target === operation.metadata.id)?.[0];
-    people = PEOPLE_RESOURCES.some((resource) => alias?.startsWith(`${resource}.`));
-    write =
-      alias !== undefined &&
-      /^(leads|contacts|companies)\.(create|create-complex|update|update-batch)$/.test(alias);
-    update = alias !== undefined && /^(leads|contacts|companies)\.update$/.test(alias);
-    const properties =
-      alias !== undefined &&
-      /^(leads|contacts|companies)\.get$/.test(alias) &&
-      typeof schema === 'object' &&
-      schema !== null &&
-      typeof schema.properties === 'object' &&
-      schema.properties !== null
-        ? Object.keys(schema.properties).filter((name) => GET_VALUES.has(`--${name}`))
-        : [];
-    const legacy = command === 'call' || command === 'schema' || command.startsWith('operations ');
-    details = `\n${legacy ? `Operation: ${operation.metadata.id.slice(0, 1024)}\n` : ''}${alias ? `Short name: ${alias.slice(0, 128)}\n` : ''}${(operation.metadata.title ?? '').slice(0, 1024)}\nRequired ${legacy ? 'executor ' : ''}inputs: ${required.slice(0, 2048)}\n${properties
-      .map((name) => `  --${name}`)
-      .join('\n')
-      .slice(0, 2048)}\n`;
-    if (alias === 'leads.list')
-      details += `Options: ${schemaOptionHelp(registry, alias, ['--query', '--page', '--limit', '--with', '--filter', '--order'])}${Object.hasOwn(schemaProperties, 'filter') ? ', --pipeline <id>, --status <id>, --responsible <id>' : ''}${canPaginate ? ', --all, --max-items <positive integer>' : ''}.\n${canPaginate ? `--all uses at most ${PAGE_BUDGET} pages; cannot combine with --page, complete input or --dry-run. --max-items requires --all.\n` : ''}${Object.hasOwn(schemaProperties, 'filter') ? '--status requires --pipeline. Filters may require account access.\n' : ''}`;
-    if (alias === 'tasks.list')
-      details += `Options: ${schemaOptionHelp(registry, alias, ['--page', '--limit', '--filter', '--order'])}. Filter fields: id, responsible_user_id, is_completed, task_type, entity_type and entity_id (entity fields must be paired). Order: complete_till asc or desc.\n`;
-    if (alias?.startsWith('tasks.') && (command.startsWith('tasks ') || command === 'call')) {
-      const taskWrite = ['tasks.create', 'tasks.update', 'tasks.update-batch'].includes(alias);
-      const taskId = alias === 'tasks.get' || alias === 'tasks.update';
-      return {
-        exitCode: 0,
-        stdout: `Usage: amocli ${command}${command === 'call' ? ` ${alias}` : taskId ? ' <id>' : ''} [options]\n${details}${taskId && command === 'call' ? 'Selector: --id <positive safe integer>\n' : ''}${taskWrite ? `Use --body <JSON ${alias === 'tasks.update' ? 'object' : 'array'}>; ${alias === 'tasks.create' ? 'each task requires text and complete_till' : alias === 'tasks.update-batch' ? 'each task requires id' : 'provide fields to update'}.\n` : ''}Input sources: --input <file>, --input -, or --stdin (complete executor arguments); do not combine with argument flags.\nOptions: --dry-run, --confirm, --human, --json, --no-color${taskWrite ? '' : ', --table, --plain, --fields <names>'}\nWrites require explicit --confirm, enforced by the executor.\n`,
-      };
-    }
-    if (people && alias?.endsWith('.list'))
-      details += `Options: ${schemaOptionHelp(registry, alias, ['--query', '--page', '--limit', '--with', '--filter', '--order'])}${canPaginate ? ', --all, --max-items <positive integer>' : ''}.\n${canPaginate ? `--all uses at most ${PAGE_BUDGET} pages; cannot combine with --page, complete input or --dry-run. --max-items requires --all.\n` : ''}`;
-  }
-  const call = command === 'call';
-  const resource = ['leads', ...PEOPLE_RESOURCES].some((name) => command.startsWith(`${name} `));
-  const usage = resource
-    ? update || command.endsWith(' get')
-      ? '<id> [options]'
-      : command.endsWith(' search')
-        ? '<query> [options]'
-        : '[options]'
-    : `<operation-id>${call ? ' [options]' : ''}`;
-  const example = resource
-    ? write
-      ? update
-        ? '123 --name "Example" --confirm'
-        : '--body \'[{"name":"Example"}]\' --confirm'
-      : command.endsWith(' get')
-        ? '123 --with contacts'
-        : command.endsWith(' search')
-          ? 'example --limit 25'
-          : '--limit 25'
-    : `'<operation-id>'${call ? ' --input args.json' : ''}`;
-  const directorySelectors = id === undefined ? undefined : DIRECTORY_SELECTORS[id];
-  if (
-    id !== undefined &&
-    directorySelectors !== undefined &&
-    command !== 'call' &&
-    command !== 'schema' &&
-    !command.startsWith('operations ')
-  ) {
-    const selectors = directorySelectors.map((name) => `<${name}>`).join(' ');
-    const flags = directorySelectors.map((name) => `--${name.replaceAll('_', '-')}`).join(', ');
-    const queryFlags = schemaOptionHelp(registry, id, ['--with', '--limit', '--page']);
-    return {
-      exitCode: 0,
-      stdout: `Usage: amocli ${command}${selectors ? ` ${selectors}` : ''} [options]\n${details}${flags ? `Selectors: ${flags}\n` : ''}${queryFlags ? `Query options: ${queryFlags}\n` : ''}${id.startsWith('fields.') ? `Supported entities: ${customFieldEntityTypes.join(', ')}\n` : ''}Input sources: --input <file>, --input -, or --stdin (JSON executor arguments).\nOptions: --dry-run, --confirm, --human, --json, --no-color${id === 'account.get' ? '' : ', --table, --plain, --fields <names>'}\nWrites and other protected operations require explicit --confirm.\n`,
-    };
-  }
-  return {
-    exitCode: 0,
-    stdout: `Usage: amocli ${command} ${usage}\nExample: amocli ${command} ${example}\n${details}${write ? `Write options: --body <json>${update ? ', --id <id>' : ''}${id?.endsWith('.update-batch') ? '' : people ? ', --name <text>' : ', --name <text>, --price <integer>'}\n` : ''}${call || resource ? `\nInput sources: --input <file>, --input -, or --stdin (JSON executor arguments). Complete sources cannot be combined with argument flags. --body cannot be combined with --name${people ? '' : ' or --price'}.\nOptions: --dry-run, --confirm, --human, --json, --table, --plain, --fields <names>, --no-color\nWrites and other protected operations require explicit --confirm; confirmation is enforced by the executor.\n` : ''}`,
-  };
-}
-
-function compareText(left: string, right: string): number {
-  return left < right ? -1 : left > right ? 1 : 0;
-}
-
-function operationsIn(registry: Registry): RegistryOperation[] {
-  return Object.values(registry.operations).sort((left, right) =>
-    compareText(left.metadata.id, right.metadata.id),
-  );
-}
-
-function discoveryRegistry(registry: Registry): Registry {
-  if (registry === generatedRegistry) return COMPOSED_GENERATED_REGISTRY;
-  if (hasIntegratedOperationSurface(registry)) return composeOperationRegistry(registry);
-  if (CORE_READ_OPERATION_IDS.every((id) => Object.hasOwn(registry.operations, id))) {
-    return composeCoreReadRegistry(registry);
-  }
-  return registry;
-}
-
-function operationSummary(operation: RegistryOperation): Record<string, unknown> {
-  const metadata = operation.metadata;
-  return {
-    availability: metadata.availability,
-    family: metadata.family,
-    id: metadata.id,
-    implementation: metadata.implementation,
-    method: metadata.method,
-    path: metadata.path,
-    scope: metadata.scope,
-    title: metadata.title,
-  };
-}
-
-function operationMatches(operation: RegistryOperation, query: string): boolean {
-  const normalized = query.toLowerCase();
-  const metadata = operation.metadata;
-  return [
-    metadata.id,
-    metadata.title ?? '',
-    metadata.family,
-    metadata.method,
-    metadata.path,
-    metadata.scope,
-    metadata.implementation,
-    metadata.availability,
-  ].some((value) => value.toLowerCase().includes(normalized));
-}
-
-function describeOperation(operation: RegistryOperation): Record<string, unknown> {
-  return {
-    dispatchable: operation.dispatchable,
-    id: operation.metadata.id,
-    inputSchema: operation.request.inputSchema,
-    metadata: operation.metadata,
-    request: operation.request,
-    response: operation.response,
-    routing: operation.routing,
-    schemaSourceIds: operation.schemaSourceIds,
-  };
 }
 
 function boundedText(output: string): string {
@@ -1398,80 +892,8 @@ function boundedJson(value: unknown): string {
   return boundedText(output);
 }
 
-function discoveryResult(command: ParsedCommand, registry: Registry): CliResult {
-  try {
-    if (command.kind === 'ops') {
-      return {
-        exitCode: CLI_EXIT_CODES.SUCCESS,
-        stdout: boundedJson(compactDiscovery(operationsIn(registry), command)),
-      };
-    }
-    if (command.kind === 'operations-list') {
-      const operations = operationsIn(registry).map(operationSummary);
-      return {
-        exitCode: CLI_EXIT_CODES.SUCCESS,
-        stdout: boundedJson({
-          version: 1,
-          command: 'operations.list',
-          count: operations.length,
-          operations,
-        }),
-      };
-    }
-    if (command.kind === 'operations-search') {
-      const operations = operationsIn(registry)
-        .filter((operation) => operationMatches(operation, command.query))
-        .map(operationSummary);
-      return {
-        exitCode: CLI_EXIT_CODES.SUCCESS,
-        stdout: boundedJson({
-          version: 1,
-          command: 'operations.search',
-          query: command.query,
-          count: operations.length,
-          operations,
-        }),
-      };
-    }
-    if (command.kind === 'operations-describe') {
-      const operation = operationValidation(command, registry);
-      if ('exitCode' in operation) return operation;
-      if (command.view === 'required')
-        return {
-          exitCode: CLI_EXIT_CODES.SUCCESS,
-          stdout: boundedJson(requiredInputs(operation.request.inputSchema)),
-        };
-      if (command.view === 'input-only')
-        return {
-          exitCode: CLI_EXIT_CODES.SUCCESS,
-          stdout: boundedJson(operation.request.inputSchema),
-        };
-      if (command.view === 'example') {
-        const example = exampleFor(operation);
-        if (example === undefined)
-          return failure(
-            'No validated example is available: no reviewed fixture or schema-valid simple read example exists',
-          );
-        return { exitCode: CLI_EXIT_CODES.SUCCESS, stdout: boundedJson(example) };
-      }
-      return {
-        exitCode: CLI_EXIT_CODES.SUCCESS,
-        stdout: boundedJson({
-          version: 1,
-          command: 'operations.describe',
-          operation: describeOperation(operation),
-        }),
-      };
-    }
-    return { exitCode: CLI_EXIT_CODES.SUCCESS, stdout: visibleHelp(registry) };
-  } catch (error) {
-    if (error instanceof CliOutputLimitError) return outputLimitFailure();
-    return internalFailure();
-  }
-}
-
 function operationValidation(
-  command: Extract<ParsedCommand, { readonly kind: 'call' | 'operations-describe' }>,
+  command: Extract<ParsedCommand, { readonly kind: 'call' }>,
   registry: Registry,
 ): CliResult | RegistryOperation {
   const id = resolveCommandName(command.operationId);
@@ -2022,28 +1444,25 @@ function observeExecutor(
     );
 }
 
-function callResultOutput(result: ResultEnvelope, human: boolean): string {
+function callResultOutput(result: ResultEnvelope): string {
   const safe = redactResult(ResultEnvelopeSchema.parse(result));
-  if (!human) {
-    try {
-      return boundedJson(safe);
-    } catch (error) {
-      if (
-        !(error instanceof CliOutputLimitError) ||
-        safe.operationId !== '["amocrm","crm","GET","/api/v4/leads/pipelines"]'
-      )
-        throw error;
-      for (const compact of compactPipelineList(safe)) {
-        try {
-          return boundedJson(compact);
-        } catch (compactError) {
-          if (!(compactError instanceof CliOutputLimitError)) throw compactError;
-        }
-      }
+  try {
+    return boundedJson(safe);
+  } catch (error) {
+    if (
+      !(error instanceof CliOutputLimitError) ||
+      safe.operationId !== '["amocrm","crm","GET","/api/v4/leads/pipelines"]'
+    )
       throw error;
+    for (const compact of compactPipelineList(safe)) {
+      try {
+        return boundedJson(compact);
+      } catch (compactError) {
+        if (!(compactError instanceof CliOutputLimitError)) throw compactError;
+      }
     }
+    throw error;
   }
-  return boundedText(`${safe.operationId}: ${safe.outcome}\n${boundedJson(safe)}`);
 }
 
 async function runLeadPreview(
@@ -2060,7 +1479,6 @@ async function runLeadPreview(
       arguments: { id: command.id },
       dryRun: false,
       confirmationProvided: false,
-      human: false,
     },
     options,
     registry,
@@ -2203,7 +1621,7 @@ async function runCall(
       output.fields || output.mode !== 'json'
         ? boundedText(formatOutput(safe, output, collection))
         : command.pagination === undefined
-          ? callResultOutput(parsed, command.human)
+          ? callResultOutput(parsed)
           : boundedJson(safe);
     return {
       exitCode:
@@ -2247,7 +1665,6 @@ async function runLeadSummary(
         arguments: args,
         dryRun: false,
         confirmationProvided: false,
-        human: false,
       },
       options,
       registry,
@@ -2432,14 +1849,10 @@ function runOffline(command: ParsedCommand | CliResult, registry: Registry): Cli
     const operation = operationValidation(command, registry);
     return 'exitCode' in operation ? operation : configurationFailure();
   }
-  if (command.kind === 'operations-describe') {
-    const operation = operationValidation(command, registry);
-    if ('exitCode' in operation) return operation;
-  }
   if (command.kind === 'help')
     return {
       exitCode: CLI_EXIT_CODES.SUCCESS,
-      stdout: visibleHelp(registry),
+      stdout: visibleHelp(),
     };
   if (command.kind === 'version')
     return { exitCode: CLI_EXIT_CODES.SUCCESS, stdout: `${formatVersion()}\n` };
@@ -2450,7 +1863,7 @@ function runOffline(command: ParsedCommand | CliResult, registry: Registry): Cli
       exitCode: CLI_EXIT_CODES.SUCCESS,
       stdout: generateCompletion(command.shell, registry),
     };
-  return discoveryResult(command, registry);
+  return internalFailure();
 }
 
 function jsonResult(result: CliResult, json: boolean): CliResult {
@@ -2471,16 +1884,9 @@ function jsonHelp(args: readonly string[], registry: Registry): CliResult | unde
   if ('exitCode' in command) return jsonResult(command, true);
   if (command.kind !== 'help' && command.kind !== 'context-help') return undefined;
   const path = command.kind === 'help' ? [] : command.path;
-  if (
-    (['call', 'schema'].includes(path[0] ?? '') && path.length > 1) ||
-    (path[0] === 'operations' && ['describe', 'schema'].includes(path[1] ?? '') && path.length > 2)
-  )
-    return undefined;
   if (path.some((part) => part.length > 2048) || path.length > 16)
     return jsonResult(failure('Help path exceeds the safe size limit'), true);
-  let candidates = path.length
-    ? PUBLIC_COMMANDS
-    : discoveryCommands(hasCompleteRouteCoverage(registry));
+  let candidates = path.length ? PUBLIC_COMMANDS : discoveryCommands();
   let descriptor: (typeof PUBLIC_COMMANDS)[number] | undefined;
   for (const [index, token] of path.entries()) {
     descriptor = candidates.find((item) => item.name === token);
@@ -2489,9 +1895,7 @@ function jsonHelp(args: readonly string[], registry: Registry): CliResult | unde
         unknownPath(
           'command',
           token,
-          (index === 0 ? discoveryCommands(hasCompleteRouteCoverage(registry)) : candidates).map(
-            (item) => item.name,
-          ),
+          (index === 0 ? discoveryCommands() : candidates).map((item) => item.name),
         ),
         true,
       );
@@ -2553,7 +1957,6 @@ function jsonArguments(args: readonly string[]): {
       filtered.push(args[++index]!);
     }
   }
-  if (modes && filtered.includes('--human')) error = failure('Output modes cannot be combined');
   return {
     args: filtered,
     json,

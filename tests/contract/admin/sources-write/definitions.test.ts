@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { operationIdentityFromId } from '../../../../src/contracts/operation.js';
 import {
   SOURCES_DELETE_ACTION_FIELD_PATH,
-  Sources_create,
-  Sources_delete,
-  Sources_deleteById,
-  Sources_update,
-  Sources_updateById,
+  sourcesCreateId,
+  sourcesDeleteId,
+  sourcesDeleteByIdId,
+  sourcesUpdateId,
+  sourcesUpdateByIdId,
   composeSourcesWrite,
   extractSourcesWriteMutationFieldPaths,
   normalizeSourcesWriteOverlay,
@@ -56,11 +56,11 @@ function collection(items: readonly Record<string, unknown>[] = [source()]) {
 describe('sources-write definitions', () => {
   it('owns the exact five pinned operations and risk classifications', () => {
     expect(Object.keys(sourcesWriteOperationDefinitions)).toEqual([
-      Sources_create,
-      Sources_update,
-      Sources_updateById,
-      Sources_delete,
-      Sources_deleteById,
+      sourcesCreateId,
+      sourcesUpdateId,
+      sourcesUpdateByIdId,
+      sourcesDeleteId,
+      sourcesDeleteByIdId,
     ]);
     expect(
       Object.values(sourcesWriteOperationDefinitions).map((definition) =>
@@ -76,11 +76,11 @@ describe('sources-write definitions', () => {
     expect(normalizeSourcesWriteOverlay()).toEqual(normalizeOverlay(overlay, 't18f-sources-write'));
     expect(sourcesWriteOverlayProjection).toEqual(overlay);
     for (const operationId of [
-      Sources_create,
-      Sources_update,
-      Sources_updateById,
-      Sources_delete,
-      Sources_deleteById,
+      sourcesCreateId,
+      sourcesUpdateId,
+      sourcesUpdateByIdId,
+      sourcesDeleteId,
+      sourcesDeleteByIdId,
     ]) {
       expect(composition.registry.operations[operationId]?.metadata).toMatchObject({
         family: 'sources',
@@ -92,7 +92,7 @@ describe('sources-write definitions', () => {
           confirmation: 'required',
           blastRadius: 'account',
           externalEffect: 'account-configuration-change',
-          reversible: operationId !== Sources_delete && operationId !== Sources_deleteById,
+          reversible: operationId !== sourcesDeleteId && operationId !== sourcesDeleteByIdId,
         },
       });
     }
@@ -100,7 +100,7 @@ describe('sources-write definitions', () => {
 
   it('accepts only evidenced fields and bounded batches', () => {
     expect(
-      validateOperationInput(composition.registry, Sources_create, {
+      validateOperationInput(composition.registry, sourcesCreateId, {
         body: [
           {
             name: 'Website source',
@@ -115,65 +115,67 @@ describe('sources-write definitions', () => {
       }).success,
     ).toBe(true);
     expect(
-      validateOperationInput(composition.registry, Sources_create, { body: [{ name: 'x' }] })
+      validateOperationInput(composition.registry, sourcesCreateId, { body: [{ name: 'x' }] })
         .success,
     ).toBe(false);
     expect(
-      validateOperationInput(composition.registry, Sources_create, {
+      validateOperationInput(composition.registry, sourcesCreateId, {
         body: [{ name: 'x', external_id: 'x', callback: 'not-evidenced' }],
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composition.registry, Sources_create, {
+      validateOperationInput(composition.registry, sourcesCreateId, {
         body: Array.from({ length: 51 }, () => ({ name: 'x', external_id: 'x' })),
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composition.registry, Sources_update, {
+      validateOperationInput(composition.registry, sourcesUpdateId, {
         body: [{ id: 42, name: 'x' }],
       }).success,
     ).toBe(true);
     expect(
-      validateOperationInput(composition.registry, Sources_updateById, {
+      validateOperationInput(composition.registry, sourcesUpdateByIdId, {
         id: 42,
         body: { default: true },
       }).success,
     ).toBe(true);
     expect(
-      validateOperationInput(composition.registry, Sources_updateById, { id: 42, body: { id: 42 } })
-        .success,
+      validateOperationInput(composition.registry, sourcesUpdateByIdId, {
+        id: 42,
+        body: { id: 42 },
+      }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composition.registry, Sources_delete, { body: [{ id: 42 }] }).success,
+      validateOperationInput(composition.registry, sourcesDeleteId, { body: [{ id: 42 }] }).success,
     ).toBe(true);
     expect(
-      validateOperationInput(composition.registry, Sources_deleteById, { id: 42 }).success,
+      validateOperationInput(composition.registry, sourcesDeleteByIdId, { id: 42 }).success,
     ).toBe(true);
     expect(
-      validateOperationInput(composition.registry, Sources_deleteById, { id: 42, body: {} })
+      validateOperationInput(composition.registry, sourcesDeleteByIdId, { id: 42, body: {} })
         .success,
     ).toBe(false);
   });
 
   it('requires bounded readback identity and exposes trusted mutation fields', () => {
-    expect(sourcesWriteResponseValidators[Sources_create]?.(collection()).success).toBe(true);
-    expect(sourcesWriteResponseValidators[Sources_update]?.(collection()).success).toBe(true);
-    expect(sourcesWriteResponseValidators[Sources_updateById]?.(collection()).success).toBe(true);
-    expect(sourcesWriteResponseValidators[Sources_delete]?.({}).success).toBe(true);
+    expect(sourcesWriteResponseValidators[sourcesCreateId]?.(collection()).success).toBe(true);
+    expect(sourcesWriteResponseValidators[sourcesUpdateId]?.(collection()).success).toBe(true);
+    expect(sourcesWriteResponseValidators[sourcesUpdateByIdId]?.(collection()).success).toBe(true);
+    expect(sourcesWriteResponseValidators[sourcesDeleteId]?.({}).success).toBe(true);
     expect(
-      sourcesWriteResponseValidators[Sources_deleteById]?.({ _links: {}, _embedded: {} }).success,
+      sourcesWriteResponseValidators[sourcesDeleteByIdId]?.({ _links: {}, _embedded: {} }).success,
     ).toBe(true);
     expect(
-      sourcesWriteResponseValidators[Sources_create]?.(collection([{ name: 'no id' }])).success,
+      sourcesWriteResponseValidators[sourcesCreateId]?.(collection([{ name: 'no id' }])).success,
     ).toBe(false);
-    expect(sourcesWriteResponseValidators[Sources_delete]?.([]).success).toBe(false);
+    expect(sourcesWriteResponseValidators[sourcesDeleteId]?.([]).success).toBe(false);
 
     const operations = [
-      composition.registry.operations[Sources_create],
-      composition.registry.operations[Sources_update],
-      composition.registry.operations[Sources_updateById],
-      composition.registry.operations[Sources_delete],
-      composition.registry.operations[Sources_deleteById],
+      composition.registry.operations[sourcesCreateId],
+      composition.registry.operations[sourcesUpdateId],
+      composition.registry.operations[sourcesUpdateByIdId],
+      composition.registry.operations[sourcesDeleteId],
+      composition.registry.operations[sourcesDeleteByIdId],
     ];
     if (operations.some((operation) => operation === undefined)) {
       throw new Error('source mutation operation missing');
@@ -204,11 +206,11 @@ describe('sources-write definitions', () => {
     ]);
     expect(Object.keys(sourcesWriteMutationFieldExtractors).sort()).toEqual(
       [
-        Sources_create,
-        Sources_update,
-        Sources_updateById,
-        Sources_delete,
-        Sources_deleteById,
+        sourcesCreateId,
+        sourcesUpdateId,
+        sourcesUpdateByIdId,
+        sourcesDeleteId,
+        sourcesDeleteByIdId,
       ].sort(),
     );
   });

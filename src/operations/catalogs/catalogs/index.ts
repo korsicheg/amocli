@@ -43,8 +43,6 @@ import {
 } from './overlay.js';
 
 export const CATALOGS_BATCH_MAX = 50;
-export const DEFAULT_CATALOGS_BATCH_MAX = CATALOGS_BATCH_MAX;
-export const PROJECT_CATALOGS_BATCH_MAX = CATALOGS_BATCH_MAX;
 
 const MAX_SAFE_ID = Number.MAX_SAFE_INTEGER;
 const MAX_INT32 = 2_147_483_647;
@@ -70,12 +68,9 @@ export type CatalogOperationDefinition = {
   readonly response: RegistryResponseProjection;
 };
 
-export type CatalogsOperationDefinition = CatalogOperationDefinition;
 export type CatalogResponseValidator = (value: unknown) => ValidationResult;
 export type CatalogWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type CatalogsWorkflowHandlers = CatalogWorkflowHandlers;
 export type CatalogHandlerOptions = { readonly maxBatchSize?: number };
-export type CatalogsHandlerOptions = CatalogHandlerOptions;
 
 const positiveIdSchema: JsonSchema = {
   type: 'integer',
@@ -249,7 +244,6 @@ export const catalogOperationIds = Object.freeze({
   Catalogs_updateById: catalogUpdateByIdId,
   Catalogs_create: catalogCreateId,
 });
-export const catalogsOperationIds = catalogOperationIds;
 export { catalogListId, catalogGetByIdId, catalogUpdateId, catalogUpdateByIdId, catalogCreateId };
 
 export const catalogMutationFieldExtractors: Readonly<Record<string, MutationFieldExtractor>> =
@@ -258,7 +252,6 @@ export const catalogMutationFieldExtractors: Readonly<Record<string, MutationFie
     [catalogUpdateByIdId]: collectBodyMutatedFieldPaths,
     [catalogCreateId]: collectBodyMutatedFieldPaths,
   });
-export const catalogsMutationFieldExtractors = catalogMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors = catalogMutationFieldExtractors;
 
 export type CatalogOperationIds = typeof catalogOperationIds;
@@ -336,15 +329,12 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const catalogOperationDefinitions = keyed(definitions);
-export const catalogsOperationDefinitions = catalogOperationDefinitions;
-export const catalogMutationOperationDefinitions = catalogOperationDefinitions;
 
 export const catalogArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const catalogsArgumentSchemas = catalogArgumentSchemas;
 
 export const catalogResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -354,7 +344,6 @@ export const catalogResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, CatalogResponseValidator>>;
-export const catalogsResponseValidators = catalogResponseValidators;
 
 export function catalogOperationDefinition(operationId: unknown): CatalogOperationDefinition {
   const parsed = OperationIdSchema.safeParse(operationId);
@@ -364,8 +353,6 @@ export function catalogOperationDefinition(operationId: unknown): CatalogOperati
     throw new TypeError(`catalog operation is not defined: ${parsed.data}`);
   return definition;
 }
-
-export const catalogsOperationDefinition = catalogOperationDefinition;
 
 function definitionPath(definition: CatalogOperationDefinition): string {
   return operationIdentityFromId(definition.id).path;
@@ -475,8 +462,6 @@ export function composeCatalogRegistry(
   }
   return { ...registry, operations };
 }
-
-export const composeCatalogsRegistry = composeCatalogRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -910,9 +895,9 @@ export function parseCatalogResponse(
 }
 
 function validatedMaxBatchSize(options: CatalogHandlerOptions | undefined): number {
-  const value = options?.maxBatchSize ?? DEFAULT_CATALOGS_BATCH_MAX;
-  if (!Number.isSafeInteger(value) || value < 1 || value > PROJECT_CATALOGS_BATCH_MAX)
-    throw new TypeError(`catalog batch max must be between 1 and ${PROJECT_CATALOGS_BATCH_MAX}`);
+  const value = options?.maxBatchSize ?? CATALOGS_BATCH_MAX;
+  if (!Number.isSafeInteger(value) || value < 1 || value > CATALOGS_BATCH_MAX)
+    throw new TypeError(`catalog batch max must be between 1 and ${CATALOGS_BATCH_MAX}`);
   return value;
 }
 
@@ -998,16 +983,11 @@ export function createCatalogWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createCatalogsWorkflowHandlers = createCatalogWorkflowHandlers;
-export const createCatalogMutationWorkflowHandlers = createCatalogWorkflowHandlers;
-export const createCatalogsMutationWorkflowHandlers = createCatalogWorkflowHandlers;
-
 export type CatalogComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: CatalogWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type CatalogsComposition = CatalogComposition;
 
 export function composeCatalogs(
   registry: Registry,
@@ -1023,7 +1003,4 @@ export function composeCatalogs(
   });
 }
 
-export const composeCatalog = composeCatalogs;
-export const composeCatalogsMutations = composeCatalogs;
-export const composeCatalogMutation = composeCatalogs;
 export const catalogOverlay = catalogOverlayProjection;

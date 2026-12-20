@@ -55,11 +55,11 @@ export function operationIndexStats(registry) {
 
 function assertExpectedStats(stats) {
   const expected = {
-    total: 167,
+    total: 166,
     included: 162,
     effectiveCallable: 160,
     includedDescriptors: 2,
-    deferred: 5,
+    deferred: 4,
   };
   for (const [key, value] of Object.entries(expected)) {
     if (stats[key] !== value) {
@@ -127,7 +127,7 @@ export async function renderOperationIndex(registry) {
     '',
     '## Use the live surface',
     '',
-    'Use `node dist/cli/main.js operations list` for the current bounded surface, `node dist/cli/main.js operations search <query>` to filter it, `node dist/cli/main.js operations describe <operation-id>` or `node dist/cli/main.js schema <operation-id>` for request/response schemas, and `node dist/cli/main.js call <operation-id>` only after canonical registry metadata validates and any required server-side confirmation is supplied. Do not turn an `@family/...` path, an `ANY` method, or a deferred row into an HTTP request.',
+    'Use `amocli --help --json` to browse resources and `amocli <resource> <action> --help --json` to inspect arguments, examples and effects. Validate requests and supply any required confirmation before calling an operation. Do not turn an `@family/...` path, an `ANY` method, or a deferred row into an HTTP request.',
     '',
   ].join('\n')}`;
   return prettier.format(source, { parser: 'markdown' });

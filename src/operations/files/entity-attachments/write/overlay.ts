@@ -21,7 +21,7 @@ export {
 };
 
 export const ENTITY_FILES_WRITE_PATH = '/api/v4/{entity_type}/{entity_id}/files' as const;
-export const ENTITY_FILES_WRITE_BATCH_MAX = ENTITY_FILES_COLLECTION_MAX;
+
 export const ENTITY_FILES_WRITE_MAX_PROPERTIES = 3;
 export const ENTITY_FILES_WRITE_ITEM_MAX_PROPERTIES = 1;
 export const ENTITY_FILES_WRITE_RESPONSE_MAX_PROPERTIES = 64;
@@ -52,11 +52,9 @@ export const entityFilesWriteItemSchema: JsonSchema = objectSchema(
 export const entityFilesWriteBodySchema: JsonSchema = {
   type: 'array',
   minItems: 1,
-  maxItems: ENTITY_FILES_WRITE_BATCH_MAX,
+  maxItems: ENTITY_FILES_COLLECTION_MAX,
   items: entityFilesWriteItemSchema,
 };
-export const entityFileWriteBodySchema = entityFilesWriteBodySchema;
-export const entityFilesAttachmentBodySchema = entityFilesWriteBodySchema;
 
 export const entityFilesWriteInputSchema: JsonSchema = objectSchema(
   {
@@ -68,7 +66,6 @@ export const entityFilesWriteInputSchema: JsonSchema = objectSchema(
   false,
   { maxProperties: ENTITY_FILES_WRITE_MAX_PROPERTIES },
 );
-export const entityFileWriteInputSchema = entityFilesWriteInputSchema;
 
 export const entityFilesWriteResponseLinkSchema: JsonSchema = false;
 
@@ -76,11 +73,8 @@ export const entityFilesWriteResponseEmbeddedSchema: JsonSchema = false;
 
 export const entityFilesWriteResponseSchema: JsonSchema = false;
 export const entityFilesAddResponseSchema: JsonSchema = false;
-export const entityFileAddResponseSchema = entityFilesAddResponseSchema;
-export const entityFilesMutationResponseSchema = entityFilesAddResponseSchema;
 
 export const entityFilesDeleteResponseSchema: JsonSchema = false;
-export const entityFileDeleteResponseSchema = entityFilesDeleteResponseSchema;
 
 export const entityFilesWriteOpaqueResponseSchema = false;
 
@@ -97,24 +91,10 @@ export const entityFilesDeleteId = canonicalOperationId({
   path: ENTITY_FILES_WRITE_PATH,
 });
 
-export const entityFileAddId = entityFilesAddId;
-export const entityFileDeleteId = entityFilesDeleteId;
-export const entityFilesAddOperationId = entityFilesAddId;
-export const entityFilesDeleteOperationId = entityFilesDeleteId;
-export const entityFilesAdd = entityFilesAddId;
-export const entityFilesDelete = entityFilesDeleteId;
-export const EntityFiles_add = entityFilesAddId;
-export const EntityFiles_delete = entityFilesDeleteId;
-export const EntityFile_add = entityFilesAddId;
-export const EntityFile_delete = entityFilesDeleteId;
-
 export const entityFilesWriteOperationIds = Object.freeze({
   EntityFiles_add: entityFilesAddId,
   EntityFiles_delete: entityFilesDeleteId,
 });
-export const entityFileWriteOperationIds = entityFilesWriteOperationIds;
-export const entityFilesOperationIds = entityFilesWriteOperationIds;
-export const entityFileOperationIds = entityFilesWriteOperationIds;
 
 export type EntityFilesWriteOverlayOperation = {
   readonly id: OperationId;
@@ -136,8 +116,6 @@ export const entityFilesWriteOverlayOperations: Readonly<
     requestBodySchema: entityFilesWriteBodySchema,
   },
 });
-export const entityFileWriteOverlayOperations = entityFilesWriteOverlayOperations;
-export const entityFilesMutationOverlayOperations = entityFilesWriteOverlayOperations;
 
 export const entityFilesWriteOverlayProjection = Object.freeze({
   schema_version: 1 as const,
@@ -195,12 +173,8 @@ export const entityFilesWriteOverlayProjection = Object.freeze({
   },
 });
 
-export const entityFileWriteOverlayProjection = entityFilesWriteOverlayProjection;
-export const entityFilesMutationOverlayProjection = entityFilesWriteOverlayProjection;
 export const entityFilesWriteOverlay = Object.freeze({
   schemaVersion: 1 as const,
   source: 'specs/overlays/files/entity-attachments/write/operations.json',
   operations: entityFilesWriteOverlayOperations,
 });
-export const entityFileWriteOverlay = entityFilesWriteOverlay;
-export const entityFilesMutationOverlay = entityFilesWriteOverlay;

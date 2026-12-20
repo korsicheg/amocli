@@ -454,7 +454,6 @@
       "service": "crm",
       "kommo_openapi_status": "reported-present",
       "local_amocrm_evidence": [
-        "[\"amocrm\",\"crm\",\"POST\",\"/api/v2/salesbot/run\"]",
         "[\"amocrm\",\"crm\",\"POST\",\"/api/v4/{bot_type}/{bot_id}/continue/{continue_id}\"]"
       ],
       "local_amocrm_evidence_kind": "secondary-schema-or-official-sdk",
@@ -609,7 +608,7 @@
     {
       "id": "legacy-salesbot-route",
       "status": "open",
-      "statement": "Hexlet includes /api/v2/salesbot/run while the research note identifies newer /api/v4 bot behavior; the legacy row is deferred."
+      "statement": "Hexlet includes /api/v2/salesbot/run while the research note identifies newer /api/v4 bot behavior; the unsupported legacy route is excluded from the product inventory."
     },
     {
       "id": "entity-subscriptions-methods",

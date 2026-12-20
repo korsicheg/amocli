@@ -18,15 +18,6 @@ export const rolesReadOperationIds = Object.freeze({
 
 export const rolesListId = rolesReadOperationIds.Roles_list;
 export const rolesGetByIdId = rolesReadOperationIds.Roles_getById;
-export const roleListId = rolesListId;
-export const roleGetByIdId = rolesGetByIdId;
-export const Roles_list = rolesListId;
-export const Roles_getById = rolesGetByIdId;
-
-export const roleOperationIds = rolesReadOperationIds;
-export const rolesOperationIds = rolesReadOperationIds;
-export const roleReadOperationIds = rolesReadOperationIds;
-export const rolesReadOperationIdsMap = rolesReadOperationIds;
 
 export type RolesReadOverlayOperation = {
   readonly id: OperationId;
@@ -83,20 +74,8 @@ export const rolesReadOverlayProjection = {
   },
 } as const;
 
-export const roleReadOverlayProjection = rolesReadOverlayProjection;
-export const roleOverlayProjection = rolesReadOverlayProjection;
-export const rolesOverlayProjection = rolesReadOverlayProjection;
-export const rolesReadOverlayOperationIds = rolesReadOperationIds;
-export const roleReadOverlayOperationIds = rolesReadOperationIds;
-export const roleOverlayOperationIds = rolesReadOperationIds;
-export const roleReadOverlayOperations = rolesReadOverlayOperations;
-export const roleOverlayOperations = rolesReadOverlayOperations;
-export const rolesOverlayOperations = rolesReadOverlayOperations;
 export const roleOverlay = Object.freeze({
   schemaVersion: 1 as const,
   source: 'specs/overlays/admin/roles-read/operations.json',
   operations: rolesReadOverlayOperations,
 });
-export const roleReadOverlay = roleOverlay;
-export const rolesReadOverlay = roleOverlay;
-export const rolesOverlay = roleOverlay;

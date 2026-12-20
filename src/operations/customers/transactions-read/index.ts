@@ -40,37 +40,11 @@ import {
 export {
   CUSTOMER_TRANSACTIONS_BY_CUSTOMER_PATH,
   CUSTOMER_TRANSACTIONS_LIST_PATH,
-  CustomerTransactions_list,
-  CustomerTransactions_listByCustomer,
-  customerTransactionList,
-  customerTransactionListByCustomer,
-  customerTransactionListByCustomerId,
-  customerTransactionListId,
-  customerTransactionsList,
-  customerTransactionsListByCustomer,
   customerTransactionsListByCustomerId,
   customerTransactionsListId,
-  customerTransactionsOperationIds,
   customerTransactionsReadOperationIds,
   customerTransactionsReadOverlayOperations,
   customerTransactionsReadOverlayProjection,
-  customerTransactionsOverlayOperations,
-  customerTransactionsOverlayProjection,
-  transactionReadOverlayOperations,
-  transactionReadOverlayProjection,
-  transactionList,
-  transactionListByCustomer,
-  transactionListByCustomerId,
-  transactionListId,
-  transactionOperationIds,
-  transactionReadOperationIds,
-  transactionOverlayOperations,
-  transactionOverlayProjection,
-  transactionsOperationIds,
-  transactionsReadOperationIds,
-  transactionsReadOverlayOperations,
-  transactionsReadOverlayProjection,
-  transactionsOverlayProjection,
 } from './overlay.js';
 
 const MAX_SAFE_ID = Number.MAX_SAFE_INTEGER;
@@ -86,7 +60,6 @@ const JSON_MEDIA_TYPE = 'application/json';
 const HAL_JSON_MEDIA_TYPE = 'application/hal+json';
 
 export type CustomerTransactionsReadQueryStyle = 'scalar' | 'deep-object';
-export type TransactionReadQueryStyle = CustomerTransactionsReadQueryStyle;
 
 export type CustomerTransactionsReadOperationDefinition = {
   readonly id: OperationId;
@@ -99,23 +72,11 @@ export type CustomerTransactionsReadOperationDefinition = {
   readonly response: RegistryResponseProjection;
 };
 
-export type CustomerTransactionOperationDefinition = CustomerTransactionsReadOperationDefinition;
-export type CustomerTransactionsOperationDefinition = CustomerTransactionsReadOperationDefinition;
-export type TransactionOperationDefinition = CustomerTransactionsReadOperationDefinition;
 export type CustomerTransactionsReadResponseValidator = (value: unknown) => ValidationResult;
-export type CustomerTransactionResponseValidator = CustomerTransactionsReadResponseValidator;
-export type CustomerTransactionsResponseValidator = CustomerTransactionsReadResponseValidator;
-export type TransactionResponseValidator = CustomerTransactionsReadResponseValidator;
 export type CustomerTransactionsReadWorkflowHandlers = Readonly<
   Record<string, CustomWorkflowHandler>
 >;
-export type CustomerTransactionWorkflowHandlers = CustomerTransactionsReadWorkflowHandlers;
-export type CustomerTransactionsWorkflowHandlers = CustomerTransactionsReadWorkflowHandlers;
-export type TransactionWorkflowHandlers = CustomerTransactionsReadWorkflowHandlers;
 export type CustomerTransactionsReadHandlerOptions = Record<never, never>;
-export type CustomerTransactionHandlerOptions = CustomerTransactionsReadHandlerOptions;
-export type CustomerTransactionsHandlerOptions = CustomerTransactionsReadHandlerOptions;
-export type TransactionHandlerOptions = CustomerTransactionsReadHandlerOptions;
 
 const positiveIdSchema: JsonSchema = {
   type: 'integer',
@@ -281,11 +242,9 @@ const transactionCollectionSchema: JsonSchema = objectSchema(
 );
 
 export const customerTransactionItemResponseSchema = transactionResponseItemSchema;
-export const customerTransactionResponseSchema = transactionResponseItemSchema;
+
 export const customerTransactionCollectionResponseSchema = transactionCollectionSchema;
-export const customerTransactionsResponseSchema = transactionCollectionSchema;
-export const transactionItemResponseSchema = transactionResponseItemSchema;
-export const transactionResponseSchema = transactionCollectionSchema;
+
 export const transactionCollectionResponseSchema = transactionCollectionSchema;
 
 const listParameters: readonly RegistryParameter[] = [
@@ -347,25 +306,12 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const customerTransactionsReadOperationDefinitions = keyed(definitions);
-export const customerTransactionsOperationDefinitions =
-  customerTransactionsReadOperationDefinitions;
-export const customerTransactionOperationDefinitions = customerTransactionsReadOperationDefinitions;
-export const transactionReadOperationDefinitions = customerTransactionsReadOperationDefinitions;
-export const transactionOperationDefinitions = customerTransactionsReadOperationDefinitions;
-export const transactionsReadOperationDefinitions = customerTransactionsReadOperationDefinitions;
-export const transactionsOperationDefinitions = customerTransactionsReadOperationDefinitions;
 
 export const customerTransactionsReadArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const customerTransactionsArgumentSchemas = customerTransactionsReadArgumentSchemas;
-export const customerTransactionArgumentSchemas = customerTransactionsReadArgumentSchemas;
-export const transactionReadArgumentSchemas = customerTransactionsReadArgumentSchemas;
-export const transactionArgumentSchemas = customerTransactionsReadArgumentSchemas;
-export const transactionsReadArgumentSchemas = customerTransactionsReadArgumentSchemas;
-export const transactionsArgumentSchemas = customerTransactionsReadArgumentSchemas;
 
 export const customerTransactionsReadResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -375,12 +321,6 @@ export const customerTransactionsReadResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, CustomerTransactionsReadResponseValidator>>;
-export const customerTransactionsResponseValidators = customerTransactionsReadResponseValidators;
-export const customerTransactionResponseValidators = customerTransactionsReadResponseValidators;
-export const transactionReadResponseValidators = customerTransactionsReadResponseValidators;
-export const transactionResponseValidators = customerTransactionsReadResponseValidators;
-export const transactionsReadResponseValidators = customerTransactionsReadResponseValidators;
-export const transactionsResponseValidators = customerTransactionsReadResponseValidators;
 
 export function customerTransactionsReadOperationDefinition(
   operationId: unknown,
@@ -393,13 +333,6 @@ export function customerTransactionsReadOperationDefinition(
   }
   return definition;
 }
-
-export const customerTransactionsOperationDefinition = customerTransactionsReadOperationDefinition;
-export const customerTransactionOperationDefinition = customerTransactionsReadOperationDefinition;
-export const transactionReadOperationDefinition = customerTransactionsReadOperationDefinition;
-export const transactionOperationDefinition = customerTransactionsReadOperationDefinition;
-export const transactionsReadOperationDefinition = customerTransactionsReadOperationDefinition;
-export const transactionsOperationDefinition = customerTransactionsReadOperationDefinition;
 
 function definitionPath(definition: CustomerTransactionsReadOperationDefinition): string {
   return operationIdentityFromId(definition.id).path;
@@ -450,11 +383,6 @@ export function composeCustomerTransactionsReadOperation(
   };
 }
 
-export const composeCustomerTransactionOperation = composeCustomerTransactionsReadOperation;
-export const composeCustomerTransactionsOperation = composeCustomerTransactionsReadOperation;
-export const composeTransactionOperation = composeCustomerTransactionsReadOperation;
-export const composeTransactionsReadOperation = composeCustomerTransactionsReadOperation;
-
 export function normalizeCustomerTransactionsReadOverlay(
   input: unknown = customerTransactionsReadOverlayProjection,
 ): NormalizedOverlay {
@@ -472,12 +400,6 @@ export function normalizeCustomerTransactionsReadOverlay(
   }
   return normalized;
 }
-
-export const normalizeCustomerTransactionOverlay = normalizeCustomerTransactionsReadOverlay;
-export const normalizeCustomerTransactionsOverlay = normalizeCustomerTransactionsReadOverlay;
-export const normalizeTransactionReadOverlay = normalizeCustomerTransactionsReadOverlay;
-export const normalizeTransactionOverlay = normalizeCustomerTransactionsReadOverlay;
-export const normalizeTransactionsReadOverlay = normalizeCustomerTransactionsReadOverlay;
 
 const defaultOverlay = normalizeCustomerTransactionsReadOverlay();
 
@@ -499,12 +421,6 @@ export function composeCustomerTransactionsReadRegistry(
   }
   return { ...registry, operations };
 }
-
-export const composeCustomerTransactionsRegistry = composeCustomerTransactionsReadRegistry;
-export const composeTransactionsReadRegistry = composeCustomerTransactionsReadRegistry;
-export const composeTransactionReadRegistry = composeCustomerTransactionsReadRegistry;
-export const composeTransactionRegistry = composeCustomerTransactionsReadRegistry;
-export const composeTransactionsRegistry = composeCustomerTransactionsReadRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -583,9 +499,6 @@ const readRetryPolicy: RetryPolicy = Object.freeze(
 );
 
 export const customerTransactionsReadRetryPolicy = readRetryPolicy;
-export const customerTransactionsRetryPolicy = readRetryPolicy;
-export const transactionReadRetryPolicy = readRetryPolicy;
-export const transactionsReadRetryPolicy = readRetryPolicy;
 
 export function compileCustomerTransactionsReadRequest(
   operationId: unknown,
@@ -620,12 +533,6 @@ export function compileCustomerTransactionsReadRequest(
     signal,
   };
 }
-
-export const compileCustomerTransactionRequest = compileCustomerTransactionsReadRequest;
-export const compileCustomerTransactionsRequest = compileCustomerTransactionsReadRequest;
-export const compileTransactionReadRequest = compileCustomerTransactionsReadRequest;
-export const compileTransactionRequest = compileCustomerTransactionsReadRequest;
-export const compileTransactionsReadRequest = compileCustomerTransactionsReadRequest;
 
 function mediaTypeMatches(actual: string | null, expected: string): boolean {
   if (actual === null) return false;
@@ -764,12 +671,6 @@ export function parseCustomerTransactionsReadResponse(
   return successResult(definition.id, parsed.data);
 }
 
-export const parseCustomerTransactionResponse = parseCustomerTransactionsReadResponse;
-export const parseCustomerTransactionsResponse = parseCustomerTransactionsReadResponse;
-export const parseTransactionReadResponse = parseCustomerTransactionsReadResponse;
-export const parseTransactionResponse = parseCustomerTransactionsReadResponse;
-export const parseTransactionsReadResponse = parseCustomerTransactionsReadResponse;
-
 export function createCustomerTransactionsReadWorkflowHandlers(
   transport: ExecutorTransport,
   _options?: CustomerTransactionsReadHandlerOptions,
@@ -817,22 +718,10 @@ export function createCustomerTransactionsReadWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createCustomerTransactionWorkflowHandlers =
-  createCustomerTransactionsReadWorkflowHandlers;
-export const createCustomerTransactionsWorkflowHandlers =
-  createCustomerTransactionsReadWorkflowHandlers;
-export const createTransactionReadWorkflowHandlers = createCustomerTransactionsReadWorkflowHandlers;
-export const createTransactionWorkflowHandlers = createCustomerTransactionsReadWorkflowHandlers;
-export const createTransactionsReadWorkflowHandlers =
-  createCustomerTransactionsReadWorkflowHandlers;
-
 export type CustomerTransactionsReadComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: CustomerTransactionsReadWorkflowHandlers;
 };
-export type CustomerTransactionsComposition = CustomerTransactionsReadComposition;
-export type CustomerTransactionComposition = CustomerTransactionsReadComposition;
-export type TransactionComposition = CustomerTransactionsReadComposition;
 
 export function composeCustomerTransactionsRead(
   registry: Registry,
@@ -851,15 +740,4 @@ export function composeCustomerTransactionsRead(
   });
 }
 
-export const composeCustomerTransactions = composeCustomerTransactionsRead;
-export const composeCustomerTransaction = composeCustomerTransactionsRead;
-export const composeTransactionRead = composeCustomerTransactionsRead;
-export const composeTransactionsRead = composeCustomerTransactionsRead;
-export const composeTransactions = composeCustomerTransactionsRead;
-export const composeTransaction = composeCustomerTransactionsRead;
-export const composeCustomerTransactionReads = composeCustomerTransactionsRead;
-
-export const customerTransactionsReadOverlay = customerTransactionsReadOverlayProjection;
 export const customerTransactionsNormalizedOverlay = defaultOverlay;
-export const customerTransactionsOverlay = customerTransactionsReadOverlayProjection;
-export const transactionOverlay = customerTransactionsReadOverlayProjection;

@@ -55,7 +55,7 @@ describe('lead write commands', () => {
     const stdin = async function* () {
       yield await Promise.resolve('{"body":[{"name":"Deal","price":123}]}');
     };
-    const canonical = await runCli(['call', id, '--stdin', '--confirm'], {
+    const canonical = await runCli(['leads', 'create', '--stdin', '--confirm'], {
       runtimeFactory,
       stdin: stdin(),
     });
@@ -88,7 +88,7 @@ describe('lead write commands', () => {
       ['leads', 'update', '12', '--body', '{"name":"New"}', '--dry-run'],
       ['leads', 'update-batch', '--body', '[{"id":12,"price":0}]', '--confirm'],
       ['leads', 'create-complex', '--body', '[{"name":"New"}]'],
-      ['call', 'leads.update', '--id', '12', '--name', 'New', '--dry-run'],
+      ['leads', 'update', '12', '--name', 'New', '--dry-run'],
     ])
       expect((await runCli(args, { runtimeFactory })).exitCode).toBe(0);
     expect(calls[0]).toMatchObject({ arguments: { id: 12, body: { name: 'New' } }, dryRun: true });

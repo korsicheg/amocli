@@ -38,7 +38,6 @@ import { validateJsonValue } from '../../../registry/validator.js';
 import type { BoundedHttpResponse, TransportRequest } from '../../../transport/client.js';
 import {
   USERS_CREATE_BATCH_MAX,
-  USERS_CREATE_MAX_BATCH_SIZE,
   USERS_CREATE_MAX_REQUEST_ID_LENGTH,
   USERS_CREATE_MAX_RIGHTS_PROPERTIES,
   USERS_CREATE_MAX_TEXT_LENGTH,
@@ -54,15 +53,10 @@ import {
   usersCreateRequestIdSchema,
   usersCreateStatusRightSchema,
   usersCreateTasksRightsSchema,
-  usersWriteOverlayProjection,
 } from './overlay.js';
 
 export {
-  DEFAULT_USERS_BATCH_MAX,
-  PROJECT_USERS_BATCH_MAX,
-  USERS_BATCH_MAX,
   USERS_CREATE_BATCH_MAX,
-  USERS_CREATE_MAX_BATCH_SIZE,
   USERS_CREATE_MAX_REQUEST_ID_LENGTH,
   USERS_CREATE_MAX_RIGHTS_PROPERTIES,
   USERS_CREATE_MAX_TEXT_LENGTH,
@@ -78,9 +72,6 @@ export {
   USERS_CREATE_TASK_RIGHT_ACTIONS,
   USERS_CREATE_STATUS_RIGHT_ACTIONS,
   USERS_CREATE_PATH,
-  Users_create,
-  userCreateId,
-  usersCreateOperationId,
   usersCreateBodySchema,
   usersCreateCompaniesRightsSchema,
   usersCreateContactsRightsSchema,
@@ -92,16 +83,12 @@ export {
   usersCreateNameSchema,
   usersCreateOverlayProjection,
   usersCreatePasswordSchema,
-  usersCreateRequestBodySchema,
   usersCreateRequestIdSchema,
   usersCreateRightsSchema,
   usersCreateStatusRightSchema,
   usersCreateStatusRightsValuesSchema,
   usersCreateTasksRightsSchema,
-  usersCreateOperationIds,
-  usersOperationIds,
   usersWriteOperationIds,
-  usersWriteOverlayProjection,
 } from './overlay.js';
 
 const MAX_SAFE_ID = Number.MAX_SAFE_INTEGER;
@@ -287,13 +274,9 @@ export type UsersCreateOperationDefinition = {
   };
   readonly response: RegistryResponseProjection;
 };
-export type UsersWriteOperationDefinition = UsersCreateOperationDefinition;
 export type UsersCreateResponseValidator = (value: unknown) => ValidationResult;
-export type UsersWriteResponseValidator = UsersCreateResponseValidator;
 export type UsersCreateWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type UsersWriteWorkflowHandlers = UsersCreateWorkflowHandlers;
 export type UsersCreateHandlerOptions = { readonly maxBatchSize?: number };
-export type UsersWriteHandlerOptions = UsersCreateHandlerOptions;
 
 function objectSchema(
   properties: Readonly<Record<string, JsonSchema>>,
@@ -374,9 +357,6 @@ export function normalizeUsersCreateOverlay(
   return normalized;
 }
 
-export const normalizeUsersWriteOverlay = normalizeUsersCreateOverlay;
-export const normalizeUserCreateOverlay = normalizeUsersCreateOverlay;
-
 const defaultOverlay = normalizeUsersCreateOverlay();
 const definitions = definitionsForOverlay(defaultOverlay);
 
@@ -389,18 +369,12 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const usersCreateOperationDefinitions = keyed(definitions);
-export const usersWriteOperationDefinitions = usersCreateOperationDefinitions;
-export const userOperationDefinitions = usersCreateOperationDefinitions;
-export const usersOperationDefinitions = usersCreateOperationDefinitions;
 
 export const usersCreateArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const usersWriteArgumentSchemas = usersCreateArgumentSchemas;
-export const userArgumentSchemas = usersCreateArgumentSchemas;
-export const usersArgumentSchemas = usersCreateArgumentSchemas;
 
 export const usersCreateResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -410,9 +384,6 @@ export const usersCreateResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, UsersCreateResponseValidator>>;
-export const usersWriteResponseValidators = usersCreateResponseValidators;
-export const userResponseValidators = usersCreateResponseValidators;
-export const usersResponseValidators = usersCreateResponseValidators;
 
 export function usersCreateOperationDefinition(
   operationId: unknown,
@@ -425,10 +396,6 @@ export function usersCreateOperationDefinition(
   }
   return definition;
 }
-
-export const usersWriteOperationDefinition = usersCreateOperationDefinition;
-export const userCreateOperationDefinition = usersCreateOperationDefinition;
-export const userOperationDefinition = usersCreateOperationDefinition;
 
 function definitionPath(definition: UsersCreateOperationDefinition): string {
   return operationIdentityFromId(definition.id).path;
@@ -479,9 +446,6 @@ export function composeUsersCreateOperation(
   };
 }
 
-export const composeUsersWriteOperation = composeUsersCreateOperation;
-export const composeUserCreateOperation = composeUsersCreateOperation;
-
 export function composeUsersCreateRegistry(
   registry: Registry,
   overlayInput: unknown = usersCreateOverlayProjection,
@@ -496,11 +460,6 @@ export function composeUsersCreateRegistry(
   }
   return { ...registry, operations };
 }
-
-export const composeUsersWriteRegistry = composeUsersCreateRegistry;
-export const composeUserCreateRegistry = composeUsersCreateRegistry;
-export const composeUserRegistry = composeUsersCreateRegistry;
-export const composeUsersRegistry = composeUsersCreateRegistry;
 
 type UserRightValue = 'A' | 'G' | 'M' | 'D';
 
@@ -613,7 +572,6 @@ export type UsersCreateResponseCorrelation = {
     readonly provided: boolean;
   }[];
 };
-export type UsersWriteResponseCorrelation = UsersCreateResponseCorrelation;
 
 export function correlateUsersCreateArguments(
   argumentsValue: unknown,
@@ -670,9 +628,6 @@ export function correlateUsersCreateArguments(
   };
 }
 
-export const correlateUsersArguments = correlateUsersCreateArguments;
-export const correlateUserCreateArguments = correlateUsersCreateArguments;
-
 function effectiveDefinition(
   definition: UsersCreateOperationDefinition,
   composedOperation: RegistryOperation | undefined,
@@ -721,11 +676,6 @@ export function compileUsersCreateRequest(
     signal,
   };
 }
-
-export const compileUsersWriteRequest = compileUsersCreateRequest;
-export const compileUserCreateRequest = compileUsersCreateRequest;
-export const compileUserRequest = compileUsersCreateRequest;
-export const compileUsersRequest = compileUsersCreateRequest;
 
 function jsonMediaType(mediaType: string | null | undefined): boolean {
   if (mediaType === null || mediaType === undefined) return false;
@@ -883,11 +833,6 @@ export function parseUsersCreateResponse(
   return redactResult(successResult(definition.id, parsed.data));
 }
 
-export const parseUsersWriteResponse = parseUsersCreateResponse;
-export const parseUserCreateResponse = parseUsersCreateResponse;
-export const parseUserResponse = parseUsersCreateResponse;
-export const parseUsersResponse = parseUsersCreateResponse;
-
 function transportMutationFailure(operationId: OperationId): ResultEnvelope {
   return errorResult(
     operationId,
@@ -901,7 +846,7 @@ function transportMutationFailure(operationId: OperationId): ResultEnvelope {
 }
 
 function validatedMaxBatchSize(options: UsersCreateHandlerOptions | undefined): number {
-  const maximum = options?.maxBatchSize ?? USERS_CREATE_MAX_BATCH_SIZE;
+  const maximum = options?.maxBatchSize ?? USERS_CREATE_BATCH_MAX;
   if (!Number.isSafeInteger(maximum) || maximum < 1 || maximum > USERS_CREATE_BATCH_MAX) {
     throw new TypeError(`users-create batch max must be between 1 and ${USERS_CREATE_BATCH_MAX}`);
   }
@@ -966,11 +911,6 @@ export function createUsersCreateWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createUsersWriteWorkflowHandlers = createUsersCreateWorkflowHandlers;
-export const createUserCreateWorkflowHandlers = createUsersCreateWorkflowHandlers;
-export const createUserWorkflowHandlers = createUsersCreateWorkflowHandlers;
-export const createUsersWorkflowHandlers = createUsersCreateWorkflowHandlers;
-
 export function extractUsersCreateMutationFieldPaths(
   argumentsValue: unknown,
   operation: RegistryOperation,
@@ -983,9 +923,6 @@ export const usersCreateMutationFieldExtractors: Readonly<Record<string, Mutatio
   Object.freeze({
     [usersCreateId]: extractUsersCreateMutationFieldPaths,
   });
-export const usersWriteMutationFieldExtractors = usersCreateMutationFieldExtractors;
-export const userMutationFieldExtractors = usersCreateMutationFieldExtractors;
-export const usersMutationFieldExtractors = usersCreateMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors = usersCreateMutationFieldExtractors;
 
 export type UsersCreateComposition = {
@@ -993,8 +930,6 @@ export type UsersCreateComposition = {
   readonly customWorkflowHandlers: UsersCreateWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type UsersWriteComposition = UsersCreateComposition;
-export type UserCreateComposition = UsersCreateComposition;
 
 export function composeUsersCreate(
   registry: Registry,
@@ -1009,13 +944,3 @@ export function composeUsersCreate(
     mutationFieldExtractors: usersCreateMutationFieldExtractors,
   });
 }
-
-export const composeUsersWrite = composeUsersCreate;
-export const composeUserCreate = composeUsersCreate;
-export const composeUser = composeUsersCreate;
-export const composeUsers = composeUsersCreate;
-export const composeUsersCreateOperations = composeUsersCreate;
-export const composeUsersWriteOperations = composeUsersCreate;
-export const usersCreateOverlay = usersCreateOverlayProjection;
-export const usersWriteOverlay = usersWriteOverlayProjection;
-export const userCreateOverlay = usersCreateOverlayProjection;

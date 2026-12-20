@@ -23,9 +23,6 @@ export const unsortedDeclineId = canonicalOperationId({
   path: '/api/v4/leads/unsorted/{uid}/decline',
 });
 
-export const unsortedLeadsAcceptId = unsortedAcceptId;
-export const unsortedLeadsDeclineId = unsortedDeclineId;
-
 const uidSchema: JsonSchema = {
   type: 'string',
   minLength: 1,
@@ -103,7 +100,6 @@ export const unsortedLinkResponseSchema: JsonSchema = objectSchema(
 );
 
 export const unsortedDeclineResponseSchema = unsortedAcceptResponseSchema;
-export const unsortedResolutionResponseSchema = unsortedAcceptResponseSchema;
 
 export const unsortedResolutionOverlayProjection = {
   schema_version: 1,
@@ -117,8 +113,6 @@ export const unsortedResolutionOverlayProjection = {
     },
   },
 } as const;
-
-export const unsortedResolutionOverlay = unsortedResolutionOverlayProjection;
 
 export {
   categorySchema,

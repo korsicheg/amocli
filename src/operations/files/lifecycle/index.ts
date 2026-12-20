@@ -58,7 +58,7 @@ import { SafeHttpTransport } from '../../../transport/client.js';
 import type { BoundedHttpResponse, TransportRequest } from '../../../transport/client.js';
 import { TransportError } from '../../../transport/errors.js';
 import {
-  FILES_DELETE_BATCH_MAX,
+  FILES_COLLECTION_MAX,
   FILES_MAX_UUID_LENGTH,
   FILES_PATH,
   FILES_SESSIONS_PATH,
@@ -76,32 +76,23 @@ import {
 } from './overlay.js';
 
 export {
-  FILES_DELETE_BATCH_MAX,
   FILES_MAX_PROPERTIES,
   FILES_MAX_UUID_LENGTH,
   FILES_UPLOAD_MAX_BYTES,
   FILES_UPLOAD_MAX_PART_BYTES,
   FILES_UPLOAD_MAX_PARTS,
-  Files_delete,
-  Files_uploadSession,
   fileLifecycleAbsolutePathSchema,
   fileLifecycleContentTypeSchema,
   fileLifecycleDeleteBodySchema,
-  fileLifecycleDeleteId,
   fileLifecycleDeleteInputSchema,
   fileLifecycleDeleteItemSchema,
   fileLifecycleNameSchema,
-  fileLifecycleOperationIds,
-  fileLifecycleOverlay,
-  fileLifecycleOverlayProjection,
-  fileLifecycleOverlayOperations,
   fileLifecycleUploadInputSchema,
   fileLifecycleUploadSessionBodySchema,
   fileLifecycleUuidSchema,
   filesDeleteId,
   filesDeleteResponseSchema,
   filesLifecycleOperationIds,
-  filesLifecycleOverlay,
   filesLifecycleOverlayOperations,
   filesLifecycleOverlayProjection,
   filesUploadResponseSchema,
@@ -221,19 +212,16 @@ export function normalizeFilesLifecycleOverlay(
   return normalizeOverlay(input, 't22b-files-lifecycle');
 }
 
-export const normalizeFileLifecycleOverlay = normalizeFilesLifecycleOverlay;
-
 const defaultOverlay = normalizeFilesLifecycleOverlay();
 const definitions = definitionsForOverlay(defaultOverlay);
 
 export const filesLifecycleOperationDefinitions = keyed(definitions);
-export const fileLifecycleOperationDefinitions = filesLifecycleOperationDefinitions;
 export const filesLifecycleArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const fileLifecycleArgumentSchemas = filesLifecycleArgumentSchemas;
+
 export const filesLifecycleResponseValidators = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [
@@ -244,7 +232,6 @@ export const filesLifecycleResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, FilesLifecycleResponseValidator>>;
-export const fileLifecycleResponseValidators = filesLifecycleResponseValidators;
 
 export function filesLifecycleOperationDefinition(
   operationId: unknown,
@@ -257,8 +244,6 @@ export function filesLifecycleOperationDefinition(
   }
   return definition;
 }
-
-export const fileLifecycleOperationDefinition = filesLifecycleOperationDefinition;
 
 function expectedRisk(operationId: string): {
   readonly method: 'POST' | 'DELETE';
@@ -346,8 +331,6 @@ export function composeFilesLifecycleOperation(
   };
 }
 
-export const composeFileLifecycleOperation = composeFilesLifecycleOperation;
-
 export function composeFilesLifecycleRegistry(
   registry: Registry,
   overlayInput: unknown = filesLifecycleOverlayProjection,
@@ -363,8 +346,6 @@ export function composeFilesLifecycleRegistry(
   }
   return { ...registry, operations };
 }
-
-export const composeFileLifecycleRegistry = composeFilesLifecycleRegistry;
 
 function assertArguments(
   definition: FilesLifecycleOperationDefinition,
@@ -442,7 +423,7 @@ function normalizeDeleteArguments(
     throw new ExecutorValidationError('files delete arguments are invalid');
   }
   const body = args['body'];
-  if (!Array.isArray(body) || body.length === 0 || body.length > FILES_DELETE_BATCH_MAX) {
+  if (!Array.isArray(body) || body.length === 0 || body.length > FILES_COLLECTION_MAX) {
     throw new ExecutorValidationError('files delete body must be a bounded non-empty array');
   }
   const uuids = body.map((item) => {
@@ -503,8 +484,6 @@ export function compileFilesDeleteRequest(
     signal,
   };
 }
-
-export const compileFileDeleteRequest = compileFilesDeleteRequest;
 
 function jsonMediaType(mediaType: string | null | undefined): boolean {
   if (mediaType === null || mediaType === undefined) return false;
@@ -673,8 +652,6 @@ export function parseFilesUploadResponse(
   return parseUploadCompletionResponse(response, correlation);
 }
 
-export const parseFileUploadResponse = parseFilesUploadResponse;
-
 export function parseFilesDeleteResponse(
   response: BoundedHttpResponse,
   correlation: FilesDeleteResponseCorrelation,
@@ -689,8 +666,6 @@ export function parseFilesDeleteResponse(
   }
   return successResult(filesDeleteId);
 }
-
-export const parseFileDeleteResponse = parseFilesDeleteResponse;
 
 function mutationTransportFailure(error: unknown): NormalizedError {
   const rawStatus =
@@ -1129,8 +1104,6 @@ export function createFilesLifecycleWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createFileLifecycleWorkflowHandlers = createFilesLifecycleWorkflowHandlers;
-
 function extractFilesLifecycleMutationFieldPaths(
   argumentsValue: unknown,
   operation: RegistryOperation,
@@ -1165,7 +1138,7 @@ export const filesLifecycleMutationFieldExtractors: Readonly<
   [filesUploadSessionId]: extractFilesLifecycleMutationFieldPaths,
   [filesDeleteId]: extractFilesLifecycleMutationFieldPaths,
 });
-export const fileLifecycleMutationFieldExtractors = filesLifecycleMutationFieldExtractors;
+
 export const mutationFieldExtractors: MutationFieldExtractors =
   filesLifecycleMutationFieldExtractors;
 
@@ -1195,6 +1168,4 @@ export function composeFilesLifecycle(
   });
 }
 
-export const composeFileLifecycle = composeFilesLifecycle;
-export const composeFilesLifecycleOperations = composeFilesLifecycle;
 export const filesLifecycleNormalizedOverlay = defaultOverlay;

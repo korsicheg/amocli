@@ -27,7 +27,7 @@ describe('notes add', () => {
     const stdin = async function* () {
       yield await Promise.resolve(input);
     };
-    const canonical = await runCli(['call', entityNotesByParentCreateId, '--stdin', '--confirm'], {
+    const canonical = await runCli(['notes', 'create-for-entity', '--stdin', '--confirm'], {
       executor,
       stdin: stdin(),
     });

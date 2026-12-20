@@ -29,7 +29,7 @@ describe('fields, catalogs and tags routes', () => {
         validateJsonValue(input, registry.operations[id]!.request.inputSchema),
         `${group} ${action}`,
       ).toMatchObject({ success: true });
-      const { calls, executor, canonical } = await compareCanonicalInput(
+      const { calls, executor, preferred } = await compareCanonicalInput(
         [group, action],
         id,
         input,
@@ -40,8 +40,8 @@ describe('fields, catalogs and tags routes', () => {
       expect(
         await runCli([group, action, '--stdin', '--confirm'], { executor, stdin }),
         `${group} ${action}`,
-      ).toEqual(canonical);
-      expect(calls[2], `${group} ${action}`).toEqual(calls[0]);
+      ).toEqual(preferred);
+      expect(calls[1], `${group} ${action}`).toEqual(calls[0]);
     }
   });
 

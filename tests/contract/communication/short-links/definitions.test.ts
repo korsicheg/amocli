@@ -7,7 +7,7 @@ import { validateOperationInput } from '../../../../src/registry/build.js';
 import { normalizeOverlay } from '../../../../src/registry/overlay.js';
 import {
   SHORT_LINKS_MAX_BATCH_SIZE,
-  ShortLinks_create,
+  shortLinksCreateId,
   composeShortLinks,
   normalizeShortLinksOverlay,
   shortLinksCreateBodySchema,
@@ -50,10 +50,10 @@ const composition = composeShortLinks(
 
 describe('short-link definitions', () => {
   it('owns only ShortLinks_create and consumes the authoritative conflict overlay', () => {
-    expect(Object.keys(shortLinksOperationDefinitions)).toEqual([ShortLinks_create]);
+    expect(Object.keys(shortLinksOperationDefinitions)).toEqual([shortLinksCreateId]);
     expect(normalizeShortLinksOverlay()).toEqual(normalizeOverlay(overlay, 't20e-short-links'));
     expect(shortLinksOverlayProjection).toEqual(overlay);
-    expect(composition.registry.operations[ShortLinks_create]?.metadata).toMatchObject({
+    expect(composition.registry.operations[shortLinksCreateId]?.metadata).toMatchObject({
       family: 'short-links',
       availability: 'documented',
       implementation: 'custom-workflow',
@@ -71,21 +71,21 @@ describe('short-link definitions', () => {
 
   it('requires the official nonempty batch metadata and bounds actual batch size', () => {
     expect(
-      validateOperationInput(composition.registry, ShortLinks_create, { body: [requestItem] })
+      validateOperationInput(composition.registry, shortLinksCreateId, { body: [requestItem] })
         .success,
     ).toBe(true);
     expect(
-      validateOperationInput(composition.registry, ShortLinks_create, {
+      validateOperationInput(composition.registry, shortLinksCreateId, {
         body: [{ url: requestItem.url }],
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composition.registry, ShortLinks_create, {
+      validateOperationInput(composition.registry, shortLinksCreateId, {
         body: [{ ...requestItem, metadata: { entity_type: 'leads', entity_id: 321 } }],
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composition.registry, ShortLinks_create, {
+      validateOperationInput(composition.registry, shortLinksCreateId, {
         body: Array.from({ length: SHORT_LINKS_MAX_BATCH_SIZE + 1 }, () => requestItem),
       }).success,
     ).toBe(false);
@@ -99,10 +99,11 @@ describe('short-link definitions', () => {
       required: ['url', 'metadata'],
       additionalProperties: false,
     });
-    expect(shortLinksResponseValidators[ShortLinks_create]?.(responseValue).success).toBe(true);
-    expect(shortLinksResponseValidators[ShortLinks_create]?.({}).success).toBe(false);
+    expect(shortLinksResponseValidators[shortLinksCreateId]?.(responseValue).success).toBe(true);
+    expect(shortLinksResponseValidators[shortLinksCreateId]?.({}).success).toBe(false);
     expect(
-      shortLinksResponseValidators[ShortLinks_create]?.({ _embedded: { short_links: [] } }).success,
+      shortLinksResponseValidators[shortLinksCreateId]?.({ _embedded: { short_links: [] } })
+        .success,
     ).toBe(false);
   });
 
@@ -135,7 +136,7 @@ describe('short-link definitions', () => {
     });
     const args = { body: [requestItem] };
     expect(
-      await executor.execute({ operationId: ShortLinks_create, arguments: args }),
+      await executor.execute({ operationId: shortLinksCreateId, arguments: args }),
     ).toMatchObject({
       outcome: 'error',
       error: { code: 'POLICY_DENIED', details: { reason: 'confirmation-required' } },
@@ -143,7 +144,7 @@ describe('short-link definitions', () => {
     expect(dispatches).toBe(0);
     expect(
       await executor.execute({
-        operationId: ShortLinks_create,
+        operationId: shortLinksCreateId,
         confirmationProvided: true,
         arguments: args,
       }),
@@ -186,7 +187,7 @@ describe('short-link definitions', () => {
     });
     expect(
       await executor.execute({
-        operationId: ShortLinks_create,
+        operationId: shortLinksCreateId,
         confirmationProvided: true,
         arguments: { body: [requestItem] },
       }),

@@ -145,27 +145,15 @@ export const PUBLIC_COMMANDS: readonly PublicCommandDescriptor[] = [
       target,
     })),
   })),
-  ...(['ops', 'operations'] as const).map((name) => ({
-    name,
-    summary: `Discover ${name}`,
-    kind: 'group' as const,
-    children: (name === 'ops' ? ['list', 'search'] : ['list', 'search', 'describe', 'schema']).map(
-      (action) => ({ name: action, summary: `${action} operations`, kind: 'action' as const }),
-    ),
-  })),
-  ...['schema', 'call', 'completion', 'status', 'version'].map((name) => ({
+  ...['completion', 'status', 'version'].map((name) => ({
     name,
     summary: `${name} utility`,
     kind: 'utility' as const,
   })),
 ];
 
-const LEGACY_DISCOVERY = new Set(['ops', 'operations', 'schema', 'call']);
-
-export function discoveryCommands(complete: boolean): readonly PublicCommandDescriptor[] {
-  return complete
-    ? PUBLIC_COMMANDS.filter(({ name }) => !LEGACY_DISCOVERY.has(name))
-    : PUBLIC_COMMANDS;
+export function discoveryCommands(): readonly PublicCommandDescriptor[] {
+  return PUBLIC_COMMANDS;
 }
 
 export function findPublicDescriptor(

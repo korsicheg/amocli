@@ -56,11 +56,6 @@ import {
 
 export {
   CUSTOMER_SEGMENT_BY_ID_PATH,
-  CUSTOMER_SEGMENT_CREATE_PATH,
-  CUSTOMER_SEGMENT_DELETE_BY_ID_PATH,
-  CUSTOMER_SEGMENT_UPDATE_BY_ID_PATH,
-  CUSTOMER_SEGMENTS_CREATE_PATH,
-  CUSTOMER_SEGMENTS_DELETE_BY_ID_PATH,
   CUSTOMER_SEGMENTS_MAX_AVAILABLE_PRODUCTS_PRICE_TYPES,
   CUSTOMER_SEGMENTS_MAX_CUSTOM_FIELDS,
   CUSTOMER_SEGMENTS_MAX_CUSTOM_FIELD_VALUES,
@@ -68,50 +63,12 @@ export {
   CUSTOMER_SEGMENTS_MAX_REQUEST_ID_LENGTH,
   CUSTOMER_SEGMENTS_MAX_TEXT_LENGTH,
   CUSTOMER_SEGMENTS_PATH,
-  CUSTOMER_SEGMENTS_UPDATE_BY_ID_PATH,
-  CustomerSegments_create,
-  CustomerSegments_deleteById,
-  CustomerSegments_updateById,
-  customerConfigSegmentsOperationIds,
-  customerConfigSegmentsOverlayOperations,
-  customerConfigSegmentsOverlayProjection,
-  customerConfigSegmentsWriteOperationIds,
-  customerSegmentCreate,
-  customerSegmentCreateBodySchema,
-  customerSegmentCreateId,
-  customerSegmentCreateOperationId,
   customerSegmentCreateItemSchema,
-  customerSegmentDeleteById,
-  customerSegmentDeleteByIdId,
-  customerSegmentDeleteByIdOperationId,
-  customerSegmentMutationOperationIds,
-  customerSegmentOperationIds,
-  customerSegmentsOperationIds,
-  customerConfigOperationIds,
-  customerSegmentUpdateById,
-  customerSegmentUpdateByIdBodySchema,
-  customerSegmentUpdateByIdId,
-  customerSegmentUpdateByIdOperationId,
-  customerSegmentWriteOverlayOperations,
-  customerSegmentWriteOverlayProjection,
-  customerSegmentsCreate,
   customerSegmentsCreateBodySchema,
   customerSegmentsCreateId,
-  customerSegmentsCreateOperationId,
-  customerSegmentsCreateRequestBodySchema,
-  customerSegmentsDeleteById,
   customerSegmentsDeleteByIdId,
-  customerSegmentsDeleteByIdOperationId,
-  customerSegmentsMutationOperationIds,
-  customerSegmentsMutationOverlayOperations,
-  customerSegmentsOverlayOperations,
-  customerSegmentsOverlayProjection,
-  customerSegmentsOverlay,
-  customerSegmentsUpdateById,
   customerSegmentsUpdateByIdBodySchema,
   customerSegmentsUpdateByIdId,
-  customerSegmentsUpdateByIdOperationId,
-  customerSegmentsUpdateByIdRequestBodySchema,
   customerSegmentsWriteOperationIds,
   customerSegmentsWriteOverlayOperations,
   customerSegmentsWriteOverlayProjection,
@@ -131,14 +88,9 @@ export type CustomerSegmentsWriteOperationDefinition = {
   };
   readonly response: RegistryResponseProjection;
 };
-export type CustomerSegmentWriteOperationDefinition = CustomerSegmentsWriteOperationDefinition;
-export type CustomerSegmentsMutationOperationDefinition = CustomerSegmentsWriteOperationDefinition;
 export type CustomerSegmentsWriteResponseValidator = (value: unknown) => ValidationResult;
-export type CustomerSegmentWriteResponseValidator = CustomerSegmentsWriteResponseValidator;
 export type CustomerSegmentsWriteWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type CustomerSegmentWriteWorkflowHandlers = CustomerSegmentsWriteWorkflowHandlers;
 export type CustomerSegmentsWriteHandlerOptions = Record<never, never>;
-export type CustomerSegmentWriteHandlerOptions = CustomerSegmentsWriteHandlerOptions;
 
 const positiveIdSchema: JsonSchema = {
   type: 'integer',
@@ -328,12 +280,10 @@ const objectResponseSchema: JsonSchema = objectSchema(
 );
 
 export const customerSegmentsCreateResponseSchema = createResponseSchema;
-export const customerSegmentCreateResponseSchema = createResponseSchema;
+
 export const customerSegmentsUpdateByIdResponseSchema = segmentResponseSchema;
-export const customerSegmentUpdateByIdResponseSchema = segmentResponseSchema;
+
 export const customerSegmentsDeleteByIdResponseSchema = objectResponseSchema;
-export const customerSegmentDeleteByIdResponseSchema = objectResponseSchema;
-export const customerSegmentsMutationResponseSchema = objectResponseSchema;
 
 const createResponse: RegistryResponseProjection = {
   mediaType: HAL_JSON_MEDIA_TYPE,
@@ -376,9 +326,6 @@ const deleteRisk: RiskClassification = Object.freeze({
 export const customerSegmentsCreateRisk = createRisk;
 export const customerSegmentsUpdateByIdRisk = updateRisk;
 export const customerSegmentsDeleteByIdRisk = deleteRisk;
-export const customerSegmentCreateRisk = createRisk;
-export const customerSegmentUpdateByIdRisk = updateRisk;
-export const customerSegmentDeleteByIdRisk = deleteRisk;
 
 const idParameter = pathParameter('id');
 
@@ -456,10 +403,6 @@ export function normalizeCustomerSegmentsWriteOverlay(
   return normalized;
 }
 
-export const normalizeCustomerSegmentWriteOverlay = normalizeCustomerSegmentsWriteOverlay;
-export const normalizeCustomerSegmentsMutationOverlay = normalizeCustomerSegmentsWriteOverlay;
-export const normalizeCustomerConfigSegmentsWriteOverlay = normalizeCustomerSegmentsWriteOverlay;
-
 const defaultOverlay = normalizeCustomerSegmentsWriteOverlay();
 const definitions = definitionsForOverlay(defaultOverlay);
 
@@ -472,26 +415,12 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const customerSegmentsWriteOperationDefinitions = keyed(definitions);
-export const customerSegmentWriteOperationDefinitions = customerSegmentsWriteOperationDefinitions;
-export const customerSegmentsMutationOperationDefinitions =
-  customerSegmentsWriteOperationDefinitions;
-export const customerSegmentsOperationDefinitions = customerSegmentsWriteOperationDefinitions;
-export const customerSegmentOperationDefinitions = customerSegmentsWriteOperationDefinitions;
-export const customerConfigOperationDefinitions = customerSegmentsWriteOperationDefinitions;
-export const customerConfigSegmentsWriteOperationDefinitions =
-  customerSegmentsWriteOperationDefinitions;
 
 export const customerSegmentsWriteArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const customerSegmentWriteArgumentSchemas = customerSegmentsWriteArgumentSchemas;
-export const customerSegmentsMutationArgumentSchemas = customerSegmentsWriteArgumentSchemas;
-export const customerSegmentsArgumentSchemas = customerSegmentsWriteArgumentSchemas;
-export const customerSegmentArgumentSchemas = customerSegmentsWriteArgumentSchemas;
-export const customerConfigArgumentSchemas = customerSegmentsWriteArgumentSchemas;
-export const customerConfigSegmentsWriteArgumentSchemas = customerSegmentsWriteArgumentSchemas;
 
 export const customerSegmentsWriteResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -501,13 +430,6 @@ export const customerSegmentsWriteResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, CustomerSegmentsWriteResponseValidator>>;
-export const customerSegmentWriteResponseValidators = customerSegmentsWriteResponseValidators;
-export const customerSegmentsMutationResponseValidators = customerSegmentsWriteResponseValidators;
-export const customerSegmentsResponseValidators = customerSegmentsWriteResponseValidators;
-export const customerSegmentResponseValidators = customerSegmentsWriteResponseValidators;
-export const customerConfigResponseValidators = customerSegmentsWriteResponseValidators;
-export const customerConfigSegmentsWriteResponseValidators =
-  customerSegmentsWriteResponseValidators;
 
 export function customerSegmentsWriteOperationDefinition(
   operationId: unknown,
@@ -520,12 +442,6 @@ export function customerSegmentsWriteOperationDefinition(
   }
   return definition;
 }
-
-export const customerSegmentWriteOperationDefinition = customerSegmentsWriteOperationDefinition;
-export const customerSegmentsMutationOperationDefinition = customerSegmentsWriteOperationDefinition;
-export const customerSegmentOperationDefinition = customerSegmentsWriteOperationDefinition;
-export const customerConfigSegmentsWriteOperationDefinition =
-  customerSegmentsWriteOperationDefinition;
 
 function definitionPath(definition: CustomerSegmentsWriteOperationDefinition): string {
   return operationIdentityFromId(definition.id).path;
@@ -585,10 +501,6 @@ export function composeCustomerSegmentsWriteOperation(
   };
 }
 
-export const composeCustomerSegmentWriteOperation = composeCustomerSegmentsWriteOperation;
-export const composeCustomerSegmentsMutationOperation = composeCustomerSegmentsWriteOperation;
-export const composeCustomerConfigSegmentsWriteOperation = composeCustomerSegmentsWriteOperation;
-
 export function composeCustomerSegmentsWriteRegistry(
   registry: Registry,
   overlayInput: unknown = customerSegmentsWriteOverlayProjection,
@@ -605,12 +517,7 @@ export function composeCustomerSegmentsWriteRegistry(
   return { ...registry, operations };
 }
 
-export const composeCustomerSegmentWriteRegistry = composeCustomerSegmentsWriteRegistry;
-export const composeCustomerSegmentsMutationRegistry = composeCustomerSegmentsWriteRegistry;
-export const composeCustomerConfigSegmentsWriteRegistry = composeCustomerSegmentsWriteRegistry;
-
 export const CUSTOMER_SEGMENT_DELETE_ACTION_FIELD_PATH = '/action';
-export const CUSTOMER_SEGMENTS_DELETE_ACTION_FIELD_PATH = CUSTOMER_SEGMENT_DELETE_ACTION_FIELD_PATH;
 
 export function extractCustomerSegmentsWriteMutationFieldPaths(
   argumentsValue: unknown,
@@ -622,10 +529,6 @@ export function extractCustomerSegmentsWriteMutationFieldPaths(
   return normalizeMutatedFieldPaths(collectBodyMutatedFieldPaths(argumentsValue));
 }
 
-export const extractCustomerSegmentWriteMutationFieldPaths =
-  extractCustomerSegmentsWriteMutationFieldPaths;
-export const customerSegmentsMutationFieldPaths = extractCustomerSegmentsWriteMutationFieldPaths;
-
 export const customerSegmentsWriteMutationFieldExtractors: Readonly<
   Record<string, MutationFieldExtractor>
 > = Object.freeze({
@@ -633,11 +536,6 @@ export const customerSegmentsWriteMutationFieldExtractors: Readonly<
   [customerSegmentsUpdateByIdId]: extractCustomerSegmentsWriteMutationFieldPaths,
   [customerSegmentsDeleteByIdId]: extractCustomerSegmentsWriteMutationFieldPaths,
 });
-export const customerSegmentWriteMutationFieldExtractors =
-  customerSegmentsWriteMutationFieldExtractors;
-export const customerSegmentsMutationFieldExtractors = customerSegmentsWriteMutationFieldExtractors;
-export const customerConfigSegmentsWriteMutationFieldExtractors =
-  customerSegmentsWriteMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors =
   customerSegmentsWriteMutationFieldExtractors;
 
@@ -718,7 +616,6 @@ export type CustomerSegmentPatchResponseCorrelation = {
   readonly targetId: number;
   readonly requestId?: string;
 };
-export type CustomerSegmentsWriteResponseCorrelation = CustomerSegmentPatchResponseCorrelation;
 
 function assertRequestId(value: unknown): string {
   if (
@@ -790,12 +687,6 @@ export function compileCustomerSegmentsWriteRequest(
     signal,
   };
 }
-
-export const compileCustomerSegmentWriteRequest = compileCustomerSegmentsWriteRequest;
-export const compileCustomerSegmentsMutationRequest = compileCustomerSegmentsWriteRequest;
-export const compileCustomerSegmentsRequest = compileCustomerSegmentsWriteRequest;
-export const compileCustomerConfigSegmentsWriteRequest = compileCustomerSegmentsWriteRequest;
-export const compileCustomerConfigSegmentsRequest = compileCustomerSegmentsWriteRequest;
 
 function mediaTypeMatches(actual: string | null, expected: string): boolean {
   if (actual === null) return false;
@@ -934,12 +825,6 @@ export function parseCustomerSegmentsWriteResponse(
   return successResult(definition.id, parsed.data);
 }
 
-export const parseCustomerSegmentWriteResponse = parseCustomerSegmentsWriteResponse;
-export const parseCustomerSegmentsMutationResponse = parseCustomerSegmentsWriteResponse;
-export const parseCustomerSegmentsResponse = parseCustomerSegmentsWriteResponse;
-export const parseCustomerConfigSegmentsWriteResponse = parseCustomerSegmentsWriteResponse;
-export const parseCustomerConfigSegmentsResponse = parseCustomerSegmentsWriteResponse;
-
 function transportMutationFailure(error: unknown): NormalizedError {
   const rawStatus =
     error instanceof Error ? (error as Error & { status?: unknown }).status : undefined;
@@ -1038,23 +923,11 @@ export function createCustomerSegmentsWriteWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createCustomerSegmentWriteWorkflowHandlers =
-  createCustomerSegmentsWriteWorkflowHandlers;
-export const createCustomerSegmentsMutationWorkflowHandlers =
-  createCustomerSegmentsWriteWorkflowHandlers;
-export const createCustomerSegmentsWorkflowHandlers = createCustomerSegmentsWriteWorkflowHandlers;
-export const createCustomerConfigSegmentsWriteWorkflowHandlers =
-  createCustomerSegmentsWriteWorkflowHandlers;
-export const createCustomerConfigSegmentsWorkflowHandlers =
-  createCustomerSegmentsWriteWorkflowHandlers;
-
 export type CustomerSegmentsWriteComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: CustomerSegmentsWriteWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type CustomerSegmentWriteComposition = CustomerSegmentsWriteComposition;
-export type CustomerSegmentsMutationComposition = CustomerSegmentsWriteComposition;
 
 export function composeCustomerSegmentsWrite(
   registry: Registry,
@@ -1073,10 +946,3 @@ export function composeCustomerSegmentsWrite(
     mutationFieldExtractors: customerSegmentsWriteMutationFieldExtractors,
   });
 }
-
-export const composeCustomerSegmentWrite = composeCustomerSegmentsWrite;
-export const composeCustomerSegmentsMutation = composeCustomerSegmentsWrite;
-export const composeCustomerSegments = composeCustomerSegmentsWrite;
-export const composeCustomerConfigSegmentsWrite = composeCustomerSegmentsWrite;
-export const composeCustomerConfigSegments = composeCustomerSegmentsWrite;
-export const composeCustomerSegmentsWriteOperations = composeCustomerSegmentsWrite;

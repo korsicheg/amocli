@@ -96,7 +96,6 @@ export {
 } from './overlay.js';
 
 export type FilesMetadataService = FilesServiceClient;
-export type FilesMetadataClient = FilesMetadataService;
 
 export type FilesMetadataWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
 export type FilesMetadataResponseValidator = (value: unknown) => ValidationResult;
@@ -275,19 +274,17 @@ export function normalizeFilesMetadataOverlay(
   return normalizeOverlay(input, 't22a-files-metadata');
 }
 
-export const normalizeFilesOverlay = normalizeFilesMetadataOverlay;
-
 const defaultOverlay = normalizeFilesMetadataOverlay();
 const effectiveDefinitions = definitionsForOverlay(defaultOverlay);
 
 export const filesMetadataOperationDefinitions = keyed(effectiveDefinitions);
-export const fileOperationDefinitions = filesMetadataOperationDefinitions;
+
 export const filesMetadataArgumentSchemas = Object.freeze(
   Object.fromEntries(
     effectiveDefinitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const fileArgumentSchemas = filesMetadataArgumentSchemas;
+
 export const filesMetadataResponseValidators = Object.freeze(
   Object.fromEntries(
     effectiveDefinitions.map((definition) => [
@@ -296,14 +293,6 @@ export const filesMetadataResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, FilesMetadataResponseValidator>>;
-export const fileResponseValidators = filesMetadataResponseValidators;
-
-export const Files_get = filesGetId;
-export const Files_getOne = filesGetOneId;
-export const Files_updateOne = filesUpdateOneId;
-export const File_get = filesGetId;
-export const File_getOne = filesGetOneId;
-export const File_updateOne = filesUpdateOneId;
 
 export function filesMetadataOperationDefinition(
   operationId: unknown,
@@ -316,9 +305,6 @@ export function filesMetadataOperationDefinition(
   }
   return definition;
 }
-
-export const fileOperationDefinition = filesMetadataOperationDefinition;
-export const filesOperationDefinition = filesMetadataOperationDefinition;
 
 function expectedRisk(operationId: OperationId): {
   readonly method: 'GET' | 'PATCH';
@@ -401,8 +387,6 @@ export function composeFilesMetadataOperation(
   };
 }
 
-export const composeFileMetadataOperation = composeFilesMetadataOperation;
-
 export function composeFilesMetadataRegistry(
   registry: Registry,
   overlayInput: unknown = filesOverlayProjection,
@@ -417,8 +401,6 @@ export function composeFilesMetadataRegistry(
   }
   return { ...registry, operations };
 }
-
-export const composeFilesRegistry = composeFilesMetadataRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -540,7 +522,6 @@ export const filesMetadataReadRetryPolicy: RetryPolicy = Object.freeze(
     honorRetryAfter: true,
   }),
 );
-export const filesReadRetryPolicy = filesMetadataReadRetryPolicy;
 
 export function compileFilesMetadataRequest(
   operationId: unknown,
@@ -584,8 +565,6 @@ export function compileFilesMetadataRequest(
   };
   return request;
 }
-
-export const compileFileMetadataRequest = compileFilesMetadataRequest;
 
 function jsonMediaType(mediaType: string | null | undefined): boolean {
   if (mediaType === null || mediaType === undefined) return false;
@@ -728,7 +707,6 @@ function invalidResponseResult(
 export type FilesMetadataResponseCorrelation = {
   readonly uuid: string;
 };
-export type FilesResponseCorrelation = FilesMetadataResponseCorrelation;
 
 export function parseFilesMetadataResponse(
   operationId: unknown,
@@ -773,9 +751,6 @@ export function parseFilesMetadataResponse(
   }
   return successResult(definition.id, parsed.data);
 }
-
-export const parseFileMetadataResponse = parseFilesMetadataResponse;
-export const parseFilesResponse = parseFilesMetadataResponse;
 
 function effectiveDefinition(
   definition: FilesMetadataOperationDefinition,
@@ -914,8 +889,6 @@ export function createFilesMetadataWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createFileMetadataWorkflowHandlers = createFilesMetadataWorkflowHandlers;
-
 function extractFilesUpdateFieldPaths(
   argumentsValue: unknown,
   _operation: RegistryOperation,
@@ -933,18 +906,15 @@ function extractFilesUpdateFieldPaths(
 export const filesMetadataMutationFieldExtractors: Readonly<
   Record<string, MutationFieldExtractor>
 > = Object.freeze({ [filesUpdateOneId]: extractFilesUpdateFieldPaths });
-export const filesMutationFieldExtractors = filesMetadataMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors =
   filesMetadataMutationFieldExtractors;
 export const filesUpdateTrustedFields = FILE_UPDATE_TRUSTED_FIELDS;
-export const FILES_UPDATE_TRUSTED_FIELDS = FILE_UPDATE_TRUSTED_FIELDS;
 
 export type FilesMetadataComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: FilesMetadataWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type FilesComposition = FilesMetadataComposition;
 
 export function composeFilesMetadata(
   registry: Registry,
@@ -966,7 +936,4 @@ export function composeFilesMetadata(
   });
 }
 
-export const composeFileMetadata = composeFilesMetadata;
-export const composeFiles = composeFilesMetadata;
-export const composeFilesMetadataOperations = composeFilesMetadata;
 export const filesMetadataNormalizedOverlay = defaultOverlay;

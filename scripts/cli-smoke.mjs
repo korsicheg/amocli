@@ -9,6 +9,18 @@ if (!help.stdout.includes('Usage: amocli')) {
   throw new Error('CLI help smoke check failed');
 }
 
+const rootHelp = JSON.parse(
+  (await execFileAsync(process.execPath, ['dist/cli/main.js', '--help', '--json'])).stdout,
+);
+assert.deepEqual(rootHelp.path, []);
+assert.ok(rootHelp.commands.some((command) => command.name === 'leads'));
+const resourceHelp = JSON.parse(
+  (await execFileAsync(process.execPath, ['dist/cli/main.js', 'leads', 'get', '--help', '--json']))
+    .stdout,
+);
+assert.deepEqual(resourceHelp.path, ['leads', 'get']);
+assert.ok(Array.isArray(resourceHelp.options));
+
 const version = await execFileAsync(process.execPath, ['dist/cli/main.js', '--version']);
 if (version.stdout.trim() !== 'amocli 0.3.3') {
   throw new Error('CLI version smoke check failed');

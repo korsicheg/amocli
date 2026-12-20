@@ -1,10 +1,8 @@
-import { COMMAND_ALIASES } from './catalog.js';
 import { DIRECTORY_ROUTES } from './directories.js';
 import { TASK_ROUTES } from './tasks.js';
 import { PEOPLE_RESOURCES } from './people.js';
 import type { Registry } from '../registry/types.js';
 import { discoveryCommands, findPublicDescriptor, RESOURCE_ROUTES } from './routes.js';
-import { hasCompleteRouteCoverage } from './route-coverage.js';
 import { publicLeafHelp } from './public-help.js';
 import { GENERIC_RESOURCE_ROUTES } from './generic-routes.js';
 
@@ -13,8 +11,6 @@ export const COMPLETION_SHELLS = ['bash', 'zsh', 'fish'] as const;
 
 // Only publicly accepted commands and flags belong here; aliases come from the catalog.
 export function generateCompletion(shell: CompletionShell, registry: Registry): string {
-  const aliases = COMMAND_ALIASES.map(([name]) => name).join(' ');
-  const complete = hasCompleteRouteCoverage(registry);
   const routeFlags = (group: string, action: string) => {
     const descriptor = findPublicDescriptor(group, action);
     return descriptor
@@ -25,15 +21,10 @@ export function generateCompletion(shell: CompletionShell, registry: Registry): 
   };
   const leadActions = Object.keys(RESOURCE_ROUTES['leads']!).join(' ');
   const peopleActions = Object.keys(RESOURCE_ROUTES['contacts']!).join(' ');
-  const commands = discoveryCommands(complete)
+  const commands = discoveryCommands()
     .map(({ name }) => name)
     .join(' ');
-  const root = `${commands} --help --version${complete ? '' : ' --status'}`;
-  const ops = '--query --family --dispatchable --page --help';
-  const operations = 'list search describe schema --help';
-  const flags =
-    '--input --stdin --dry-run --confirm --human --json --table --plain --fields --no-color --help';
-  const call = `${aliases} ${flags}`;
+  const root = `${commands} --help --version`;
   const get = routeFlags('leads', 'get');
   const listFlags = (name: string) => {
     const group = name.split('.')[0]!;
@@ -48,7 +39,6 @@ export function generateCompletion(shell: CompletionShell, registry: Registry): 
   const taskUpdate = routeFlags('tasks', 'update');
   const move = routeFlags('leads', 'move');
   const assign = routeFlags('leads', 'assign');
-  const describe = `${aliases} --help`;
   const fishPeople = PEOPLE_RESOURCES.map(
     (
       group,
@@ -84,13 +74,6 @@ export function generateCompletion(shell: CompletionShell, registry: Registry): 
     return `# Load with: amocli completion fish | source
 complete -c amocli -f
 complete -c amocli -n 'not __fish_seen_subcommand_from ${commands}' -a '${root}'
- ${
-   complete
-     ? ''
-     : `complete -c amocli -n '__fish_seen_subcommand_from ops; and not __fish_seen_subcommand_from list search' -a 'list search --help'
- complete -c amocli -n '__fish_seen_subcommand_from ops; and __fish_seen_subcommand_from list search' -a '${ops}'
-`
- }
 complete -c amocli -n '__fish_seen_subcommand_from leads; and not __fish_seen_subcommand_from ${leadActions}' -a '${leadActions} --help'
 complete -c amocli -n '__fish_seen_subcommand_from leads; and __fish_seen_subcommand_from show contacts tasks notes timeline' -a '${routeFlags('leads', 'show')}'
 complete -c amocli -n '__fish_seen_subcommand_from leads; and __fish_seen_subcommand_from move' -a '${move}'
@@ -108,20 +91,6 @@ complete -c amocli -n '__fish_seen_subcommand_from tasks; and __fish_seen_subcom
  complete -c amocli -n '__fish_seen_subcommand_from tasks; and __fish_seen_subcommand_from update' -a '${taskUpdate}'
 complete -c amocli -n '__fish_seen_subcommand_from tasks; and __fish_seen_subcommand_from complete' -a '${routeFlags('tasks', 'complete')}'
 ${fishPeople}
- ${
-   complete
-     ? ''
-     : `complete -c amocli -n '__fish_seen_subcommand_from operations; and not __fish_seen_subcommand_from list search describe schema' -a '${operations}'
-complete -c amocli -n '__fish_seen_subcommand_from call' -a '${call}'
-complete -c amocli -n '__fish_seen_subcommand_from call; and __fish_seen_subcommand_from leads.list' -a '${list}'
-complete -c amocli -n '__fish_seen_subcommand_from call; and __fish_seen_subcommand_from tasks.list' -a '${taskList}'
-complete -c amocli -n '__fish_seen_subcommand_from call; and __fish_seen_subcommand_from tasks.get' -a '${taskGet}'
-complete -c amocli -n '__fish_seen_subcommand_from call; and __fish_seen_subcommand_from tasks.update' -a '${taskUpdate}'
-complete -c amocli -n '__fish_seen_subcommand_from call; and __fish_seen_subcommand_from tasks.create tasks.update-batch' -a '${batch}'
-complete -c amocli -n '__fish_seen_subcommand_from describe schema' -a '${describe}'
- complete -c amocli -n '__fish_seen_subcommand_from operations; and __fish_seen_subcommand_from search' -a '--query --help'
-`
- }
 complete -c amocli -n '__fish_seen_subcommand_from completion' -a 'bash zsh fish --help'
 `;
   }
@@ -135,24 +104,7 @@ complete -c amocli -n '__fish_seen_subcommand_from completion' -a 'bash zsh fish
           .join('\n')}\n        *) candidates='--help' ;;\n      esac ;;`,
     )
     .join('\n');
-  const cases = `${
-    complete
-      ? ''
-      : `    operations)
-      case "$sub" in
-        '') candidates='${operations}' ;;
-        search) candidates='--query --help' ;;
-        describe|schema) candidates='${describe}' ;;
-        *) candidates='--help' ;;
-      esac ;;
-    ops)
-      case "$sub" in
-        '') candidates='list search --help' ;;
-        list|search) candidates='${ops}' ;;
-        *) candidates='--help' ;;
-      esac ;;
-`
-  }    leads)
+  const cases = `    leads)
       case "$sub" in
         '') candidates='${leadActions} --help' ;;
         show|contacts|tasks|notes|timeline) candidates='${routeFlags('leads', 'show')}' ;;
@@ -176,12 +128,6 @@ ${directoryCases}
         complete) candidates='${routeFlags('tasks', 'complete')}' ;;
         *) candidates='--help' ;;
       esac ;;
-${
-  complete
-    ? ''
-    : `    call) case "$sub" in leads.list) candidates='${list}' ;; leads.get) candidates='${get}' ;; tasks.list) candidates='${taskList}' ;; tasks.get) candidates='${taskGet}' ;; tasks.update) candidates='${taskUpdate}' ;; tasks.create|tasks.update-batch) candidates='${batch}' ;; *) candidates='${call}' ;; esac ;;
-`
-}
 ${PEOPLE_RESOURCES.map(
   (group) => `    ${group})
       case "$sub" in
@@ -194,12 +140,6 @@ ${PEOPLE_RESOURCES.map(
         *) candidates='--help' ;;
       esac ;;`,
 ).join('\n')}
-${
-  complete
-    ? ''
-    : `    schema) candidates='${describe}' ;;
-`
-}
     completion) candidates='bash zsh fish --help' ;;
     '') candidates='${root}' ;;
     *) candidates='--help' ;;

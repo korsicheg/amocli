@@ -47,22 +47,10 @@ import type { customerCrudOperationIds } from './overlay.js';
 export {
   CUSTOMERS_CRUD_BATCH_MAX,
   customerCrudOperationIds,
-  customersCrudOperationIds,
-  customerOperationIds,
-  customersOperationIds,
-  customerCreateId,
-  customerUpdateId,
-  customerUpdateByIdId,
   customersCreateId,
   customersUpdateId,
   customersUpdateByIdId,
-  Customers_create,
-  Customers_update,
-  Customers_updateById,
 } from './overlay.js';
-
-export const DEFAULT_CUSTOMERS_CRUD_BATCH_MAX = CUSTOMERS_CRUD_BATCH_MAX;
-export const PROJECT_CUSTOMERS_CRUD_BATCH_MAX = CUSTOMERS_CRUD_BATCH_MAX;
 
 const MAX_SAFE_ID = Number.MAX_SAFE_INTEGER;
 const MAX_LINK_PROPERTIES = 64;
@@ -215,19 +203,12 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const customerCrudOperationDefinitions = keyed(definitions);
-export const customersCrudOperationDefinitions = customerCrudOperationDefinitions;
-export const customerOperationDefinitions = customerCrudOperationDefinitions;
-export const customersOperationDefinitions = customerCrudOperationDefinitions;
-export const customerMutationOperationDefinitions = customerCrudOperationDefinitions;
 
 export const customerCrudArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const customersCrudArgumentSchemas = customerCrudArgumentSchemas;
-export const customerArgumentSchemas = customerCrudArgumentSchemas;
-export const customersArgumentSchemas = customerCrudArgumentSchemas;
 
 export const customerCrudResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -237,9 +218,6 @@ export const customerCrudResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, CustomerCrudResponseValidator>>;
-export const customersCrudResponseValidators = customerCrudResponseValidators;
-export const customerResponseValidators = customerCrudResponseValidators;
-export const customersResponseValidators = customerCrudResponseValidators;
 
 export const customerCrudMutationFieldExtractors: Readonly<Record<string, MutationFieldExtractor>> =
   Object.freeze({
@@ -247,9 +225,6 @@ export const customerCrudMutationFieldExtractors: Readonly<Record<string, Mutati
     [customersUpdateId]: collectBodyMutatedFieldPaths,
     [customersUpdateByIdId]: collectBodyMutatedFieldPaths,
   });
-export const customersCrudMutationFieldExtractors = customerCrudMutationFieldExtractors;
-export const customerMutationFieldExtractors = customerCrudMutationFieldExtractors;
-export const customersMutationFieldExtractors = customerCrudMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors = customerCrudMutationFieldExtractors;
 
 export type CustomerCrudOperationIds = typeof customerCrudOperationIds;
@@ -265,10 +240,6 @@ export function customerCrudOperationDefinition(
   }
   return definition;
 }
-
-export const customersCrudOperationDefinition = customerCrudOperationDefinition;
-export const customerOperationDefinition = customerCrudOperationDefinition;
-export const customersOperationDefinition = customerCrudOperationDefinition;
 
 function definitionPath(definition: CustomerCrudOperationDefinition): string {
   return operationIdentityFromId(definition.id).path;
@@ -298,9 +269,6 @@ export function normalizeCustomerCrudOverlay(
   }
   return normalized;
 }
-
-export const normalizeCustomersCrudOverlay = normalizeCustomerCrudOverlay;
-export const normalizeCustomerOverlay = normalizeCustomerCrudOverlay;
 
 function definitionWithOverlay(
   definition: CustomerCrudOperationDefinition,
@@ -371,8 +339,6 @@ export function composeCustomerCrudOperation(
   };
 }
 
-export const composeCustomersCrudOperation = composeCustomerCrudOperation;
-
 export function composeCustomerCrudRegistry(
   registry: Registry,
   overlayInput: unknown = customersOverlayProjection,
@@ -388,9 +354,6 @@ export function composeCustomerCrudRegistry(
   }
   return { ...registry, operations };
 }
-
-export const composeCustomersCrudRegistry = composeCustomerCrudRegistry;
-export const composeCustomerRegistry = composeCustomerCrudRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -743,14 +706,11 @@ export function parseCustomerCrudResponse(
   return successResult(definition.id, parsed.data);
 }
 
-export const parseCustomersCrudResponse = parseCustomerCrudResponse;
-export const parseCustomerResponse = parseCustomerCrudResponse;
-
 function validatedMaxBatchSize(options: CustomerCrudHandlerOptions | undefined): number {
-  const value = options?.maxBatchSize ?? DEFAULT_CUSTOMERS_CRUD_BATCH_MAX;
-  if (!Number.isSafeInteger(value) || value < 1 || value > PROJECT_CUSTOMERS_CRUD_BATCH_MAX) {
+  const value = options?.maxBatchSize ?? CUSTOMERS_CRUD_BATCH_MAX;
+  if (!Number.isSafeInteger(value) || value < 1 || value > CUSTOMERS_CRUD_BATCH_MAX) {
     throw new TypeError(
-      `customer CRUD batch max must be between 1 and ${PROJECT_CUSTOMERS_CRUD_BATCH_MAX}`,
+      `customer CRUD batch max must be between 1 and ${CUSTOMERS_CRUD_BATCH_MAX}`,
     );
   }
   return value;
@@ -839,11 +799,6 @@ export function createCustomerCrudWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createCustomersCrudWorkflowHandlers = createCustomerCrudWorkflowHandlers;
-export const createCustomerMutationWorkflowHandlers = createCustomerCrudWorkflowHandlers;
-export const createCustomersMutationWorkflowHandlers = createCustomerCrudWorkflowHandlers;
-export const createCustomerWorkflowHandlers = createCustomerCrudWorkflowHandlers;
-
 export type CustomerCrudComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: CustomerCrudWorkflowHandlers;
@@ -869,11 +824,4 @@ export function composeCustomerCrud(
   });
 }
 
-export const composeCustomersCrud = composeCustomerCrud;
-export const composeCustomerMutations = composeCustomerCrud;
-export const composeCustomersMutations = composeCustomerCrud;
-export const composeCustomer = composeCustomerCrud;
-export const composeCustomers = composeCustomerCrud;
-
 export const customerCrudOverlay = customersOverlayProjection;
-export const customerOverlay = customersOverlayProjection;

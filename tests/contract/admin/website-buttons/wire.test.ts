@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { createSingleAccountConfig } from '../../../../src/account/index.js';
 import {
-  WebsiteButtons_connectOnlineChat,
-  WebsiteButtons_create,
-  WebsiteButtons_getBySourceId,
-  WebsiteButtons_list,
-  WebsiteButtons_update,
+  websiteButtonsConnectOnlineChatId,
+  websiteButtonsCreateId,
+  websiteButtonsGetBySourceIdId,
+  websiteButtonsListId,
+  websiteButtonsUpdateId,
   compileWebsiteButtonsRequest,
   composeWebsiteButtons,
   createWebsiteButtonsWorkflowHandlers,
@@ -56,7 +56,7 @@ function listResponse(items: readonly Record<string, unknown>[] = [button()]) {
 describe('website-button wire workflows', () => {
   it('emits exact routes, query order, JSON bodies, and safe-read-only retry', () => {
     const list = compileWebsiteButtonsRequest(
-      WebsiteButtons_list,
+      websiteButtonsListId,
       { with: 'services', page: 2, limit: 50 },
       account.identity.accountId,
       signal,
@@ -65,7 +65,7 @@ describe('website-button wire workflows', () => {
       method: 'GET',
       path: '/api/v4/website_buttons',
       effect: 'read',
-      operationId: WebsiteButtons_list,
+      operationId: websiteButtonsListId,
       headers: { accept: 'application/json' },
       signal,
     });
@@ -81,7 +81,7 @@ describe('website-button wire workflows', () => {
     });
 
     const get = compileWebsiteButtonsRequest(
-      WebsiteButtons_getBySourceId,
+      websiteButtonsGetBySourceIdId,
       { source_id: Number.MAX_SAFE_INTEGER, with: 'script' },
       account.identity.accountId,
       signal,
@@ -94,7 +94,7 @@ describe('website-button wire workflows', () => {
     expect((get.query as URLSearchParams).toString()).toBe('with=script');
 
     const create = compileWebsiteButtonsRequest(
-      WebsiteButtons_create,
+      websiteButtonsCreateId,
       {
         body: {
           pipeline_id: 9,
@@ -116,7 +116,7 @@ describe('website-button wire workflows', () => {
     expect(create.retryPolicy).toBeUndefined();
 
     const update = compileWebsiteButtonsRequest(
-      WebsiteButtons_update,
+      websiteButtonsUpdateId,
       { source_id: 42, body: { trusted_websites: { add: ['kommo.com'] } } },
       account.identity.accountId,
       signal,
@@ -132,7 +132,7 @@ describe('website-button wire workflows', () => {
     expect(update.retryPolicy).toBeUndefined();
 
     const connect = compileWebsiteButtonsRequest(
-      WebsiteButtons_connectOnlineChat,
+      websiteButtonsConnectOnlineChatId,
       { source_id: 42 },
       account.identity.accountId,
       signal,
@@ -149,7 +149,7 @@ describe('website-button wire workflows', () => {
 
     expect(() =>
       compileWebsiteButtonsRequest(
-        WebsiteButtons_update,
+        websiteButtonsUpdateId,
         { source_id: 42, body: { trusted_websites: { add: ['https://example.test'] } } },
         account.identity.accountId,
         signal,
@@ -157,7 +157,7 @@ describe('website-button wire workflows', () => {
     ).toThrow();
     expect(() =>
       compileWebsiteButtonsRequest(
-        WebsiteButtons_create,
+        websiteButtonsCreateId,
         { body: { pipeline_id: 9, trusted_websites: ['https://user:pass@example.test'] } },
         account.identity.accountId,
         signal,
@@ -167,18 +167,18 @@ describe('website-button wire workflows', () => {
 
   it('requires documented 200 JSON responses and preserves account/source correlation', () => {
     expect(
-      parseWebsiteButtonsResponse(WebsiteButtons_list, response(listResponse()), {
+      parseWebsiteButtonsResponse(websiteButtonsListId, response(listResponse()), {
         expectedAccountId: account.identity.accountId,
       }),
     ).toMatchObject({ outcome: 'success' });
     expect(
-      parseWebsiteButtonsResponse(WebsiteButtons_getBySourceId, response(button()), {
+      parseWebsiteButtonsResponse(websiteButtonsGetBySourceIdId, response(button()), {
         expectedAccountId: account.identity.accountId,
         expectedSourceId: 42,
       }),
     ).toMatchObject({ outcome: 'success' });
     expect(
-      parseWebsiteButtonsResponse(WebsiteButtons_getBySourceId, response(button(43)), {
+      parseWebsiteButtonsResponse(websiteButtonsGetBySourceIdId, response(button(43)), {
         expectedAccountId: account.identity.accountId,
         expectedSourceId: 42,
       }),
@@ -188,7 +188,7 @@ describe('website-button wire workflows', () => {
     });
     expect(
       parseWebsiteButtonsResponse(
-        WebsiteButtons_list,
+        websiteButtonsListId,
         response(listResponse([button(42, 99999)])),
         {
           expectedAccountId: account.identity.accountId,
@@ -199,20 +199,20 @@ describe('website-button wire workflows', () => {
       error: { code: 'UPSTREAM_FAILURE', details: { reason: 'response-correlation-invalid' } },
     });
     expect(
-      parseWebsiteButtonsResponse(WebsiteButtons_create, response({ source_id: 42 })),
+      parseWebsiteButtonsResponse(websiteButtonsCreateId, response({ source_id: 42 })),
     ).toMatchObject({ outcome: 'success' });
     expect(
-      parseWebsiteButtonsResponse(WebsiteButtons_connectOnlineChat, response({})),
+      parseWebsiteButtonsResponse(websiteButtonsConnectOnlineChatId, response({})),
     ).toMatchObject({
       outcome: 'success',
     });
 
     for (const operationId of [
-      WebsiteButtons_list,
-      WebsiteButtons_getBySourceId,
-      WebsiteButtons_create,
-      WebsiteButtons_update,
-      WebsiteButtons_connectOnlineChat,
+      websiteButtonsListId,
+      websiteButtonsGetBySourceIdId,
+      websiteButtonsCreateId,
+      websiteButtonsUpdateId,
+      websiteButtonsConnectOnlineChatId,
     ]) {
       for (const status of [408, 500, 503]) {
         expect(
@@ -221,7 +221,7 @@ describe('website-button wire workflows', () => {
           outcome: 'error',
           error: {
             code:
-              operationId === WebsiteButtons_list || operationId === WebsiteButtons_getBySourceId
+              operationId === websiteButtonsListId || operationId === websiteButtonsGetBySourceIdId
                 ? status === 408
                   ? 'TIMEOUT'
                   : 'UPSTREAM_FAILURE'
@@ -234,7 +234,7 @@ describe('website-button wire workflows', () => {
         outcome: 'error',
         error: {
           code:
-            operationId === WebsiteButtons_list || operationId === WebsiteButtons_getBySourceId
+            operationId === websiteButtonsListId || operationId === websiteButtonsGetBySourceIdId
               ? 'UPSTREAM_FAILURE'
               : 'UNKNOWN_OUTCOME',
           status: 201,
@@ -251,22 +251,22 @@ describe('website-button wire workflows', () => {
         error: {
           details: {
             reason:
-              operationId === WebsiteButtons_list || operationId === WebsiteButtons_getBySourceId
+              operationId === websiteButtonsListId || operationId === websiteButtonsGetBySourceIdId
                 ? 'empty-read-response'
                 : 'empty-mutation-response',
           },
         },
       });
     }
-    expect(parseWebsiteButtonsResponse(WebsiteButtons_create, response({}, 400))).toMatchObject({
+    expect(parseWebsiteButtonsResponse(websiteButtonsCreateId, response({}, 400))).toMatchObject({
       outcome: 'error',
       error: { code: 'VALIDATION_ERROR', retryability: 'never', status: 400 },
     });
-    expect(parseWebsiteButtonsResponse(WebsiteButtons_create, response({}, 403))).toMatchObject({
+    expect(parseWebsiteButtonsResponse(websiteButtonsCreateId, response({}, 403))).toMatchObject({
       outcome: 'error',
       error: { code: 'AUTHENTICATION_ERROR', details: { reason: 'upstream-rights' } },
     });
-    expect(parseWebsiteButtonsResponse(WebsiteButtons_create, response({}, 429))).toMatchObject({
+    expect(parseWebsiteButtonsResponse(websiteButtonsCreateId, response({}, 429))).toMatchObject({
       outcome: 'error',
       error: { code: 'THROTTLED', retryability: 'never' },
     });
@@ -281,7 +281,7 @@ describe('website-button wire workflows', () => {
         return Promise.reject(new Error('connection lost after dispatch'));
       },
     });
-    const operation = composition.registry.operations[WebsiteButtons_connectOnlineChat];
+    const operation = composition.registry.operations[websiteButtonsConnectOnlineChatId];
     if (operation === undefined) throw new Error('website-button operation missing');
     const handlers = createWebsiteButtonsWorkflowHandlers(
       {
@@ -294,7 +294,7 @@ describe('website-button wire workflows', () => {
       undefined,
       composition.registry,
     );
-    const output = await handlers[WebsiteButtons_connectOnlineChat]?.({
+    const output = await handlers[websiteButtonsConnectOnlineChatId]?.({
       operation,
       arguments: { source_id: 42 },
       accountId: account.identity.accountId,

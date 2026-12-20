@@ -168,5 +168,3 @@ export function createAccountSetupFromEnvironment(
     credentialProvider: credentialProviderFromEnvironment(environment),
   });
 }
-
-export const loadAccountSetup = createAccountSetupFromEnvironment;

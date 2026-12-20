@@ -54,22 +54,14 @@ export {
   CATALOG_ELEMENTS_MAX_TEXT_LENGTH,
   CATALOG_ELEMENTS_MAX_VALUES,
   CATALOG_ELEMENTS_PATH,
-  CatalogElements_create,
-  CatalogElements_getById,
-  CatalogElements_list,
-  CatalogElements_update,
-  CatalogElements_updateById,
   catalogElementCustomFieldSchema,
   catalogElementCustomFieldsSchema,
   catalogElementIdSchema,
-  catalogElementOperationIds,
   catalogElementsCreateBodySchema,
   catalogElementsCreateId,
   catalogElementsGetByIdId,
   catalogElementsListId,
   catalogElementsOperationIds,
-  catalogElementsOverlay,
-  catalogElementsOverlayOperationIds,
   catalogElementsOverlayOperations,
   catalogElementsOverlayProjection,
   catalogElementsUpdateBodySchema,
@@ -104,12 +96,9 @@ export type CatalogElementOperationDefinition = {
   readonly response: RegistryResponseProjection;
 };
 
-export type CatalogElementsOperationDefinition = CatalogElementOperationDefinition;
 export type CatalogElementResponseValidator = (value: unknown) => ValidationResult;
 export type CatalogElementWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type CatalogElementsWorkflowHandlers = CatalogElementWorkflowHandlers;
 export type CatalogElementHandlerOptions = { readonly maxBatchSize?: number };
-export type CatalogElementsHandlerOptions = CatalogElementHandlerOptions;
 
 const positiveIdSchema: JsonSchema = catalogElementIdSchema;
 
@@ -408,16 +397,12 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const catalogElementOperationDefinitions = keyed(definitions);
-export const catalogElementsOperationDefinitions = catalogElementOperationDefinitions;
-export const catalogElementMutationOperationDefinitions = catalogElementOperationDefinitions;
-export const catalogElementsMutationOperationDefinitions = catalogElementOperationDefinitions;
 
 export const catalogElementArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const catalogElementsArgumentSchemas = catalogElementArgumentSchemas;
 
 export const catalogElementResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -427,7 +412,6 @@ export const catalogElementResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, CatalogElementResponseValidator>>;
-export const catalogElementsResponseValidators = catalogElementResponseValidators;
 
 export const catalogElementMutationFieldExtractors: Readonly<
   Record<string, MutationFieldExtractor>
@@ -436,7 +420,6 @@ export const catalogElementMutationFieldExtractors: Readonly<
   [catalogElementsUpdateByIdId]: collectBodyMutatedFieldPaths,
   [catalogElementsCreateId]: collectBodyMutatedFieldPaths,
 });
-export const catalogElementsMutationFieldExtractors = catalogElementMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors =
   catalogElementMutationFieldExtractors;
 
@@ -450,8 +433,6 @@ export function catalogElementOperationDefinition(
     throw new TypeError(`catalog element operation is not defined: ${parsed.data}`);
   return definition;
 }
-
-export const catalogElementsOperationDefinition = catalogElementOperationDefinition;
 
 function definitionPath(definition: CatalogElementOperationDefinition): string {
   return operationIdentityFromId(definition.id).path;
@@ -484,8 +465,6 @@ export function normalizeCatalogElementsOverlay(
   }
   return normalized;
 }
-
-export const normalizeCatalogElementOverlay = normalizeCatalogElementsOverlay;
 
 function definitionWithOverlay(
   definition: CatalogElementOperationDefinition,
@@ -551,8 +530,6 @@ export function composeCatalogElementOperation(
   };
 }
 
-export const composeCatalogElementsOperation = composeCatalogElementOperation;
-
 export function composeCatalogElementsRegistry(
   registry: Registry,
   overlayInput: unknown = catalogElementsOverlayProjection,
@@ -567,8 +544,6 @@ export function composeCatalogElementsRegistry(
   }
   return { ...registry, operations };
 }
-
-export const composeCatalogElementRegistry = composeCatalogElementsRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -842,8 +817,6 @@ export function compileCatalogElementRequest(
   return request;
 }
 
-export const compileCatalogElementsRequest = compileCatalogElementRequest;
-
 function mediaTypeMatches(actual: string | null, expected: string): boolean {
   if (actual === null) return false;
   return actual.split(';', 1)[0]?.trim().toLowerCase() === expected.toLowerCase();
@@ -1016,8 +989,6 @@ export function parseCatalogElementResponse(
   return successResult(definition.id, parsed.data);
 }
 
-export const parseCatalogElementsResponse = parseCatalogElementResponse;
-
 function validatedMaxBatchSize(options: CatalogElementHandlerOptions | undefined): number {
   const value = options?.maxBatchSize ?? DEFAULT_CATALOG_ELEMENTS_BATCH_MAX;
   if (!Number.isSafeInteger(value) || value < 1 || value > PROJECT_CATALOG_ELEMENTS_BATCH_MAX) {
@@ -1122,14 +1093,11 @@ export function createCatalogElementWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createCatalogElementsWorkflowHandlers = createCatalogElementWorkflowHandlers;
-
 export type CatalogElementComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: CatalogElementWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type CatalogElementsComposition = CatalogElementComposition;
 
 export function composeCatalogElements(
   registry: Registry,
@@ -1148,5 +1116,3 @@ export function composeCatalogElements(
     mutationFieldExtractors: catalogElementMutationFieldExtractors,
   });
 }
-
-export const composeCatalogElement = composeCatalogElements;

@@ -42,7 +42,6 @@ import {
 export {
   CURRENCIES_COLLECTION_MAX,
   CURRENCIES_MAX_PAGE,
-  Currencies_get,
   currenciesGetId,
   currenciesLimitSchema,
   currenciesOperationIds,
@@ -103,7 +102,6 @@ const currencyCollectionSchema = objectSchema(
 );
 
 export const currencyResponseSchema = currencyCollectionSchema;
-export const currenciesResponseSchema = currencyCollectionSchema;
 
 export type CurrencyOperationDefinition = {
   readonly id: OperationId;
@@ -115,12 +113,9 @@ export type CurrencyOperationDefinition = {
   };
   readonly response: RegistryResponseProjection;
 };
-export type CurrenciesOperationDefinition = CurrencyOperationDefinition;
 export type CurrencyResponseValidator = (value: unknown) => ValidationResult;
 export type CurrencyWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type CurrenciesWorkflowHandlers = CurrencyWorkflowHandlers;
 export type CurrencyHandlerOptions = Record<never, never>;
-export type CurrenciesHandlerOptions = CurrencyHandlerOptions;
 
 const definitions: readonly CurrencyOperationDefinition[] = [
   {
@@ -162,18 +157,14 @@ export function normalizeCurrenciesOverlay(
   return normalized;
 }
 
-export const normalizeCurrencyOverlay = normalizeCurrenciesOverlay;
-
 const defaultOverlay = normalizeCurrenciesOverlay();
 
 export const currencyOperationDefinitions = keyed(definitions);
-export const currenciesOperationDefinitions = currencyOperationDefinitions;
 export const currencyArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const currenciesArgumentSchemas = currencyArgumentSchemas;
 export const currencyResponseValidators = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [
@@ -182,7 +173,6 @@ export const currencyResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, CurrencyResponseValidator>>;
-export const currenciesResponseValidators = currencyResponseValidators;
 
 export function currencyOperationDefinition(operationId: unknown): CurrencyOperationDefinition {
   const parsed = OperationIdSchema.safeParse(operationId);
@@ -192,8 +182,6 @@ export function currencyOperationDefinition(operationId: unknown): CurrencyOpera
     throw new TypeError(`currency operation is not defined: ${parsed.data}`);
   return definition;
 }
-
-export const currenciesOperationDefinition = currencyOperationDefinition;
 
 export function composeCurrencyOperation(
   operation: RegistryOperation,
@@ -231,8 +219,6 @@ export function composeCurrencyOperation(
   };
 }
 
-export const composeCurrenciesOperation = composeCurrencyOperation;
-
 export function composeCurrenciesRegistry(
   registry: Registry,
   overlayInput: unknown = currenciesOverlayProjection,
@@ -249,8 +235,6 @@ export function composeCurrenciesRegistry(
   }
   return { ...registry, operations };
 }
-
-export const composeCurrencyRegistry = composeCurrenciesRegistry;
 
 const readRetryPolicy: RetryPolicy = Object.freeze(
   RetryPolicySchema.parse({
@@ -306,8 +290,6 @@ export function compileCurrenciesRequest(
     ...(query.size === 0 ? {} : { query }),
   };
 }
-
-export const compileCurrencyRequest = compileCurrenciesRequest;
 
 function mediaTypeMatches(actual: string | null, expected: string): boolean {
   if (actual === null) return false;
@@ -428,8 +410,6 @@ export function parseCurrenciesResponse(
   return successResult(definition.id, parsed.data);
 }
 
-export const parseCurrencyResponse = parseCurrenciesResponse;
-
 export function createCurrenciesWorkflowHandlers(
   transport: ExecutorTransport,
   _options?: CurrencyHandlerOptions,
@@ -470,13 +450,10 @@ export function createCurrenciesWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createCurrencyWorkflowHandlers = createCurrenciesWorkflowHandlers;
-
 export type CurrenciesComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: CurrencyWorkflowHandlers;
 };
-export type CurrencyComposition = CurrenciesComposition;
 
 export function composeCurrencies(
   registry: Registry,
@@ -491,6 +468,4 @@ export function composeCurrencies(
   });
 }
 
-export const composeCurrency = composeCurrencies;
-export const composeCurrencyOperations = composeCurrencies;
 export const currenciesNormalizedOverlay = defaultOverlay;

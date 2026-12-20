@@ -6,16 +6,16 @@ import { describe, expect, it } from 'vitest';
 import { createSingleAccountConfig } from '../../../../src/account/index.js';
 import type { CredentialMaterial, CredentialProvider } from '../../../../src/contracts/index.js';
 import {
-  CustomFieldGroups_create,
-  CustomFieldGroups_deleteById,
-  CustomFieldGroups_getById,
-  CustomFieldGroups_list,
-  CustomFieldGroups_updateById,
+  customFieldGroupsCreateId,
+  customFieldGroupsDeleteByIdId,
+  customFieldGroupsGetByIdId,
+  customFieldGroupsListId,
+  customFieldGroupsUpdateByIdId,
   composeCustomFieldGroupsRegistry,
   createCustomFieldGroupsWorkflowHandlers,
 } from '../../../../src/operations/metadata/custom-field-groups/index.js';
 import {
-  Currencies_get,
+  currenciesGetId,
   composeCurrenciesRegistry,
   createCurrenciesWorkflowHandlers,
 } from '../../../../src/operations/metadata/currencies/index.js';
@@ -191,8 +191,8 @@ describe('production workflow loopback', () => {
         observer,
       });
     const executeCurrency = () =>
-      currencyHandlers[Currencies_get]!({
-        operation: currencyRegistry.operations[Currencies_get]!,
+      currencyHandlers[currenciesGetId]!({
+        operation: currencyRegistry.operations[currenciesGetId]!,
         arguments: { limit: 50, page: 2 },
         accountId: '12345',
 
@@ -202,19 +202,19 @@ describe('production workflow loopback', () => {
 
     try {
       const results = [
-        await executeGroup(CustomFieldGroups_list, { entity_type: 'catalogs:42' }),
+        await executeGroup(customFieldGroupsListId, { entity_type: 'catalogs:42' }),
 
-        await executeGroup(CustomFieldGroups_getById, { entity_type: 'contacts', id: 42 }),
-        await executeGroup(CustomFieldGroups_updateById, {
+        await executeGroup(customFieldGroupsGetByIdId, { entity_type: 'contacts', id: 42 }),
+        await executeGroup(customFieldGroupsUpdateByIdId, {
           entity_type: 'companies',
           id: 42,
           body: { name: 'Updated' },
         }),
-        await executeGroup(CustomFieldGroups_create, {
+        await executeGroup(customFieldGroupsCreateId, {
           entity_type: 'customers',
           body: [{ name: 'New' }],
         }),
-        await executeGroup(CustomFieldGroups_deleteById, { entity_type: 'contacts', id: 44 }),
+        await executeGroup(customFieldGroupsDeleteByIdId, { entity_type: 'contacts', id: 44 }),
         await executeCurrency(),
       ];
       expect(results.every((item) => item.result.outcome === 'success')).toBe(true);

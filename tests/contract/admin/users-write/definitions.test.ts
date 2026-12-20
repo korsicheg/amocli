@@ -5,7 +5,7 @@ import { createMemoryAuditSink } from '../../../../src/audit/index.js';
 import { createOperationExecutor } from '../../../../src/executor/index.js';
 import type { ExecutorTransport } from '../../../../src/executor/types.js';
 import {
-  Users_create,
+  usersCreateId,
   USERS_CREATE_BATCH_MAX,
   USERS_CREATE_LANG_VALUES,
   USERS_CREATE_NAME_MAX_LENGTH,
@@ -94,7 +94,7 @@ describe('users-write definitions', () => {
     const overlayRequest = overlayMetadata['request_behavior'] as Record<string, unknown>;
     expect(overlayRequest['max_batch_items']).toBe(10);
     const overlayOperations = overlayRecord['operations'] as Record<string, unknown>;
-    const overlayOperation = overlayOperations[Users_create] as Record<string, unknown>;
+    const overlayOperation = overlayOperations[usersCreateId] as Record<string, unknown>;
     expect((overlayOperation['requestBodySchema'] as Record<string, unknown>)['maxItems']).toBe(10);
     const itemSchema = usersCreateItemSchema as Record<string, unknown>;
     expect(itemSchema['maxProperties']).toBe(6);
@@ -126,10 +126,10 @@ describe('users-write definitions', () => {
       additionalProperties: false,
       maxProperties: 4,
     });
-    expect(Object.keys(usersCreateOperationDefinitions)).toEqual([Users_create]);
+    expect(Object.keys(usersCreateOperationDefinitions)).toEqual([usersCreateId]);
     expect(normalizeUsersCreateOverlay()).toEqual(normalizeOverlay(overlay, 't18b-users-write'));
     expect(usersCreateOverlayProjection).toEqual(overlay);
-    expect(composition.registry.operations[Users_create]?.metadata).toMatchObject({
+    expect(composition.registry.operations[usersCreateId]?.metadata).toMatchObject({
       family: 'users-roles',
       method: 'POST',
       path: '/api/v4/users',
@@ -144,61 +144,61 @@ describe('users-write definitions', () => {
         reversible: true,
       },
     });
-    expect(composition.registry.operations[Users_create]?.request.body?.rawBodyUnwrapped).toBe(
+    expect(composition.registry.operations[usersCreateId]?.request.body?.rawBodyUnwrapped).toBe(
       false,
     );
-    expect(composition.registry.operations[Users_create]?.response?.mediaType).toBe(
+    expect(composition.registry.operations[usersCreateId]?.response?.mediaType).toBe(
       'application/hal+json',
     );
   });
 
   it('validates the official root batch and only the evidenced user and rights fields', () => {
-    expect(validateOperationInput(composition.registry, Users_create, createBody()).success).toBe(
+    expect(validateOperationInput(composition.registry, usersCreateId, createBody()).success).toBe(
       true,
     );
     expect(
       validateOperationInput(
         composition.registry,
-        Users_create,
+        usersCreateId,
         createBody({ lang: 'en', request_id: 'client-1', rights: { role_id: 8, group_id: 7 } }),
       ).success,
     ).toBe(true);
     expect(
-      validateOperationInput(composition.registry, Users_create, createBody({ lang: 'pt' }))
+      validateOperationInput(composition.registry, usersCreateId, createBody({ lang: 'pt' }))
         .success,
     ).toBe(false);
     expect(
       validateOperationInput(
         composition.registry,
-        Users_create,
+        usersCreateId,
         createBody({ name: 'A'.repeat(51) }),
       ).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composition.registry, Users_create, createBody({ name: '   ' }))
+      validateOperationInput(composition.registry, usersCreateId, createBody({ name: '   ' }))
         .success,
     ).toBe(false);
     expect(
-      validateOperationInput(composition.registry, Users_create, createBody({ name: 'Alice!' }))
+      validateOperationInput(composition.registry, usersCreateId, createBody({ name: 'Alice!' }))
         .success,
     ).toBe(false);
     expect(
       validateOperationInput(
         composition.registry,
-        Users_create,
+        usersCreateId,
         createBody({ name: 'https://example.test' }),
       ).success,
     ).toBe(false);
     for (const password of ['short1', 'lowercase1', 'UPPERCASE1', 'NoDigits', 'Aa1']) {
       expect(
-        validateOperationInput(composition.registry, Users_create, createBody({ password }))
+        validateOperationInput(composition.registry, usersCreateId, createBody({ password }))
           .success,
       ).toBe(false);
     }
     expect(
       validateOperationInput(
         composition.registry,
-        Users_create,
+        usersCreateId,
         createBody({
           rights: {
             is_admin: true,
@@ -213,7 +213,7 @@ describe('users-write definitions', () => {
     expect(
       validateOperationInput(
         composition.registry,
-        Users_create,
+        usersCreateId,
         createBody({
           rights: {
             leads: { view: 'A' },
@@ -241,63 +241,63 @@ describe('users-write definitions', () => {
     expect(
       validateOperationInput(
         composition.registry,
-        Users_create,
+        usersCreateId,
         createBody({ rights: granularRights }),
       ).success,
     ).toBe(true);
     expect(
       validateOperationInput(
         composition.registry,
-        Users_create,
+        usersCreateId,
         createBody({ rights: { ...granularRights, is_free: false, role_id: null } }),
       ).success,
     ).toBe(true);
     expect(
       validateOperationInput(
         composition.registry,
-        Users_create,
+        usersCreateId,
         createBody({ rights: { is_free: true } }),
       ).success,
     ).toBe(true);
     expect(
       validateOperationInput(
         composition.registry,
-        Users_create,
+        usersCreateId,
         createBody({ rights: { role_id: 8 } }),
       ).success,
     ).toBe(true);
     expect(
       validateOperationInput(
         composition.registry,
-        Users_create,
+        usersCreateId,
         createBody({ rights: { leads: { view: 'A' } } }),
       ).success,
     ).toBe(false);
     expect(
       validateOperationInput(
         composition.registry,
-        Users_create,
+        usersCreateId,
         createBody({ rights: { role_id: 8, leads: { view: 'A' } } }),
       ).success,
     ).toBe(false);
     expect(
       validateOperationInput(
         composition.registry,
-        Users_create,
+        usersCreateId,
         createBody({ rights: { is_free: true, role_id: 8 } }),
       ).success,
     ).toBe(false);
     expect(
       validateOperationInput(
         composition.registry,
-        Users_create,
+        usersCreateId,
         createBody({ rights: { is_free: true, group_id: 7 } }),
       ).success,
     ).toBe(false);
     expect(
       validateOperationInput(
         composition.registry,
-        Users_create,
+        usersCreateId,
         createBody({
           rights: { ...granularRights, leads: { view: 'D', edit: 'A' } },
         }),
@@ -313,52 +313,52 @@ describe('users-write definitions', () => {
     expect(
       validateOperationInput(
         composition.registry,
-        Users_create,
+        usersCreateId,
         createBody({ rights: { ...granularRights, leads: { add: 'G' } } }),
       ).success,
     ).toBe(false);
     expect(
       validateOperationInput(
         composition.registry,
-        Users_create,
+        usersCreateId,
         createBody({ rights: { ...granularRights, tasks: { view: 'A' } } }),
       ).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composition.registry, Users_create, createBody({ unsupported: true }))
+      validateOperationInput(composition.registry, usersCreateId, createBody({ unsupported: true }))
         .success,
     ).toBe(false);
     expect(
       validateOperationInput(
         composition.registry,
-        Users_create,
+        usersCreateId,
         createBody({ rights: { unsupported: true } }),
       ).success,
     ).toBe(false);
     expect(
       validateOperationInput(
         composition.registry,
-        Users_create,
+        usersCreateId,
         createBody({ rights: { role_id: 0 } }),
       ).success,
     ).toBe(false);
     expect(
       validateOperationInput(
         composition.registry,
-        Users_create,
+        usersCreateId,
         createBody({ rights: { group_id: '7' } }),
       ).success,
     ).toBe(false);
-    expect(validateOperationInput(composition.registry, Users_create, { body: [] }).success).toBe(
+    expect(validateOperationInput(composition.registry, usersCreateId, { body: [] }).success).toBe(
       false,
     );
     expect(
-      validateOperationInput(composition.registry, Users_create, {
+      validateOperationInput(composition.registry, usersCreateId, {
         body: Array.from({ length: USERS_CREATE_BATCH_MAX }, () => createBody()['body'][0]),
       }).success,
     ).toBe(true);
     expect(
-      validateOperationInput(composition.registry, Users_create, {
+      validateOperationInput(composition.registry, usersCreateId, {
         body: Array.from({ length: USERS_CREATE_BATCH_MAX + 1 }, () => createBody()['body'][0]),
       }).success,
     ).toBe(false);
@@ -384,7 +384,7 @@ describe('users-write definitions', () => {
     expect(
       extractUsersCreateMutationFieldPaths(
         createBody({ rights: { role_id: 8 } }),
-        composition.registry.operations[Users_create]!,
+        composition.registry.operations[usersCreateId]!,
       ),
     ).toEqual(['/body/email', '/body/name', '/body/password', '/body/rights/role_id']);
   });
@@ -412,7 +412,7 @@ describe('users-write definitions', () => {
     });
 
     const deniedByConfirmation = await executor.execute({
-      operationId: Users_create,
+      operationId: usersCreateId,
       arguments: createBody(),
     });
     expect(deniedByConfirmation).toMatchObject({
@@ -422,7 +422,7 @@ describe('users-write definitions', () => {
     expect(dispatches).toBe(0);
 
     const deniedByField = await executor.execute({
-      operationId: Users_create,
+      operationId: usersCreateId,
       arguments: createBody({ lang: 'en' }),
       confirmationProvided: true,
     });
@@ -433,7 +433,7 @@ describe('users-write definitions', () => {
     expect(dispatches).toBe(1);
 
     const known = await executor.execute({
-      operationId: Users_create,
+      operationId: usersCreateId,
       arguments: createBody(),
       confirmationProvided: true,
     });
@@ -459,8 +459,8 @@ describe('users-write definitions', () => {
         ],
       },
     };
-    expect(usersCreateResponseValidators[Users_create]?.(value).success).toBe(true);
-    const parsed = composition.customWorkflowHandlers[Users_create];
+    expect(usersCreateResponseValidators[usersCreateId]?.(value).success).toBe(true);
+    const parsed = composition.customWorkflowHandlers[usersCreateId];
     expect(parsed).toBeTypeOf('function');
   });
 });

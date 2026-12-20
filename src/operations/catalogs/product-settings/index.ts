@@ -14,22 +14,13 @@ import {
 
 export {
   PRODUCT_SETTINGS_PATH,
-  PRODUCTS_SETTINGS_PATH,
-  Products_settings,
-  Products_updateSettings,
   productSettingsEvidence,
-  productSettingsGetId,
   productSettingsOperationIds,
   productSettingsOverlay,
   productSettingsOverlayOperations,
   productSettingsOverlayProjection,
-  productSettingsUpdateId,
   productsSettingsId,
-  productsSettingsOperationIds,
-  productsSettingsOverlayOperations,
-  productsSettingsOverlayProjection,
   productsUpdateSettingsId,
-  productsOverlay,
 } from './overlay.js';
 
 const unresolvedInputSchema: JsonSchema = Object.freeze({
@@ -48,7 +39,6 @@ export type ProductSettingsOperationDefinition = {
   };
   readonly response: null;
 };
-export type ProductsSettingsOperationDefinition = ProductSettingsOperationDefinition;
 
 const definitions: readonly ProductSettingsOperationDefinition[] = Object.freeze([
   {
@@ -72,13 +62,11 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const productSettingsOperationDefinitions = keyed(definitions);
-export const productsSettingsOperationDefinitions = productSettingsOperationDefinitions;
 export const productSettingsArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const productsSettingsArgumentSchemas = productSettingsArgumentSchemas;
 
 function expectedRisk(operationId: OperationId): {
   readonly effect: 'read' | 'update';
@@ -131,9 +119,6 @@ export function normalizeProductSettingsOverlay(
   return normalized;
 }
 
-export const normalizeProductsSettingsOverlay = normalizeProductSettingsOverlay;
-export const normalizeProductSettings = normalizeProductSettingsOverlay;
-
 export function productSettingsOperationDefinition(
   operationId: unknown,
 ): ProductSettingsOperationDefinition {
@@ -145,8 +130,6 @@ export function productSettingsOperationDefinition(
   }
   return definition;
 }
-
-export const productsSettingsOperationDefinition = productSettingsOperationDefinition;
 
 export function composeProductSettingsOperation(
   operation: RegistryOperation,
@@ -190,8 +173,6 @@ export function composeProductSettingsOperation(
   };
 }
 
-export const composeProductsSettingsOperation = composeProductSettingsOperation;
-
 export function composeProductSettingsRegistry(
   registry: Registry,
   overlayInput: unknown = productSettingsOverlayProjection,
@@ -213,6 +194,3 @@ export function composeProductSettingsRegistry(
   }
   return { ...registry, operations };
 }
-
-export const composeProductsSettingsRegistry = composeProductSettingsRegistry;
-export const composeProductSettings = composeProductSettingsRegistry;

@@ -16,14 +16,10 @@ export const widgetBotContinueId = canonicalOperationId({
   method: 'POST',
   path: WIDGET_BOT_CONTINUE_PATH,
 });
-export const WidgetBotContinue_continue = widgetBotContinueId;
-export const widgetBotContinuationId = widgetBotContinueId;
-export const widgetBotContinueOperationId = widgetBotContinueId;
 
 export const widgetBotContinueOperationIds = Object.freeze({
   WidgetBotContinue_continue: widgetBotContinueId,
 });
-export const widgetBotContinuationOperationIds = widgetBotContinueOperationIds;
 
 function boundedJsonValueSchema(depth: number): JsonSchema {
   const scalarValues: readonly JsonSchema[] = [
@@ -71,7 +67,6 @@ export const widgetBotContinueBodySchema: JsonSchema = {
   additionalProperties: false,
   maxProperties: 1,
 };
-export const widgetBotContinuationBodySchema = widgetBotContinueBodySchema;
 
 export const widgetBotContinueEmptyResponseSchema: JsonSchema = {
   type: 'object',
@@ -91,7 +86,6 @@ export const widgetBotContinueEmptyResponseSchema: JsonSchema = {
   additionalProperties: widgetBotContinueDataValueSchema,
   maxProperties: WIDGET_BOT_CONTINUE_MAX_OBJECT_PROPERTIES,
 };
-export const widgetBotContinuationEmptyResponseSchema = widgetBotContinueEmptyResponseSchema;
 
 export type WidgetBotContinueOverlayOperation = {
   readonly id: OperationId;
@@ -108,7 +102,6 @@ export const widgetBotContinueOverlayOperations: Readonly<
     requestBodySchema: widgetBotContinueBodySchema,
   },
 });
-export const widgetBotContinuationOverlayOperations = widgetBotContinueOverlayOperations;
 
 export const widgetBotContinueOverlayProjection = {
   schema_version: 1,
@@ -148,10 +141,8 @@ export const widgetBotContinueOverlayProjection = {
   },
 } as const;
 
-export const widgetBotContinuationOverlayProjection = widgetBotContinueOverlayProjection;
 export const widgetBotContinueOverlay = Object.freeze({
   schemaVersion: 1 as const,
   source: 'specs/overlays/communication/salesbot/continuation/operations.json',
   operations: widgetBotContinueOverlayOperations,
 });
-export const widgetBotContinuationOverlay = widgetBotContinueOverlay;

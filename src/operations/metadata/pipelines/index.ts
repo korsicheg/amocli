@@ -41,20 +41,11 @@ import {
 } from './overlay.js';
 
 export {
-  Pipelines_create,
-  Pipelines_deleteById,
-  Pipelines_update,
-  Pipelines_updateById,
-  pipelineMutationOperationIds,
-  pipelineOverlay,
   pipelineOverlayOperations,
-  pipelineOverlayProjection,
-  pipelineOperationIds,
   pipelinesCreateBodySchema,
   pipelinesCreateId,
   pipelinesDeleteByIdId,
   pipelinesOperationIds,
-  pipelinesOverlayOperations,
   pipelinesOverlayProjection,
   pipelinesUpdateBodySchema,
   pipelinesUpdateByIdBodySchema,
@@ -184,10 +175,8 @@ export type PipelineOperationDefinition = {
   readonly response: RegistryResponseProjection;
 };
 
-export type PipelinesOperationDefinition = PipelineOperationDefinition;
 export type PipelineResponseValidator = (value: unknown) => ValidationResult;
 export type PipelineWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type PipelinesWorkflowHandlers = PipelineWorkflowHandlers;
 export type PipelineHandlerOptions = Record<never, never>;
 
 const pipelineOperationIdList = [
@@ -273,8 +262,6 @@ export function normalizePipelinesOverlay(
   return normalized;
 }
 
-export const normalizePipelineOverlay = normalizePipelinesOverlay;
-
 const defaultOverlay = normalizePipelinesOverlay();
 const definitions = definitionsForOverlay(defaultOverlay);
 
@@ -287,15 +274,12 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const pipelineOperationDefinitions = keyed(definitions);
-export const pipelinesOperationDefinitions = pipelineOperationDefinitions;
-export const pipelineMutationOperationDefinitions = pipelineOperationDefinitions;
 
 export const pipelineArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const pipelinesArgumentSchemas = pipelineArgumentSchemas;
 
 export const pipelineResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -305,7 +289,6 @@ export const pipelineResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, PipelineResponseValidator>>;
-export const pipelinesResponseValidators = pipelineResponseValidators;
 
 export function pipelineOperationDefinition(operationId: unknown): PipelineOperationDefinition {
   const parsed = OperationIdSchema.safeParse(operationId);
@@ -316,8 +299,6 @@ export function pipelineOperationDefinition(operationId: unknown): PipelineOpera
   }
   return definition;
 }
-
-export const pipelinesOperationDefinition = pipelineOperationDefinition;
 
 function expectedRisk(operationId: OperationId): {
   readonly method: 'POST' | 'PATCH' | 'DELETE';
@@ -393,8 +374,6 @@ export function composePipelineOperation(
   };
 }
 
-export const composePipelinesOperation = composePipelineOperation;
-
 export function composePipelinesRegistry(
   registry: Registry,
   overlayInput: unknown = pipelinesOverlayProjection,
@@ -411,8 +390,6 @@ export function composePipelinesRegistry(
   return { ...registry, operations };
 }
 
-export const composePipelineRegistry = composePipelinesRegistry;
-
 export const pipelineMutationFieldExtractors: Readonly<Record<string, MutationFieldExtractor>> =
   Object.freeze({
     [pipelinesUpdateId]: collectBodyMutatedFieldPaths,
@@ -420,7 +397,6 @@ export const pipelineMutationFieldExtractors: Readonly<Record<string, MutationFi
     [pipelinesCreateId]: collectBodyMutatedFieldPaths,
     [pipelinesDeleteByIdId]: () => Object.freeze([PIPELINE_DELETE_ACTION_FIELD_PATH]),
   });
-export const pipelinesMutationFieldExtractors = pipelineMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors = pipelineMutationFieldExtractors;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -605,8 +581,6 @@ export function compilePipelineRequest(
   };
 }
 
-export const compilePipelinesRequest = compilePipelineRequest;
-
 function jsonMediaType(mediaType: string | null | undefined): boolean {
   if (mediaType === null || mediaType === undefined) return false;
   const value = mediaType.toLowerCase().split(';', 1)[0] ?? '';
@@ -781,8 +755,6 @@ export function parsePipelineResponse(
   return successResult(definition.id, parsed.data);
 }
 
-export const parsePipelinesResponse = parsePipelineResponse;
-
 export function createPipelineWorkflowHandlers(
   transport: ExecutorTransport,
   _options?: PipelineHandlerOptions,
@@ -839,14 +811,11 @@ export function createPipelineWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createPipelinesWorkflowHandlers = createPipelineWorkflowHandlers;
-
 export type PipelineComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: PipelineWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type PipelinesComposition = PipelineComposition;
 
 export function composePipelines(
   registry: Registry,
@@ -861,6 +830,3 @@ export function composePipelines(
     mutationFieldExtractors: pipelineMutationFieldExtractors,
   });
 }
-
-export const composePipeline = composePipelines;
-export const composePipelinesOperations = composePipelines;

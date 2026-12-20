@@ -3,10 +3,9 @@ import type { JsonSchema } from '../../../registry/types.js';
 
 export const SHORT_LINKS_PATH = '/api/v4/short_links';
 export const SHORT_LINKS_MAX_BATCH_SIZE = 250;
-export const SHORT_LINKS_BATCH_MAX = SHORT_LINKS_MAX_BATCH_SIZE;
+
 export const SHORT_LINKS_MAX_URL_LENGTH = 2048;
-export const SHORT_LINKS_MAX_RESPONSE_ITEMS = SHORT_LINKS_MAX_BATCH_SIZE;
-export const SHORT_LINKS_MAX_RESPONSE_LENGTH = SHORT_LINKS_MAX_URL_LENGTH;
+
 export const SHORT_LINKS_MAX_OBJECT_PROPERTIES = 8;
 export const SHORT_LINKS_MAX_LINK_PROPERTIES = 4;
 
@@ -18,7 +17,7 @@ const shortLinksTextSchema: JsonSchema = {
 };
 const shortLinksResponseTextSchema: JsonSchema = {
   type: 'string',
-  maxLength: SHORT_LINKS_MAX_RESPONSE_LENGTH,
+  maxLength: SHORT_LINKS_MAX_URL_LENGTH,
 };
 
 export const shortLinksPositiveIdSchema: JsonSchema = {
@@ -60,8 +59,6 @@ export const shortLinksCreateBodySchema: JsonSchema = {
   maxItems: SHORT_LINKS_MAX_BATCH_SIZE,
   items: shortLinksCreateItemSchema,
 };
-export const shortLinkCreateBodySchema = shortLinksCreateBodySchema;
-export const shortLinksRequestBodySchema = shortLinksCreateBodySchema;
 
 const shortLinksHalLinkSchema: JsonSchema = {
   type: 'object',
@@ -100,7 +97,7 @@ export const shortLinksResponseSchema: JsonSchema = {
         short_links: {
           type: 'array',
           minItems: 1,
-          maxItems: SHORT_LINKS_MAX_RESPONSE_ITEMS,
+          maxItems: SHORT_LINKS_MAX_BATCH_SIZE,
           items: shortLinksResponseItemSchema,
         },
       },
@@ -113,7 +110,6 @@ export const shortLinksResponseSchema: JsonSchema = {
   additionalProperties: false,
   maxProperties: 2,
 };
-export const shortLinkResponseSchema = shortLinksResponseSchema;
 
 export const shortLinksCreateId = canonicalOperationId({
   product: 'amocrm',
@@ -121,15 +117,10 @@ export const shortLinksCreateId = canonicalOperationId({
   method: 'POST',
   path: SHORT_LINKS_PATH,
 });
-export const ShortLinks_create = shortLinksCreateId;
-export const shortLinkCreateId = shortLinksCreateId;
-export const shortLinksCreateOperationId = shortLinksCreateId;
-export const shortLinkCreateOperationId = shortLinksCreateId;
 
 export const shortLinksOperationIds = Object.freeze({
   ShortLinks_create: shortLinksCreateId,
 });
-export const shortLinkOperationIds = shortLinksOperationIds;
 
 export type ShortLinksOverlayOperation = {
   readonly id: OperationId;
@@ -145,7 +136,6 @@ export const shortLinksOverlayOperations: Readonly<Record<string, ShortLinksOver
       requestBodySchema: shortLinksCreateBodySchema,
     },
   });
-export const shortLinkOverlayOperations = shortLinksOverlayOperations;
 
 export const shortLinksOverlayProjection = {
   schema_version: 1,
@@ -234,10 +224,8 @@ export const shortLinksOverlayProjection = {
   },
 } as const;
 
-export const shortLinkOverlayProjection = shortLinksOverlayProjection;
 export const shortLinksOverlay = Object.freeze({
   schemaVersion: 1 as const,
   source: 'specs/overlays/communication/short-links/operations.json',
   operations: shortLinksOverlayOperations,
 });
-export const shortLinkOverlay = shortLinksOverlay;

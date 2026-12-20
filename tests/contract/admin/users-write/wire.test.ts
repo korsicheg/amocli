@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createSingleAccountConfig } from '../../../../src/account/index.js';
 import {
-  Users_create,
+  usersCreateId,
   compileUsersCreateRequest,
   composeUsersCreate,
   correlateUsersCreateArguments,
@@ -60,7 +60,7 @@ function createdUser(requestId?: string, overrides: Record<string, unknown> = {}
 describe('users-write wire workflows', () => {
   it('emits the exact official root path, JSON batch body, correlation, and no retry policy', () => {
     const request = compileUsersCreateRequest(
-      Users_create,
+      usersCreateId,
       body({ request_id: 'client-1', lang: 'en', rights: { role_id: 8, group_id: 7 } }),
       account.identity.accountId,
       signal,
@@ -70,7 +70,7 @@ describe('users-write wire workflows', () => {
       method: 'POST',
       path: '/api/v4/users',
       effect: 'create-or-action',
-      operationId: Users_create,
+      operationId: usersCreateId,
       headers: { accept: 'application/hal+json', 'content-type': 'application/json' },
       body: '[{"name":"Alice Example","email":"alice@example.test","password":"SyntheticPassword1","request_id":"client-1","lang":"en","rights":{"role_id":8,"group_id":7}}]',
       signal,
@@ -79,7 +79,7 @@ describe('users-write wire workflows', () => {
 
     const generated = correlateUsersCreateArguments(body());
     const generatedRequest = compileUsersCreateRequest(
-      Users_create,
+      usersCreateId,
       body(),
       account.identity.accountId,
       signal,
@@ -124,7 +124,7 @@ describe('users-write wire workflows', () => {
       },
     });
     expect(
-      parseUsersCreateResponse(Users_create, response(responseUsers(['explicit-1', '1'])), exact),
+      parseUsersCreateResponse(usersCreateId, response(responseUsers(['explicit-1', '1'])), exact),
     ).toMatchObject({
       outcome: 'success',
     });
@@ -135,7 +135,7 @@ describe('users-write wire workflows', () => {
       ['amocli-t18b-2', '1'],
     ]) {
       expect(
-        parseUsersCreateResponse(Users_create, response(responseUsers(requestIds)), exact),
+        parseUsersCreateResponse(usersCreateId, response(responseUsers(requestIds)), exact),
       ).toMatchObject({
         outcome: 'error',
         error: { code: 'UNKNOWN_OUTCOME', details: { reason: 'response-correlation-invalid' } },
@@ -143,7 +143,7 @@ describe('users-write wire workflows', () => {
     }
     expect(
       parseUsersCreateResponse(
-        Users_create,
+        usersCreateId,
         response({
           _embedded: {
             users: [createdUser('explicit-1', { id: 101 }), createdUser(undefined, { id: 102 })],
@@ -164,7 +164,7 @@ describe('users-write wire workflows', () => {
       requestIds: [{ requestId: 'client-1', provided: true }],
     };
     const result = parseUsersCreateResponse(
-      Users_create,
+      usersCreateId,
       response({
         _embedded: {
           users: [createdUser('client-1', { password: syntheticPassword })],
@@ -183,13 +183,13 @@ describe('users-write wire workflows', () => {
     expect(JSON.stringify(result)).not.toContain(syntheticPassword);
 
     expect(
-      parseUsersCreateResponse(Users_create, response({ error: 'invalid' }, 400)),
+      parseUsersCreateResponse(usersCreateId, response({ error: 'invalid' }, 400)),
     ).toMatchObject({
       outcome: 'error',
       error: { code: 'VALIDATION_ERROR', status: 400, retryability: 'never' },
     });
     expect(
-      parseUsersCreateResponse(Users_create, response({ error: 'not entitled' }, 402)),
+      parseUsersCreateResponse(usersCreateId, response({ error: 'not entitled' }, 402)),
     ).toMatchObject({
       outcome: 'error',
       error: {
@@ -199,7 +199,7 @@ describe('users-write wire workflows', () => {
       },
     });
     expect(
-      parseUsersCreateResponse(Users_create, response({ error: 'rights' }, 403)),
+      parseUsersCreateResponse(usersCreateId, response({ error: 'rights' }, 403)),
     ).toMatchObject({
       outcome: 'error',
       error: {
@@ -208,7 +208,7 @@ describe('users-write wire workflows', () => {
         details: { reason: 'upstream-rights' },
       },
     });
-    expect(parseUsersCreateResponse(Users_create, response({ error: 'bad' }, 422))).toMatchObject({
+    expect(parseUsersCreateResponse(usersCreateId, response({ error: 'bad' }, 422))).toMatchObject({
       outcome: 'error',
       error: { code: 'VALIDATION_ERROR', status: 422 },
     });
@@ -220,13 +220,15 @@ describe('users-write wire workflows', () => {
       count: 1,
       requestIds: [{ requestId: 'client-1', provided: true }],
     };
-    expect(parseUsersCreateResponse(Users_create, response(undefined), correlation)).toMatchObject({
-      outcome: 'error',
-      error: { code: 'UNKNOWN_OUTCOME', retryability: 'after-reconciliation' },
-    });
+    expect(parseUsersCreateResponse(usersCreateId, response(undefined), correlation)).toMatchObject(
+      {
+        outcome: 'error',
+        error: { code: 'UNKNOWN_OUTCOME', retryability: 'after-reconciliation' },
+      },
+    );
     expect(
       parseUsersCreateResponse(
-        Users_create,
+        usersCreateId,
         response({ _embedded: { users: [createdUser('other')] } }),
         correlation,
       ),
@@ -236,7 +238,7 @@ describe('users-write wire workflows', () => {
     });
     expect(
       parseUsersCreateResponse(
-        Users_create,
+        usersCreateId,
         response({ _embedded: { users: [createdUser('client-1')] } }, 200, 'text/plain'),
         correlation,
       ),
@@ -255,7 +257,7 @@ describe('users-write wire workflows', () => {
         return Promise.reject(new Error('connection lost after dispatch'));
       },
     });
-    const operation = composition.registry.operations[Users_create];
+    const operation = composition.registry.operations[usersCreateId];
     if (operation === undefined) throw new Error('users-create operation missing');
     let observations = 0;
     const handlers = createUsersCreateWorkflowHandlers(
@@ -269,7 +271,7 @@ describe('users-write wire workflows', () => {
       undefined,
       composition.registry,
     );
-    const output = await handlers[Users_create]?.({
+    const output = await handlers[usersCreateId]?.({
       operation,
       arguments: body({ request_id: 'client-1' }),
       accountId: account.identity.accountId,

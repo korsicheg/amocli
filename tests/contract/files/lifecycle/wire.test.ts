@@ -8,8 +8,8 @@ import {
   type FilesServiceClient,
 } from '../../../../src/files/client/index.js';
 import {
-  Files_delete,
-  Files_uploadSession,
+  filesDeleteId,
+  filesUploadSessionId,
   composeFilesLifecycleRegistry,
   createFilesLifecycleWorkflowHandlers,
 } from '../../../../src/operations/files/lifecycle/index.js';
@@ -105,8 +105,8 @@ describe('Files lifecycle workflow wire contract', () => {
         allowedLocalRoot: root,
       });
       let dispatches = 0;
-      const result = await handlers[Files_uploadSession]!({
-        operation: composed.operations[Files_uploadSession]!,
+      const result = await handlers[filesUploadSessionId]!({
+        operation: composed.operations[filesUploadSessionId]!,
         arguments: {
           source_path: sourcePath,
           content_type: 'application/octet-stream',
@@ -168,8 +168,8 @@ describe('Files lifecycle workflow wire contract', () => {
         configurable: true,
         value: () => Promise.reject(new Error('mutable transport bypass')),
       });
-      const result = await handlers[Files_uploadSession]!({
-        operation: composed.operations[Files_uploadSession]!,
+      const result = await handlers[filesUploadSessionId]!({
+        operation: composed.operations[filesUploadSessionId]!,
         arguments: { source_path: sourcePath },
         accountId: account.identity.accountId,
         signal: new AbortController().signal,
@@ -194,8 +194,8 @@ describe('Files lifecycle workflow wire contract', () => {
         composed,
         { allowedLocalRoot: root },
       );
-      const invalid = await invalidHandlers[Files_uploadSession]!({
-        operation: composed.operations[Files_uploadSession]!,
+      const invalid = await invalidHandlers[filesUploadSessionId]!({
+        operation: composed.operations[filesUploadSessionId]!,
         arguments: { source_path: sourcePath },
         accountId: account.identity.accountId,
         signal: new AbortController().signal,
@@ -233,8 +233,8 @@ describe('Files lifecycle workflow wire contract', () => {
       const handlers = createFilesLifecycleWorkflowHandlers(client, account, composed, {
         allowedLocalRoot: root,
       });
-      const result = await handlers[Files_uploadSession]!({
-        operation: composed.operations[Files_uploadSession]!,
+      const result = await handlers[filesUploadSessionId]!({
+        operation: composed.operations[filesUploadSessionId]!,
         arguments: { source_path: sourcePath },
         accountId: account.identity.accountId,
         signal: new AbortController().signal,
@@ -276,8 +276,8 @@ describe('Files lifecycle workflow wire contract', () => {
       const handlers = createFilesLifecycleWorkflowHandlers(client, account, composed, {
         allowedLocalRoot: root,
       });
-      const result = await handlers[Files_uploadSession]!({
-        operation: composed.operations[Files_uploadSession]!,
+      const result = await handlers[filesUploadSessionId]!({
+        operation: composed.operations[filesUploadSessionId]!,
         arguments: { source_path: sourcePath },
         accountId: account.identity.accountId,
         signal: new AbortController().signal,
@@ -311,8 +311,8 @@ describe('Files lifecycle workflow wire contract', () => {
       const handlers = createFilesLifecycleWorkflowHandlers(client, account, composed, {
         allowedLocalRoot: root,
       });
-      const result = await handlers[Files_uploadSession]!({
-        operation: composed.operations[Files_uploadSession]!,
+      const result = await handlers[filesUploadSessionId]!({
+        operation: composed.operations[filesUploadSessionId]!,
         arguments: { source_path: sourcePath, file_uuid: 'expected-file' },
         accountId: account.identity.accountId,
         signal: new AbortController().signal,
@@ -346,8 +346,8 @@ describe('Files lifecycle workflow wire contract', () => {
       const handlers = createFilesLifecycleWorkflowHandlers(client, account, composed, {
         allowedLocalRoot: root,
       });
-      const result = await handlers[Files_delete]!({
-        operation: composed.operations[Files_delete]!,
+      const result = await handlers[filesDeleteId]!({
+        operation: composed.operations[filesDeleteId]!,
         arguments: { body: [{ uuid: 'file-one' }, { uuid: 'file-two' }] },
         accountId: account.identity.accountId,
         signal: new AbortController().signal,

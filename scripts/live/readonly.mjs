@@ -42,11 +42,18 @@ export function validateConfig(value) {
   });
 }
 
-async function privateFile(path) {
+async function assertExternalPath(path) {
   if (!isAbsolute(path)) fail();
   const canonical = await realpath(path);
   if (within(canonical, await realpath(root))) fail();
-  const handle = await open(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
+}
+
+async function readPrivateConfig(path) {
+  await assertExternalPath(path);
+  const handle = await open(
+    path,
+    constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0),
+  );
   try {
     const stat = await handle.stat();
     if (
@@ -325,11 +332,16 @@ export async function main() {
     if (process.argv.length !== 2) fail();
     const configPath = process.env.AMOCLI_READONLY_CONFIG;
     if (typeof configPath !== 'string') fail();
-    const accounts = validateConfig(JSON.parse(await privateFile(configPath)));
-    // Validate all token paths before making the first request; runtime reads them itself.
-    for (const account of accounts) await privateFile(account.tokenFile);
-    directory = await realpath(await mkdtemp(resolve(tmpdir(), 'amocli-readonly-')));
+    const accounts = validateConfig(JSON.parse(await readPrivateConfig(configPath)));
     const jiti = createJiti(import.meta.url);
+    const { readBoundedSecureTokenFile } = await jiti.import(
+      '../../src/secrets/secure-token-file.ts',
+    );
+    for (const account of accounts) {
+      await assertExternalPath(account.tokenFile);
+      await readBoundedSecureTokenFile(account.tokenFile);
+    }
+    directory = await realpath(await mkdtemp(resolve(tmpdir(), 'amocli-readonly-')));
     const [{ runCliAsync }, { createRuntime }] = await Promise.all([
       jiti.import('../../src/cli/index.ts'),
       jiti.import('../../src/runtime/index.ts'),

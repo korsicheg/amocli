@@ -7,15 +7,13 @@ import type { ExecutorTransport } from '../../../../../src/executor/types.js';
 import {
   composeSalesbotRegistry,
   normalizeSalesbotOverlay,
-  salesbotDeferredEvidence,
   salesbotDescriptor,
-  salesbotDescriptorIds,
+  salesbotNonCallableIds,
   salesbotDescriptors,
   salesbotEvidence,
   salesbotFamilyId,
   salesbotOperationDefinitions,
   salesbotOverlayProjection,
-  salesbotRunId,
 } from '../../../../../src/operations/communication/salesbot/descriptor/index.js';
 import { generatedRegistry } from '../../../../../src/registry/generated/registry.js';
 import { normalizeOverlay } from '../../../../../src/registry/overlay.js';
@@ -32,11 +30,17 @@ const overlay = JSON.parse(
 ) as unknown;
 
 const composed = composeSalesbotRegistry(generatedRegistry);
+const legacyRunId = canonicalOperationId({
+  product: 'amocrm',
+  service: 'crm',
+  method: 'POST',
+  path: '/api/v2/salesbot/run',
+});
 
 describe('Salesbot evidence descriptor', () => {
-  it('records the deferred legacy route and non-callable family descriptor without callable definitions', () => {
+  it('retains the non-callable family descriptor without the unsupported legacy route', () => {
     expect(salesbotOperationDefinitions).toEqual({});
-    expect(salesbotDescriptorIds).toEqual([salesbotFamilyId]);
+    expect(salesbotNonCallableIds).toEqual([salesbotFamilyId]);
     expect(salesbotDescriptors).toEqual([
       {
         id: canonicalOperationId({
@@ -51,9 +55,6 @@ describe('Salesbot evidence descriptor', () => {
       },
     ]);
     expect(salesbotDescriptor(salesbotFamilyId)).toEqual(salesbotDescriptors[0]);
-    expect(salesbotDeferredEvidence).toEqual([
-      { id: salesbotRunId, sourceOperationId: 'Salesbot_run', status: 'deferred' },
-    ]);
     expect(salesbotEvidence.family).toBe('salesbot');
     expect(salesbotOverlayProjection).toEqual(overlay);
     expect(normalizeSalesbotOverlay()).toEqual(normalizeOverlay(overlay, 't20a-salesbot'));
@@ -70,7 +71,8 @@ describe('Salesbot evidence descriptor', () => {
       implementation: 'missing',
       verification: 'untested',
     });
-    expect(composed.operations[salesbotRunId]).toBe(generatedRegistry.operations[salesbotRunId]);
+    expect(composed.operations[legacyRunId]).toBeUndefined();
+    expect(generatedRegistry.operations[legacyRunId]).toBeUndefined();
     expect(() => validateRegistry(composed)).not.toThrow();
   });
 
@@ -79,28 +81,28 @@ describe('Salesbot evidence descriptor', () => {
     expect(() =>
       normalizeSalesbotOverlay({
         schema_version: 1,
-        operations: { [salesbotRunId]: { rawBody: false } },
+        operations: { [legacyRunId]: { rawBody: false } },
       }),
     ).toThrow('salesbot overlay must contain no callable operation corrections');
   });
 
-  it('does not dispatch the deferred legacy run even with valid arguments, policy, and confirmation', async () => {
+  it('does not dispatch the unsupported legacy run even with arguments, policy, and confirmation', async () => {
     let transportCalls = 0;
     const transport: ExecutorTransport = {
       request: () => {
         transportCalls += 1;
-        return Promise.reject(new Error('deferred Salesbot operation must not dispatch'));
+        return Promise.reject(new Error('unsupported Salesbot operation must not dispatch'));
       },
     };
     const executor = createOperationExecutor({
       account: createSingleAccountConfig({ accountId: '12345', subdomain: 'example' }),
       registry: composed,
       transport,
-      mutationFieldExtractors: { [salesbotRunId]: () => ['/@action'] },
+      mutationFieldExtractors: { [legacyRunId]: () => ['/@action'] },
     });
 
     const result = await executor.execute({
-      operationId: salesbotRunId,
+      operationId: legacyRunId,
       confirmationProvided: true,
       arguments: {
         body: [{ bot_id: 1, entity_id: 2, entity_type: 1 }],
@@ -110,9 +112,8 @@ describe('Salesbot evidence descriptor', () => {
     expect(result).toMatchObject({
       outcome: 'error',
       error: {
-        code: 'FEATURE_UNAVAILABLE',
+        code: 'VALIDATION_ERROR',
         retryability: 'never',
-        details: { reason: 'operation-out-of-scope' },
       },
     });
     expect(transportCalls).toBe(0);

@@ -12,8 +12,8 @@ import {
   entityFollowersRemoveId,
   entitySubscriberDescriptors,
   entitySubscriberDeferredEvidence,
-  entitySubscribersDescriptorIds,
-  entitySubscribersOperationDefinitions,
+  entitySubscribersNonCallableIds,
+  entitySubscriberOperationDefinitions,
   entitySubscribersOverlayProjection,
   entitySubscriptionsId,
   normalizeEntitySubscribersOverlay,
@@ -43,8 +43,8 @@ function jsonObject(value: string | undefined): Record<string, unknown> {
 
 describe('entity subscriber evidence descriptor', () => {
   it('keeps operations empty, preserves deferred follower evidence, and consumes the evidence overlay', () => {
-    expect(entitySubscribersOperationDefinitions).toEqual({});
-    expect(entitySubscribersDescriptorIds).toEqual([
+    expect(entitySubscriberOperationDefinitions).toEqual({});
+    expect(entitySubscribersNonCallableIds).toEqual([
       canonicalOperationId({
         product: 'amocrm',
         service: 'crm',
@@ -91,42 +91,14 @@ describe('entity subscriber evidence descriptor', () => {
     expect(() => validateRegistry(composed)).not.toThrow();
   });
 
-  it('discovers and describes the descriptor without introducing a callable handler or schema', async () => {
-    const searched = await runCli(['operations', 'search', 'entity-subscribers'], {
-      registry: composed,
-    });
-    expect(searched.exitCode).toBe(0);
-    const searchDocument = jsonObject(searched.stdout);
-    expect(searchDocument).toMatchObject({ command: 'operations.search', count: 4 });
-    const searchOperations = searchDocument['operations'];
-    expect(Array.isArray(searchOperations)).toBe(true);
-    expect(
-      (searchOperations as Array<Record<string, unknown>>).map((operation) => operation['id']),
-    ).toEqual([
-      entitySubscriptionsId,
-      entityFollowersRemoveId,
-      entityFollowersListId,
-      entityFollowersAddId,
-    ]);
-
-    const described = await runCli(['operations', 'describe', entitySubscriptionsId], {
-      registry: composed,
-    });
-    expect(described.exitCode).toBe(0);
-    const describeDocument = jsonObject(described.stdout);
-    expect(describeDocument).toMatchObject({
-      command: 'operations.describe',
-      operation: {
-        dispatchable: false,
-        id: entitySubscriptionsId,
-        metadata: {
-          implementation: 'descriptor',
-          method: 'ANY',
-          operationKind: 'unresolved-operation',
-        },
-        request: { body: null },
-        response: null,
-      },
+  it('does not expose the deferred descriptor as a callable resource', () => {
+    const root = runCli(['--help', '--json']);
+    const commands = jsonObject(root.stdout)['commands'] as { name: string }[];
+    expect(commands.map(({ name }) => name)).not.toContain('entity-subscribers');
+    expect(composed.operations[entitySubscriptionsId]).toMatchObject({
+      dispatchable: false,
+      request: { body: null },
+      response: null,
     });
     expect(Object.keys(entitySubscriberDescriptors)).toHaveLength(2);
   });

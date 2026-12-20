@@ -3,16 +3,6 @@ import type { JsonSchema } from '../../../registry/types.js';
 
 export const AMMA_AGENTS_PATH = '/api/v4/amma/agents' as const;
 export const AMMA_AGENT_BY_ID_PATH = '/api/v4/amma/agents/{id}' as const;
-export const AMMA_AGENTS_CREATE_PATH = AMMA_AGENTS_PATH;
-export const AMMA_AGENT_CREATE_PATH = AMMA_AGENTS_CREATE_PATH;
-export const AMMA_AGENT_UPDATE_PATH = AMMA_AGENT_BY_ID_PATH;
-export const AMMA_AGENT_UPDATE_BY_ID_PATH = AMMA_AGENT_UPDATE_PATH;
-export const AMMA_AGENTS_UPDATE_PATH = AMMA_AGENT_UPDATE_PATH;
-export const AMMA_AGENTS_UPDATE_BY_ID_PATH = AMMA_AGENT_UPDATE_PATH;
-export const AMMA_AGENT_DELETE_PATH = AMMA_AGENT_BY_ID_PATH;
-export const AMMA_AGENT_DELETE_BY_ID_PATH = AMMA_AGENT_DELETE_PATH;
-export const AMMA_AGENTS_DELETE_PATH = AMMA_AGENT_DELETE_PATH;
-export const AMMA_AGENTS_DELETE_BY_ID_PATH = AMMA_AGENT_DELETE_PATH;
 
 export const AMMA_AGENTS_CREATE_BATCH_MAX = 2;
 export const AMMA_AGENT_NAME_MAX_LENGTH = 255;
@@ -94,7 +84,7 @@ export const ammaAgentMcpRequestSchema: JsonSchema = objectSchema(
 );
 export const ammaAgentMcpHeadersSchema = mcpHeadersSchema;
 export const ammaAgentMcpUrlSchema = httpsUrlSyntax;
-export const ammaAgentAvatarUrlSchema = httpsUrlSyntax;
+
 export const ammaAgentNameRequestSchema = nameSchema;
 export const ammaAgentDescriptionRequestSchema = descriptionSchema;
 export const ammaAgentAiInstructionsRequestSchema = aiInstructionsSchema;
@@ -122,8 +112,6 @@ export const ammaAgentsCreateBodySchema: JsonSchema = {
   maxItems: AMMA_AGENTS_CREATE_BATCH_MAX,
   items: ammaAgentCreateItemSchema,
 };
-export const ammaAgentCreateBodySchema = ammaAgentsCreateBodySchema;
-export const ammaAgentsCreateRequestBodySchema = ammaAgentsCreateBodySchema;
 
 export const ammaAgentUpdateBodySchema: JsonSchema = objectSchema(
   {
@@ -140,63 +128,37 @@ export const ammaAgentUpdateBodySchema: JsonSchema = objectSchema(
   8,
   1,
 );
-export const ammaAgentsUpdateBodySchema = ammaAgentUpdateBodySchema;
-export const ammaAgentUpdateRequestBodySchema = ammaAgentUpdateBodySchema;
 
 export const ammaAgentsMutationOperationIds = Object.freeze({
   AmmaAgents_create: canonicalOperationId({
     product: 'amocrm',
     service: 'amma',
     method: 'POST',
-    path: AMMA_AGENTS_CREATE_PATH,
+    path: AMMA_AGENTS_PATH,
   }),
   AmmaAgents_update: canonicalOperationId({
     product: 'amocrm',
     service: 'amma',
     method: 'PATCH',
-    path: AMMA_AGENT_UPDATE_PATH,
+    path: AMMA_AGENT_BY_ID_PATH,
   }),
   AmmaAgents_delete: canonicalOperationId({
     product: 'amocrm',
     service: 'amma',
     method: 'DELETE',
-    path: AMMA_AGENT_DELETE_PATH,
+    path: AMMA_AGENT_BY_ID_PATH,
   }),
 });
 
-export const ammaAgentsWriteOperationIds = ammaAgentsMutationOperationIds;
-export const ammaAgentsOperationIds = ammaAgentsMutationOperationIds;
-export const ammaAgentOperationIds = ammaAgentsMutationOperationIds;
-export const ammaAgentMutationOperationIds = ammaAgentsMutationOperationIds;
-export const ammaAgentWriteOperationIds = ammaAgentsMutationOperationIds;
 export const ammaAgentsCreateId = ammaAgentsMutationOperationIds.AmmaAgents_create;
 export const ammaAgentsUpdateId = ammaAgentsMutationOperationIds.AmmaAgents_update;
 export const ammaAgentsDeleteId = ammaAgentsMutationOperationIds.AmmaAgents_delete;
-export const ammaAgentsCreateOperationId = ammaAgentsCreateId;
-export const ammaAgentsUpdateOperationId = ammaAgentsUpdateId;
-export const ammaAgentsDeleteOperationId = ammaAgentsDeleteId;
-export const ammaAgentCreateId = ammaAgentsCreateId;
-export const ammaAgentUpdateId = ammaAgentsUpdateId;
-export const ammaAgentDeleteId = ammaAgentsDeleteId;
-export const ammaAgentCreateOperationId = ammaAgentsCreateId;
-export const ammaAgentUpdateOperationId = ammaAgentsUpdateId;
-export const ammaAgentDeleteOperationId = ammaAgentsDeleteId;
-export const ammaAgentCreate = ammaAgentsCreateId;
-export const ammaAgentUpdate = ammaAgentsUpdateId;
-export const ammaAgentDelete = ammaAgentsDeleteId;
-export const AmmaAgent_create = ammaAgentsCreateId;
-export const AmmaAgent_update = ammaAgentsUpdateId;
-export const AmmaAgent_delete = ammaAgentsDeleteId;
-export const AmmaAgents_create = ammaAgentsCreateId;
-export const AmmaAgents_update = ammaAgentsUpdateId;
-export const AmmaAgents_delete = ammaAgentsDeleteId;
 
 export type AmmaAgentsMutationOverlayOperation = {
   readonly id: OperationId;
   readonly rawBody: false;
   readonly requestBodySchema?: JsonSchema;
 };
-export type AmmaAgentsWriteOverlayOperation = AmmaAgentsMutationOverlayOperation;
 
 export const ammaAgentsMutationOverlayOperations: Readonly<
   Record<string, AmmaAgentsMutationOverlayOperation>
@@ -216,8 +178,6 @@ export const ammaAgentsMutationOverlayOperations: Readonly<
     rawBody: false,
   },
 });
-export const ammaAgentsWriteOverlayOperations = ammaAgentsMutationOverlayOperations;
-export const ammaAgentMutationOverlayOperations = ammaAgentsMutationOverlayOperations;
 
 export const ammaAgentsMutationOverlayProjection = {
   schema_version: 1,
@@ -240,7 +200,7 @@ export const ammaAgentsMutationOverlayProjection = {
     },
     request_behavior: {
       create_method: 'POST',
-      create_path: AMMA_AGENTS_CREATE_PATH,
+      create_path: AMMA_AGENTS_PATH,
       create_body: 'root array',
       create_batch_max: AMMA_AGENTS_CREATE_BATCH_MAX,
       create_required_fields: ['name', 'description', 'system_prompt', 'mcp.url'],
@@ -253,7 +213,7 @@ export const ammaAgentsMutationOverlayProjection = {
         'mcp.headers',
       ],
       update_method: 'PATCH',
-      update_path: AMMA_AGENT_UPDATE_PATH,
+      update_path: AMMA_AGENT_BY_ID_PATH,
       update_path_parameter: 'UUID string',
       update_body: 'bare object with at least one mutable property',
       update_mutable_fields: [
@@ -268,7 +228,7 @@ export const ammaAgentsMutationOverlayProjection = {
       ],
       mcp_replacement: 'full replacement; omitted previous headers are removed',
       delete_method: 'DELETE',
-      delete_path: AMMA_AGENT_DELETE_PATH,
+      delete_path: AMMA_AGENT_BY_ID_PATH,
       delete_body: 'none',
       no_request_id: true,
     },
@@ -351,13 +311,8 @@ export const ammaAgentsMutationOverlayProjection = {
   },
 } as const;
 
-export const ammaAgentsWriteOverlayProjection = ammaAgentsMutationOverlayProjection;
-export const ammaAgentMutationOverlayProjection = ammaAgentsMutationOverlayProjection;
-export const ammaAgentWriteOverlayProjection = ammaAgentsMutationOverlayProjection;
 export const ammaAgentsMutationOverlay = Object.freeze({
   schemaVersion: 1 as const,
   source: 'specs/overlays/amma/mutations/operations.json',
   operations: ammaAgentsMutationOverlayOperations,
 });
-export const ammaAgentsWriteOverlay = ammaAgentsMutationOverlay;
-export const ammaAgentMutationOverlay = ammaAgentsMutationOverlay;

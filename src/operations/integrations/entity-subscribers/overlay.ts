@@ -18,9 +18,6 @@ export const entitySubscriptionsId = canonicalOperationId({
   method: 'ANY',
   path: ENTITY_SUBSCRIPTIONS_PATH,
 });
-export const entitySubscribersSubscriptionsId = entitySubscriptionsId;
-export const entitySubscriptionsRouteId = entitySubscriptionsId;
-export const EntitySubscriptions = entitySubscriptionsId;
 
 export const entityFollowersRemoveId = canonicalOperationId({
   product: 'amocrm',
@@ -43,50 +40,38 @@ export const entityFollowersAddId = canonicalOperationId({
   path: ENTITY_SUBSCRIBERS_PATH,
 });
 
-export const EntityFollowers_remove = entityFollowersRemoveId;
-export const EntityFollowers_list = entityFollowersListId;
-export const EntityFollowers_add = entityFollowersAddId;
-
 export const entitySubscribersOperationIds = Object.freeze({
-  EntityFollowers_list,
-  EntityFollowers_add,
-  EntityFollowers_remove,
+  EntityFollowers_list: entityFollowersListId,
+  EntityFollowers_add: entityFollowersAddId,
+  EntityFollowers_remove: entityFollowersRemoveId,
 });
-export const entitySubscriberOperationIds = entitySubscribersOperationIds;
-export const entityFollowersOperationIds = entitySubscribersOperationIds;
 
 export const entitySubscribersDeferredOperationIds = Object.freeze([
-  EntityFollowers_list,
-  EntityFollowers_add,
-  EntityFollowers_remove,
+  entityFollowersListId,
+  entityFollowersAddId,
+  entityFollowersRemoveId,
 ]);
-export const entitySubscriberDeferredOperationIds = entitySubscribersDeferredOperationIds;
-export const entitySubscribersDeferredOperations = entitySubscribersDeferredOperationIds;
 
 export const entitySubscribersNonCallableIds = Object.freeze([
   entitySubscribersFamilyId,
   entitySubscriptionsId,
 ]);
 
-export const entitySubscribersDescriptorIds = entitySubscribersNonCallableIds;
-export const entitySubscribersNonCallableOperationIds = entitySubscribersNonCallableIds;
-export const entitySubscriberNonCallableIds = entitySubscribersNonCallableIds;
-
 export const entitySubscribersEvidence = Object.freeze({
   family: ENTITY_SUBSCRIBERS_FAMILY,
   deferredOperations: Object.freeze([
     {
-      id: EntityFollowers_list,
+      id: entityFollowersListId,
       sourceOperationId: 'EntityFollowers_list',
       status: 'deferred',
     },
     {
-      id: EntityFollowers_add,
+      id: entityFollowersAddId,
       sourceOperationId: 'EntityFollowers_add',
       status: 'deferred',
     },
     {
-      id: EntityFollowers_remove,
+      id: entityFollowersRemoveId,
       sourceOperationId: 'EntityFollowers_remove',
       status: 'deferred',
     },
@@ -146,10 +131,8 @@ export const entitySubscribersOverlayProjection = {
   operations: {},
 } as const;
 
-export const entitySubscriberOverlayProjection = entitySubscribersOverlayProjection;
 export const entitySubscribersOverlay = Object.freeze({
   schemaVersion: 1 as const,
   source: 'specs/overlays/integrations/entity-subscribers/operations.json',
   operations: entitySubscribersOverlayOperations,
 });
-export const entitySubscriberOverlay = entitySubscribersOverlay;

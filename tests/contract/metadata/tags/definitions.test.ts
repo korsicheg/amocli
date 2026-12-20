@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { operationIdentityFromId } from '../../../../src/contracts/operation.js';
 import {
-  Tags_create,
-  Tags_list,
+  tagsCreateId,
+  tagsListId,
   composeTagsRegistry,
   createTagsWorkflowHandlers,
   normalizeTagsOverlay,
@@ -86,7 +86,7 @@ describe('tag definitions', () => {
 
   it('validates strict entity types, IDs, query filters, root arrays, colors, and fields', () => {
     expect(
-      validateOperationInput(composed, Tags_list, {
+      validateOperationInput(composed, tagsListId, {
         entity_type: 'leads',
         page: 2,
         limit: 50,
@@ -94,15 +94,15 @@ describe('tag definitions', () => {
         filter: { id: [1, 2], name: 'VIP' },
       }).success,
     ).toBe(true);
-    expect(validateOperationInput(composed, Tags_list, { entity_type: 'segments' }).success).toBe(
+    expect(validateOperationInput(composed, tagsListId, { entity_type: 'segments' }).success).toBe(
       false,
     );
     expect(
-      validateOperationInput(composed, Tags_list, { entity_type: 'leads', filter: { id: 0 } })
+      validateOperationInput(composed, tagsListId, { entity_type: 'leads', filter: { id: 0 } })
         .success,
     ).toBe(false);
     expect(
-      validateOperationInput(composed, Tags_list, {
+      validateOperationInput(composed, tagsListId, {
         entity_type: 'leads',
         filter: { unsupported: true },
       }).success,
@@ -133,28 +133,28 @@ describe('tag definitions', () => {
       '247BA0',
     ]);
     expect(
-      validateOperationInput(composed, Tags_create, {
+      validateOperationInput(composed, tagsCreateId, {
         entity_type: 'companies',
         body: [{ name: 'VIP', color: '10599D', request_id: 'tag-1' }],
       }).success,
     ).toBe(true);
     expect(
-      validateOperationInput(composed, Tags_create, {
+      validateOperationInput(composed, tagsCreateId, {
         entity_type: 'companies',
         body: [{ name: 'VIP', color: '#00ff00' }],
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composed, Tags_create, { entity_type: 'leads', body: [] }).success,
+      validateOperationInput(composed, tagsCreateId, { entity_type: 'leads', body: [] }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composed, Tags_create, {
+      validateOperationInput(composed, tagsCreateId, {
         entity_type: 'leads',
         body: [{ name: 'VIP', id: 1 }],
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composed, Tags_create, {
+      validateOperationInput(composed, tagsCreateId, {
         entity_type: 'leads',
         body: [{ name: 'VIP', unsupported: true }],
       }).success,
@@ -164,7 +164,7 @@ describe('tag definitions', () => {
   it('compiles exact paths, filters, correlation IDs, and retry policy', () => {
     const signal = new AbortController().signal;
     const list = compileTagsRequest(
-      Tags_list,
+      tagsListId,
       { entity_type: 'contacts', page: 2, limit: 25, query: 'vip', filter: { id: [3, 4] } },
       '12345',
       signal,
@@ -181,7 +181,7 @@ describe('tag definitions', () => {
     expect(list.retryPolicy).toMatchObject({ maxAttempts: 3, retryableMethods: ['GET'] });
 
     const create = compileTagsRequest(
-      Tags_create,
+      tagsCreateId,
       { entity_type: 'companies', body: [{ name: 'VIP', color: '10599D' }] },
       '12345',
       signal,
@@ -199,13 +199,13 @@ describe('tag definitions', () => {
   it('parses HAL, correlated writes, errors, and exports handlers and extractors', () => {
     const listValue = { _embedded: { tags: [{ id: 1, name: 'VIP', color: '10599D' }] } };
     expect(
-      parseTagsResponse(Tags_list, response(listValue, 200, 'application/hal+json')),
+      parseTagsResponse(tagsListId, response(listValue, 200, 'application/hal+json')),
     ).toMatchObject({ outcome: 'success', value: listValue });
     const createValue = {
       _embedded: { tags: [{ id: 2, name: 'New', request_id: 'amocli-t14e-1' }] },
     };
     expect(
-      parseTagsResponse(Tags_create, response(createValue), {
+      parseTagsResponse(tagsCreateId, response(createValue), {
         responseKey: 'tags',
         responseShape: 'collection',
         count: 1,
@@ -227,7 +227,7 @@ describe('tag definitions', () => {
       requestIds: ['tag-1', 'tag-2'],
     };
     expect(
-      parseTagsResponse(Tags_create, response(shuffledCreateValue), shuffledCorrelation),
+      parseTagsResponse(tagsCreateId, response(shuffledCreateValue), shuffledCorrelation),
     ).toMatchObject({ outcome: 'success', value: shuffledCreateValue });
     for (const requestIds of [
       ['tag-1', 'unknown'],
@@ -235,7 +235,7 @@ describe('tag definitions', () => {
     ]) {
       expect(
         parseTagsResponse(
-          Tags_create,
+          tagsCreateId,
           response({
             _embedded: {
               tags: [
@@ -253,7 +253,7 @@ describe('tag definitions', () => {
     }
     expect(
       parseTagsResponse(
-        Tags_create,
+        tagsCreateId,
         response({ _embedded: { tags: [{ id: 3, name: 'First', request_id: 'tag-1' }] } }),
         shuffledCorrelation,
       ),
@@ -261,16 +261,16 @@ describe('tag definitions', () => {
       outcome: 'error',
       error: { details: { reason: 'response-correlation-invalid' } },
     });
-    expect(parseTagsResponse(Tags_create, response(undefined))).toMatchObject({
+    expect(parseTagsResponse(tagsCreateId, response(undefined))).toMatchObject({
       outcome: 'error',
       error: { code: 'UNKNOWN_OUTCOME', retryability: 'after-reconciliation' },
     });
-    expect(parseTagsResponse(Tags_list, response({ error: 'bad' }, 422))).toMatchObject({
+    expect(parseTagsResponse(tagsListId, response({ error: 'bad' }, 422))).toMatchObject({
       outcome: 'error',
       error: { code: 'VALIDATION_ERROR', retryability: 'never' },
     });
     expect(
-      parseTagsResponse(Tags_create, response(createValue), {
+      parseTagsResponse(tagsCreateId, response(createValue), {
         responseKey: 'tags',
         responseShape: 'collection',
         count: 1,
@@ -280,7 +280,7 @@ describe('tag definitions', () => {
       outcome: 'error',
       error: { code: 'UPSTREAM_FAILURE', details: { reason: 'response-correlation-invalid' } },
     });
-    expect(Object.keys(tagsMutationFieldExtractors)).toEqual([Tags_create]);
+    expect(Object.keys(tagsMutationFieldExtractors)).toEqual([tagsCreateId]);
     const handlers = createTagsWorkflowHandlers({
       request: () => Promise.reject(new Error('unused')),
     });

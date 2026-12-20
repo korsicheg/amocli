@@ -26,11 +26,7 @@ import {
   type RuntimeFactory,
   type RuntimeFactoryOptions,
 } from '../runtime/index.js';
-import {
-  composeCoreReadRegistry,
-  coreReadOperationDefinitions,
-} from '../operations/core-read/index.js';
-import { composeOperationRegistry, hasIntegratedOperationSurface } from '../operations/index.js';
+import { discoveryRegistry } from '../operations/discovery.js';
 import { generatedRegistry, lookupOperation, validateRegistry } from '../registry/index.js';
 import type { Registry, RegistryOperation } from '../registry/types.js';
 
@@ -85,8 +81,6 @@ const MCP_SEARCH_OPERATION_ID = canonicalOperationId({
   method: 'GET',
   path: '/__mcp/operations/search',
 });
-const COMPOSED_GENERATED_REGISTRY = composeOperationRegistry(generatedRegistry);
-const CORE_READ_OPERATION_IDS = Object.keys(coreReadOperationDefinitions);
 
 const BoundedJsonValueSchema: z.ZodType<JsonValue> = z.lazy(() =>
   z.union([
@@ -632,15 +626,6 @@ function waitForRuntime(runtimePromise: Promise<Runtime>, signal: AbortSignal): 
   });
 }
 
-function composeDiscoveryRegistry(registry: Registry): Registry {
-  if (registry === generatedRegistry) return COMPOSED_GENERATED_REGISTRY;
-  if (hasIntegratedOperationSurface(registry)) return composeOperationRegistry(registry);
-  if (CORE_READ_OPERATION_IDS.every((id) => Object.hasOwn(registry.operations, id))) {
-    return composeCoreReadRegistry(registry);
-  }
-  return registry;
-}
-
 function createLazyRuntimeExecutor(
   registry: Registry,
   runtimeFactory: RuntimeFactory,
@@ -682,7 +667,7 @@ function createLazyRuntimeExecutor(
 export function createDefaultMcpDependencies(
   options: McpDefaultDependenciesOptions = {},
 ): McpServerDependencies {
-  const registry = composeDiscoveryRegistry(options.registry ?? generatedRegistry);
+  const registry = discoveryRegistry(options.registry ?? generatedRegistry);
   const runtimeFactory =
     options.runtimeFactory ?? createRuntimeFactory({ ...options.runtimeOptions, registry });
   return { executor: createLazyRuntimeExecutor(registry, runtimeFactory), registry };
@@ -708,7 +693,7 @@ function registerStatusTool(server: McpServer): void {
 export function createMcpServer(
   options: McpServerOptions = createDefaultMcpDependencies(),
 ): McpServer {
-  const registry = composeDiscoveryRegistry(options.registry);
+  const registry = discoveryRegistry(options.registry);
   validateRegistry(registry);
   const server = new McpServer({ name: APP_NAME, version: APP_VERSION });
 

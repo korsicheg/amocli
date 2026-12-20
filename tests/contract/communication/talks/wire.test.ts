@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createSingleAccountConfig } from '../../../../src/account/index.js';
 import {
-  Talks_close,
-  Talks_getById,
+  talksCloseId,
+  talksGetByIdId,
   compileTalksRequest,
   composeTalks,
   createTalksWorkflowHandlers,
@@ -71,13 +71,18 @@ function capturesTransport(
 
 describe('talks wire workflows', () => {
   it('emits exact get and close routes, JSON media, correlation inputs, and no mutation retry', () => {
-    const get = compileTalksRequest(Talks_getById, { id: 114 }, account.identity.accountId, signal);
+    const get = compileTalksRequest(
+      talksGetByIdId,
+      { id: 114 },
+      account.identity.accountId,
+      signal,
+    );
     expect(get).toMatchObject({
       accountId: '12345',
       method: 'GET',
       path: '/api/v4/talks/114',
       effect: 'read',
-      operationId: Talks_getById,
+      operationId: talksGetByIdId,
       headers: { accept: 'application/json' },
       signal,
     });
@@ -91,7 +96,7 @@ describe('talks wire workflows', () => {
 
     const closeBody = { force_close: true };
     const close = compileTalksRequest(
-      Talks_close,
+      talksCloseId,
       { id: 114, body: closeBody },
       account.identity.accountId,
       signal,
@@ -100,7 +105,7 @@ describe('talks wire workflows', () => {
       method: 'POST',
       path: '/api/v4/talks/114/close',
       effect: 'create-or-action',
-      operationId: Talks_close,
+      operationId: talksCloseId,
       headers: { accept: 'application/json', 'content-type': 'application/json' },
       body: JSON.stringify(closeBody),
       signal,
@@ -110,45 +115,47 @@ describe('talks wire workflows', () => {
 
   it('correlates reads and maps exact success or safe/unknown outcomes', () => {
     expect(
-      parseTalksResponse(Talks_getById, response(talk), { expectedTalkId: 114 }),
+      parseTalksResponse(talksGetByIdId, response(talk), { expectedTalkId: 114 }),
     ).toMatchObject({
       outcome: 'success',
       value: { talk_id: 114 },
     });
     expect(
-      parseTalksResponse(Talks_getById, response({ ...talk, talk_id: 115 }), {
+      parseTalksResponse(talksGetByIdId, response({ ...talk, talk_id: 115 }), {
         expectedTalkId: 114,
       }),
     ).toMatchObject({
       outcome: 'error',
       error: { code: 'UPSTREAM_FAILURE', details: { reason: 'response-correlation-invalid' } },
     });
-    expect(parseTalksResponse(Talks_close, response({ _embedded: {}, _links: {} }))).toMatchObject({
-      outcome: 'success',
-    });
-    expect(parseTalksResponse(Talks_getById, response({}, 408))).toMatchObject({
+    expect(parseTalksResponse(talksCloseId, response({ _embedded: {}, _links: {} }))).toMatchObject(
+      {
+        outcome: 'success',
+      },
+    );
+    expect(parseTalksResponse(talksGetByIdId, response({}, 408))).toMatchObject({
       outcome: 'error',
       error: { code: 'TIMEOUT', retryability: 'safe', status: 408 },
     });
-    expect(parseTalksResponse(Talks_close, response({}, 408))).toMatchObject({
+    expect(parseTalksResponse(talksCloseId, response({}, 408))).toMatchObject({
       outcome: 'error',
       error: { code: 'UNKNOWN_OUTCOME', retryability: 'after-reconciliation', status: 408 },
     });
     for (const status of [500, 502, 503, 504]) {
-      expect(parseTalksResponse(Talks_close, response({}, status))).toMatchObject({
+      expect(parseTalksResponse(talksCloseId, response({}, status))).toMatchObject({
         outcome: 'error',
         error: { code: 'UNKNOWN_OUTCOME', retryability: 'after-reconciliation', status },
       });
     }
-    expect(parseTalksResponse(Talks_close, response(undefined))).toMatchObject({
+    expect(parseTalksResponse(talksCloseId, response(undefined))).toMatchObject({
       outcome: 'error',
       error: { code: 'UNKNOWN_OUTCOME', details: { reason: 'empty-mutation-response' } },
     });
-    expect(parseTalksResponse(Talks_close, response({}, 200, 'text/plain'))).toMatchObject({
+    expect(parseTalksResponse(talksCloseId, response({}, 200, 'text/plain'))).toMatchObject({
       outcome: 'error',
       error: { code: 'UNKNOWN_OUTCOME', details: { reason: 'response-media-type-invalid' } },
     });
-    expect(parseTalksResponse(Talks_getById, response(talk, 200, 'text/plain'))).toMatchObject({
+    expect(parseTalksResponse(talksGetByIdId, response(talk, 200, 'text/plain'))).toMatchObject({
       outcome: 'error',
       error: { code: 'UPSTREAM_FAILURE' },
     });
@@ -160,8 +167,8 @@ describe('talks wire workflows', () => {
       generatedRegistry,
       capturesTransport(captures, response(talk)),
     );
-    const output = await composition.customWorkflowHandlers[Talks_getById]?.({
-      operation: composition.registry.operations[Talks_getById]!,
+    const output = await composition.customWorkflowHandlers[talksGetByIdId]?.({
+      operation: composition.registry.operations[talksGetByIdId]!,
       arguments: { id: 114 },
       accountId: account.identity.accountId,
       signal,
@@ -190,8 +197,8 @@ describe('talks wire workflows', () => {
       undefined,
       composition.registry,
     );
-    const output = await handlers[Talks_getById]?.({
-      operation: composition.registry.operations[Talks_getById]!,
+    const output = await handlers[talksGetByIdId]?.({
+      operation: composition.registry.operations[talksGetByIdId]!,
       arguments: argumentsValue,
       accountId: account.identity.accountId,
       signal,

@@ -7,8 +7,8 @@ import { createSingleAccountConfig } from '../../../../../src/account/index.js';
 import type { CredentialMaterial, CredentialProvider } from '../../../../../src/contracts/index.js';
 import { createOperationExecutor } from '../../../../../src/executor/index.js';
 import {
-  EntityNotes_pin,
-  EntityNotes_unpin,
+  entityNotesPinId,
+  entityNotesUnpinId,
   composeNotePinActions,
 } from '../../../../../src/operations/activity/notes/pin-actions/index.js';
 import { generatedRegistry } from '../../../../../src/registry/generated/registry.js';
@@ -117,7 +117,7 @@ describe('note pin action production loopback', () => {
 
     try {
       const unconfirmed = await executor.execute({
-        operationId: EntityNotes_pin,
+        operationId: entityNotesPinId,
         arguments: { entity_type: 'leads', id: 101 },
       });
       expect(unconfirmed).toMatchObject({
@@ -127,12 +127,12 @@ describe('note pin action production loopback', () => {
       expect(captures).toHaveLength(0);
 
       const pin = await executor.execute({
-        operationId: EntityNotes_pin,
+        operationId: entityNotesPinId,
         confirmationProvided: true,
         arguments: { entity_type: 'leads', id: 101 },
       });
       const unpin = await executor.execute({
-        operationId: EntityNotes_unpin,
+        operationId: entityNotesUnpinId,
         confirmationProvided: true,
         arguments: { entity_type: 'leads', id: 101 },
       });

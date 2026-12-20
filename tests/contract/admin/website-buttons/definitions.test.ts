@@ -2,11 +2,11 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { operationIdentityFromId } from '../../../../src/contracts/operation.js';
 import {
-  WebsiteButtons_connectOnlineChat,
-  WebsiteButtons_create,
-  WebsiteButtons_getBySourceId,
-  WebsiteButtons_list,
-  WebsiteButtons_update,
+  websiteButtonsConnectOnlineChatId,
+  websiteButtonsCreateId,
+  websiteButtonsGetBySourceIdId,
+  websiteButtonsListId,
+  websiteButtonsUpdateId,
   composeWebsiteButtons,
   extractWebsiteButtonsMutationFieldPaths,
   normalizeWebsiteButtonsOverlay,
@@ -52,11 +52,11 @@ function listResponse(items: readonly Record<string, unknown>[] = [button()]) {
 describe('website-button definitions', () => {
   it('owns the exact five pinned operations and high-effect classifications', () => {
     expect(Object.keys(websiteButtonsOperationDefinitions)).toEqual([
-      WebsiteButtons_list,
-      WebsiteButtons_getBySourceId,
-      WebsiteButtons_create,
-      WebsiteButtons_update,
-      WebsiteButtons_connectOnlineChat,
+      websiteButtonsListId,
+      websiteButtonsGetBySourceIdId,
+      websiteButtonsCreateId,
+      websiteButtonsUpdateId,
+      websiteButtonsConnectOnlineChatId,
     ]);
     expect(
       Object.values(websiteButtonsOperationDefinitions).map((definition) =>
@@ -88,16 +88,16 @@ describe('website-button definitions', () => {
       normalizeOverlay(overlay, 't18g-website-buttons'),
     );
     expect(websiteButtonsOverlayProjection).toEqual(overlay);
-    expect(composition.registry.operations[WebsiteButtons_list]?.metadata).toMatchObject({
+    expect(composition.registry.operations[websiteButtonsListId]?.metadata).toMatchObject({
       family: 'sources',
       implementation: 'custom-workflow',
       verification: 'wire-tested',
       risk: { effect: 'read', level: 'low', confirmation: 'never' },
     });
     for (const operationId of [
-      WebsiteButtons_create,
-      WebsiteButtons_update,
-      WebsiteButtons_connectOnlineChat,
+      websiteButtonsCreateId,
+      websiteButtonsUpdateId,
+      websiteButtonsConnectOnlineChatId,
     ]) {
       expect(composition.registry.operations[operationId]?.metadata).toMatchObject({
         family: 'sources',
@@ -116,28 +116,28 @@ describe('website-button definitions', () => {
 
   it('keeps query, source targeting, body fields, and bare domains bounded', () => {
     expect(
-      validateOperationInput(composition.registry, WebsiteButtons_list, {
+      validateOperationInput(composition.registry, websiteButtonsListId, {
         with: 'services',
         page: 2,
         limit: 50,
       }).success,
     ).toBe(true);
     expect(
-      validateOperationInput(composition.registry, WebsiteButtons_list, { page: 0 }).success,
+      validateOperationInput(composition.registry, websiteButtonsListId, { page: 0 }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composition.registry, WebsiteButtons_list, { offset: 1 }).success,
+      validateOperationInput(composition.registry, websiteButtonsListId, { offset: 1 }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composition.registry, WebsiteButtons_getBySourceId, { source_id: 42 })
+      validateOperationInput(composition.registry, websiteButtonsGetBySourceIdId, { source_id: 42 })
         .success,
     ).toBe(true);
     expect(
-      validateOperationInput(composition.registry, WebsiteButtons_getBySourceId, { source_id: 0 })
+      validateOperationInput(composition.registry, websiteButtonsGetBySourceIdId, { source_id: 0 })
         .success,
     ).toBe(false);
     expect(
-      validateOperationInput(composition.registry, WebsiteButtons_create, {
+      validateOperationInput(composition.registry, websiteButtonsCreateId, {
         body: {
           pipeline_id: 9,
           trusted_websites: ['amocrm.ru'],
@@ -146,40 +146,40 @@ describe('website-button definitions', () => {
       }).success,
     ).toBe(true);
     expect(
-      validateOperationInput(composition.registry, WebsiteButtons_create, {
+      validateOperationInput(composition.registry, websiteButtonsCreateId, {
         body: { pipeline_id: 9, trusted_websites: ['https://example.test'] },
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composition.registry, WebsiteButtons_create, {
+      validateOperationInput(composition.registry, websiteButtonsCreateId, {
         body: { pipeline_id: 9, script: 'not an accepted request field' },
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composition.registry, WebsiteButtons_update, {
+      validateOperationInput(composition.registry, websiteButtonsUpdateId, {
         source_id: Number.MAX_SAFE_INTEGER,
         body: { trusted_websites: { add: ['kommo.com'] } },
       }).success,
     ).toBe(true);
     expect(
-      validateOperationInput(composition.registry, WebsiteButtons_update, {
+      validateOperationInput(composition.registry, websiteButtonsUpdateId, {
         source_id: 42,
         body: { trusted_websites: { replace: ['https://example.test'] } },
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composition.registry, WebsiteButtons_create, {
+      validateOperationInput(composition.registry, websiteButtonsCreateId, {
         body: { pipeline_id: 9, trusted_websites: ['example..com'] },
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composition.registry, WebsiteButtons_update, {
+      validateOperationInput(composition.registry, websiteButtonsUpdateId, {
         source_id: 42,
         body: { trusted_websites: { add: ['-example.com'] } },
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composition.registry, WebsiteButtons_connectOnlineChat, {
+      validateOperationInput(composition.registry, websiteButtonsConnectOnlineChatId, {
         source_id: 42,
         body: {},
       }).success,
@@ -187,34 +187,34 @@ describe('website-button definitions', () => {
   });
 
   it('requires bounded response identity and trusted mutation field extraction', () => {
-    expect(websiteButtonsResponseValidators[WebsiteButtons_list]?.(listResponse()).success).toBe(
-      true,
-    );
-    expect(websiteButtonsResponseValidators[WebsiteButtons_getBySourceId]?.(button()).success).toBe(
+    expect(websiteButtonsResponseValidators[websiteButtonsListId]?.(listResponse()).success).toBe(
       true,
     );
     expect(
-      websiteButtonsResponseValidators[WebsiteButtons_create]?.({
+      websiteButtonsResponseValidators[websiteButtonsGetBySourceIdId]?.(button()).success,
+    ).toBe(true);
+    expect(
+      websiteButtonsResponseValidators[websiteButtonsCreateId]?.({
         source_id: 42,
         trusted_websites: ['amocrm.ru'],
       }).success,
     ).toBe(true);
-    expect(websiteButtonsResponseValidators[WebsiteButtons_connectOnlineChat]?.({}).success).toBe(
+    expect(websiteButtonsResponseValidators[websiteButtonsConnectOnlineChatId]?.({}).success).toBe(
       true,
     );
     expect(
-      websiteButtonsResponseValidators[WebsiteButtons_getBySourceId]?.({ source_id: 42 }).success,
+      websiteButtonsResponseValidators[websiteButtonsGetBySourceIdId]?.({ source_id: 42 }).success,
     ).toBe(false);
     expect(
-      websiteButtonsResponseValidators[WebsiteButtons_list]?.({
+      websiteButtonsResponseValidators[websiteButtonsListId]?.({
         _embedded: { website_buttons: [] },
       }).success,
     ).toBe(true);
 
     const operations = [
-      composition.registry.operations[WebsiteButtons_create],
-      composition.registry.operations[WebsiteButtons_update],
-      composition.registry.operations[WebsiteButtons_connectOnlineChat],
+      composition.registry.operations[websiteButtonsCreateId],
+      composition.registry.operations[websiteButtonsUpdateId],
+      composition.registry.operations[websiteButtonsConnectOnlineChatId],
     ];
     if (operations.some((operation) => operation === undefined)) {
       throw new Error('website-button mutation operation missing');
@@ -235,7 +235,7 @@ describe('website-button definitions', () => {
       '/action',
     ]);
     expect(Object.keys(websiteButtonsMutationFieldExtractors).sort()).toEqual(
-      [WebsiteButtons_create, WebsiteButtons_update, WebsiteButtons_connectOnlineChat].sort(),
+      [websiteButtonsCreateId, websiteButtonsUpdateId, websiteButtonsConnectOnlineChatId].sort(),
     );
   });
 });

@@ -192,13 +192,6 @@ export const customFieldsDeleteByIdId = canonicalOperationId({
   path: `${CUSTOM_FIELDS_PATH}/{id}`,
 });
 
-export const CustomFields_list = customFieldsListId;
-export const CustomFields_getById = customFieldsGetByIdId;
-export const CustomFields_update = customFieldsUpdateId;
-export const CustomFields_updateById = customFieldsUpdateByIdId;
-export const CustomFields_create = customFieldsCreateId;
-export const CustomFields_deleteById = customFieldsDeleteByIdId;
-
 export const customFieldsOperationIds = Object.freeze({
   CustomFields_list: customFieldsListId,
   CustomFields_getById: customFieldsGetByIdId,
@@ -237,6 +230,3 @@ export const customFieldsOverlayProjection = Object.freeze({
   schema_version: 1 as const,
   operations: customFieldsOverlayOperations,
 });
-
-export const customFieldOverlayProjection = customFieldsOverlayProjection;
-export const customFieldsOverlay = customFieldsOverlayProjection;

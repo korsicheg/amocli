@@ -39,33 +39,12 @@ import {
 
 export {
   CUSTOMER_STATUS_BY_ID_PATH,
-  CUSTOMER_STATUS_GET_BY_ID_PATH,
-  CUSTOMER_STATUS_PATH,
   CUSTOMER_STATUSES_PATH,
-  CUSTOMER_STATUSES_GET_BY_ID_PATH,
-  CUSTOMER_STATUSES_LIST_PATH,
-  CustomerStatuses_getById,
-  CustomerStatuses_list,
-  customerStatusGetByIdId,
-  customerStatusListId,
-  customerStatusOperationIds,
-  customerStatusOverlayOperations,
-  customerStatusOverlayProjection,
-  customerStatusReadOperationIds,
-  customerStatusReadOverlayOperations,
-  customerStatusReadOverlayProjection,
-  customerStatusReadOverlayOperationIds,
-  customerStatusesReadOverlayOperationIds,
   customerStatusesGetByIdId,
   customerStatusesListId,
-  customerStatusesOperationIds,
-  customerStatusesOverlayOperations,
-  customerStatusesOverlayProjection,
   customerStatusesReadOperationIds,
   customerStatusesReadOverlayOperations,
   customerStatusesReadOverlayProjection,
-  customerStatusesReadOperationIdsMap,
-  statusesReadOperationIds,
 } from './overlay.js';
 
 export const CUSTOMER_STATUSES_MAX_RESPONSE_ITEMS = 250;
@@ -73,12 +52,6 @@ export const CUSTOMER_STATUSES_MAX_TEXT_LENGTH = 4096;
 export const CUSTOMER_STATUSES_MAX_LINK_PROPERTIES = 64;
 export const CUSTOMER_STATUSES_MAX_PROPERTIES = 64;
 export const CUSTOMER_STATUSES_MAX_OPAQUE_DEPTH = 8;
-export const CUSTOMER_STATUS_MAX_RESPONSE_ITEMS = CUSTOMER_STATUSES_MAX_RESPONSE_ITEMS;
-export const CUSTOMER_STATUS_MAX_TEXT_LENGTH = CUSTOMER_STATUSES_MAX_TEXT_LENGTH;
-export const customerStatusesListOperationId = customerStatusesListId;
-export const customerStatusesGetByIdOperationId = customerStatusesGetByIdId;
-export const customerStatusListOperationId = customerStatusesListId;
-export const customerStatusGetByIdOperationId = customerStatusesGetByIdId;
 
 const MAX_SAFE_ID = Number.MAX_SAFE_INTEGER;
 const MAX_RESPONSE_ITEMS = CUSTOMER_STATUSES_MAX_RESPONSE_ITEMS;
@@ -89,7 +62,6 @@ const MAX_OPAQUE_DEPTH = CUSTOMER_STATUSES_MAX_OPAQUE_DEPTH;
 const HAL_JSON_MEDIA_TYPE = 'application/hal+json';
 
 export type CustomerStatusesReadQueryStyle = 'scalar';
-export type CustomerStatusReadQueryStyle = CustomerStatusesReadQueryStyle;
 
 export type CustomerStatusesReadOperationDefinition = {
   readonly id: OperationId;
@@ -101,14 +73,8 @@ export type CustomerStatusesReadOperationDefinition = {
   };
   readonly response: RegistryResponseProjection;
 };
-export type CustomerStatusReadOperationDefinition = CustomerStatusesReadOperationDefinition;
-export type CustomerStatusesOperationDefinition = CustomerStatusesReadOperationDefinition;
 export type CustomerStatusResponseValidator = (value: unknown) => ValidationResult;
-export type CustomerStatusesReadResponseValidator = CustomerStatusResponseValidator;
-export type CustomerStatusesResponseValidator = CustomerStatusResponseValidator;
 export type CustomerStatusesReadWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type CustomerStatusReadWorkflowHandlers = CustomerStatusesReadWorkflowHandlers;
-export type CustomerStatusesWorkflowHandlers = CustomerStatusesReadWorkflowHandlers;
 export type CustomerStatusesReadHandlerOptions = Record<never, never>;
 export type CustomerStatusHandlerOptions = CustomerStatusesReadHandlerOptions;
 
@@ -217,7 +183,6 @@ export const customerStatusResponseSchema: JsonSchema = objectSchema(
   opaqueJsonValueSchema,
   MAX_PROPERTIES,
 );
-export const customerStatusItemResponseSchema = customerStatusResponseSchema;
 
 const customerStatusesListResponseSchemaInternal: JsonSchema = objectSchema(
   {
@@ -240,8 +205,6 @@ const customerStatusesListResponseSchemaInternal: JsonSchema = objectSchema(
 );
 
 export const customerStatusesListResponseSchema = customerStatusesListResponseSchemaInternal;
-export const customerStatusListResponseSchema = customerStatusesListResponseSchemaInternal;
-export const customerStatusesResponseSchema = customerStatusesListResponseSchemaInternal;
 
 const customerStatusEntityResponse: RegistryResponseProjection = {
   mediaType: HAL_JSON_MEDIA_TYPE,
@@ -262,7 +225,6 @@ const readRisk = Object.freeze({
 });
 
 export const customerStatusesReadRisk = readRisk;
-export const customerStatusReadRisk = readRisk;
 
 function pathParameter(name: string, schema: JsonSchema): RegistryParameter {
   return {
@@ -307,18 +269,12 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const customerStatusesReadOperationDefinitions = keyed(definitions);
-export const customerStatusReadOperationDefinitions = customerStatusesReadOperationDefinitions;
-export const customerStatusesOperationDefinitions = customerStatusesReadOperationDefinitions;
-export const customerStatusOperationDefinitions = customerStatusesReadOperationDefinitions;
 
 export const customerStatusesReadArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const customerStatusReadArgumentSchemas = customerStatusesReadArgumentSchemas;
-export const customerStatusesArgumentSchemas = customerStatusesReadArgumentSchemas;
-export const customerStatusArgumentSchemas = customerStatusesReadArgumentSchemas;
 
 export const customerStatusesReadResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -328,9 +284,6 @@ export const customerStatusesReadResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, CustomerStatusResponseValidator>>;
-export const customerStatusReadResponseValidators = customerStatusesReadResponseValidators;
-export const customerStatusesResponseValidators = customerStatusesReadResponseValidators;
-export const customerStatusResponseValidators = customerStatusesReadResponseValidators;
 
 export function customerStatusesReadOperationDefinition(
   operationId: unknown,
@@ -343,10 +296,6 @@ export function customerStatusesReadOperationDefinition(
   }
   return definition;
 }
-
-export const customerStatusReadOperationDefinition = customerStatusesReadOperationDefinition;
-export const customerStatusesOperationDefinition = customerStatusesReadOperationDefinition;
-export const customerStatusOperationDefinition = customerStatusesReadOperationDefinition;
 
 function definitionPath(definition: CustomerStatusesReadOperationDefinition): string {
   return operationIdentityFromId(definition.id).path;
@@ -402,9 +351,6 @@ export function composeCustomerStatusesReadOperation(
   };
 }
 
-export const composeCustomerStatusReadOperation = composeCustomerStatusesReadOperation;
-export const composeCustomerStatusOperation = composeCustomerStatusesReadOperation;
-
 export function normalizeCustomerStatusesReadOverlay(
   input: unknown = customerStatusesReadOverlayProjection,
 ): NormalizedOverlay {
@@ -422,10 +368,6 @@ export function normalizeCustomerStatusesReadOverlay(
   }
   return normalized;
 }
-
-export const normalizeCustomerStatusReadOverlay = normalizeCustomerStatusesReadOverlay;
-export const normalizeCustomerStatusesOverlay = normalizeCustomerStatusesReadOverlay;
-export const normalizeCustomerStatusOverlay = normalizeCustomerStatusesReadOverlay;
 
 export function composeCustomerStatusesReadRegistry(
   registry: Registry,
@@ -445,10 +387,6 @@ export function composeCustomerStatusesReadRegistry(
   }
   return { ...registry, operations };
 }
-
-export const composeCustomerStatusReadRegistry = composeCustomerStatusesReadRegistry;
-export const composeCustomerStatusesRegistry = composeCustomerStatusesReadRegistry;
-export const composeCustomerStatusRegistry = composeCustomerStatusesReadRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -509,8 +447,6 @@ const readRetryPolicy: RetryPolicy = Object.freeze(
 );
 
 export const customerStatusesReadRetryPolicy = readRetryPolicy;
-export const customerStatusReadRetryPolicy = readRetryPolicy;
-export const customerStatusesRetryPolicy = readRetryPolicy;
 
 export function compileCustomerStatusesReadRequest(
   operationId: unknown,
@@ -535,10 +471,6 @@ export function compileCustomerStatusesReadRequest(
     signal,
   };
 }
-
-export const compileCustomerStatusReadRequest = compileCustomerStatusesReadRequest;
-export const compileCustomerStatusesRequest = compileCustomerStatusesReadRequest;
-export const compileCustomerStatusRequest = compileCustomerStatusesReadRequest;
 
 function mediaTypeMatches(actual: string | null, expected: string): boolean {
   if (actual === null) return false;
@@ -729,10 +661,6 @@ export function parseCustomerStatusesReadResponse(
   return successResult(definition.id, parsed.data);
 }
 
-export const parseCustomerStatusReadResponse = parseCustomerStatusesReadResponse;
-export const parseCustomerStatusesResponse = parseCustomerStatusesReadResponse;
-export const parseCustomerStatusResponse = parseCustomerStatusesReadResponse;
-
 export function createCustomerStatusesReadWorkflowHandlers(
   transport: ExecutorTransport,
   _options?: CustomerStatusesReadHandlerOptions,
@@ -789,16 +717,10 @@ export function createCustomerStatusesReadWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createCustomerStatusReadWorkflowHandlers = createCustomerStatusesReadWorkflowHandlers;
-export const createCustomerStatusWorkflowHandlers = createCustomerStatusesReadWorkflowHandlers;
-export const createCustomerStatusesWorkflowHandlers = createCustomerStatusesReadWorkflowHandlers;
-
 export type CustomerStatusesReadComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: CustomerStatusesReadWorkflowHandlers;
 };
-export type CustomerStatusReadComposition = CustomerStatusesReadComposition;
-export type CustomerStatusesComposition = CustomerStatusesReadComposition;
 
 export function composeCustomerStatusesRead(
   registry: Registry,
@@ -816,11 +738,3 @@ export function composeCustomerStatusesRead(
     ),
   });
 }
-
-export const composeCustomerStatusRead = composeCustomerStatusesRead;
-export const composeCustomerStatuses = composeCustomerStatusesRead;
-export const composeCustomerStatus = composeCustomerStatusesRead;
-export const customerStatusesReadOverlay = customerStatusesReadOverlayProjection;
-export const customerStatusReadOverlay = customerStatusesReadOverlayProjection;
-export const customerStatusesOverlay = customerStatusesReadOverlayProjection;
-export const customerStatusOverlay = customerStatusesReadOverlayProjection;

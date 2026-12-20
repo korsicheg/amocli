@@ -35,8 +35,6 @@ import { leadBasicOverlayProjection } from './overlay.js';
 import type { BoundedHttpResponse, TransportRequest } from '../../../transport/client.js';
 
 export const LEADS_BASIC_BATCH_MAX = 50;
-export const DEFAULT_LEADS_BATCH_MAX = LEADS_BASIC_BATCH_MAX;
-export const PROJECT_LEADS_BATCH_MAX = LEADS_BASIC_BATCH_MAX;
 
 const MAX_SAFE_ID = Number.MAX_SAFE_INTEGER;
 
@@ -65,7 +63,6 @@ export const leadBasicMutationFieldExtractors: Readonly<Record<string, MutationF
     [leadsUpdateId]: collectBodyMutatedFieldPaths,
     [leadsUpdateByIdId]: collectBodyMutatedFieldPaths,
   });
-export const leadsBasicMutationFieldExtractors = leadBasicMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors = leadBasicMutationFieldExtractors;
 
 export type LeadBasicOperationDefinition = {
@@ -501,13 +498,11 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const leadBasicOperationDefinitions = keyed(leadDefinitions);
-export const leadsBasicOperationDefinitions = leadBasicOperationDefinitions;
 export const leadBasicArgumentSchemas = Object.freeze(
   Object.fromEntries(
     leadDefinitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const leadsBasicArgumentSchemas = leadBasicArgumentSchemas;
 export const leadBasicResponseValidators = Object.freeze(
   Object.fromEntries(
     leadDefinitions.map((definition) => [
@@ -516,7 +511,6 @@ export const leadBasicResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, LeadBasicResponseValidator>>;
-export const leadsBasicResponseValidators = leadBasicResponseValidators;
 
 export function leadBasicOperationDefinition(operationId: unknown): LeadBasicOperationDefinition {
   const parsed = OperationIdSchema.safeParse(operationId);
@@ -908,9 +902,9 @@ export function parseLeadBasicResponse(
 }
 
 function validatedMaxBatchSize(options: LeadBasicHandlerOptions | undefined): number {
-  const value = options?.maxBatchSize ?? DEFAULT_LEADS_BATCH_MAX;
-  if (!Number.isSafeInteger(value) || value < 1 || value > PROJECT_LEADS_BATCH_MAX) {
-    throw new TypeError(`lead-basic batch max must be between 1 and ${PROJECT_LEADS_BATCH_MAX}`);
+  const value = options?.maxBatchSize ?? LEADS_BASIC_BATCH_MAX;
+  if (!Number.isSafeInteger(value) || value < 1 || value > LEADS_BASIC_BATCH_MAX) {
+    throw new TypeError(`lead-basic batch max must be between 1 and ${LEADS_BASIC_BATCH_MAX}`);
   }
   return value;
 }
@@ -977,8 +971,6 @@ export function createLeadBasicWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createLeadsBasicWorkflowHandlers = createLeadBasicWorkflowHandlers;
-
 export type LeadBasicComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: LeadBasicWorkflowHandlers;
@@ -998,6 +990,3 @@ export function composeLeadBasic(
     mutationFieldExtractors: leadBasicMutationFieldExtractors,
   });
 }
-
-export const composeLeadsBasic = composeLeadBasic;
-export const composeLeadsBasicRegistry = composeLeadBasicRegistry;

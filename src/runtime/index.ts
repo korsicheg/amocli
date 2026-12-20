@@ -1,7 +1,6 @@
 import { homedir } from 'node:os';
 import { isAbsolute, join } from 'node:path';
 import {
-  ACCOUNT_ACCESS_TOKEN_ENV,
   ACCOUNT_TOKEN_ENV,
   ACCOUNT_TOKEN_FILE_ENV,
   bindAccountId,
@@ -19,13 +18,8 @@ import {
   type CredentialProviderDescription,
 } from '../contracts/index.js';
 import { createOperationExecutor } from '../executor/index.js';
-import type { MutationFieldExtractors, OperationExecutor } from '../executor/types.js';
-import { composeCoreRead } from '../operations/core-read/index.js';
-import {
-  composeOperations,
-  hasIntegratedOperationSurface,
-  type OperationCompositionOptions,
-} from '../operations/index.js';
+import type { OperationExecutor } from '../executor/types.js';
+import { composeOperations, type OperationCompositionOptions } from '../operations/index.js';
 import { createFilesServiceClientFromAccount } from '../files/client/index.js';
 import { generatedRegistry } from '../registry/index.js';
 import type { Registry } from '../registry/types.js';
@@ -37,7 +31,7 @@ import {
 } from '../transport/index.js';
 
 export const STATE_DIR_ENV = 'AMOCRM_STATE_DIR';
-export const ACCOUNT_STATE_DIR_ENV = STATE_DIR_ENV;
+
 export const FILES_ALLOWED_LOCAL_ROOT_ENV = 'AMOCRM_FILES_ALLOWED_LOCAL_ROOT';
 
 export const DEFAULT_STATE_DIRECTORY = join(homedir(), '.local', 'state', 'amocli');
@@ -97,7 +91,7 @@ export type RuntimeFactoryContext = {
 export type RuntimeFactory = (context: RuntimeFactoryContext) => Runtime | Promise<Runtime>;
 
 function configuredCredentialNames(environment: RuntimeEnvironment): readonly string[] {
-  return [ACCOUNT_TOKEN_ENV, ACCOUNT_ACCESS_TOKEN_ENV, ACCOUNT_TOKEN_FILE_ENV].filter((name) =>
+  return [ACCOUNT_TOKEN_ENV, ACCOUNT_TOKEN_FILE_ENV].filter((name) =>
     Object.hasOwn(environment, name),
   );
 }
@@ -110,8 +104,6 @@ function credentialProviderName(environment: RuntimeEnvironment): string {
   switch (configured[0]) {
     case ACCOUNT_TOKEN_ENV:
       return 'environment';
-    case ACCOUNT_ACCESS_TOKEN_ENV:
-      return 'access-token-environment';
     case ACCOUNT_TOKEN_FILE_ENV:
       return 'owner-only-token-file';
     default:
@@ -285,25 +277,13 @@ export async function createRuntime(options: RuntimeOptions = {}): Promise<Runti
         ? {}
         : { amma: configuredOperationOptions.amma }),
     };
-    let composition: ReturnType<typeof composeCoreRead> | ReturnType<typeof composeOperations>;
-    let mutationFieldExtractors: MutationFieldExtractors | undefined;
-    if (hasIntegratedOperationSurface(registry)) {
-      const integratedComposition = composeOperations(
-        registry,
-        transport,
-        operationCompositionOptions,
-      );
-      composition = integratedComposition;
-      mutationFieldExtractors = integratedComposition.mutationFieldExtractors;
-    } else {
-      composition = composeCoreRead(registry, transport);
-    }
+    const composition = composeOperations(registry, transport, operationCompositionOptions);
     const operationExecutor = createOperationExecutor({
       accountSetup,
       registry: composition.registry,
       transport,
       customWorkflowHandlers: composition.customWorkflowHandlers,
-      ...(mutationFieldExtractors === undefined ? {} : { mutationFieldExtractors }),
+      mutationFieldExtractors: composition.mutationFieldExtractors,
       audit,
       ...(options.now === undefined ? {} : { now: options.now }),
       ...(options.createCorrelationId === undefined
@@ -352,6 +332,3 @@ export function createRuntimeFactory(options: RuntimeFactoryOptions = {}): Runti
     return runtime;
   };
 }
-
-export const createDefaultRuntime = createRuntime;
-export const createDefaultRuntimeFactory = createRuntimeFactory;

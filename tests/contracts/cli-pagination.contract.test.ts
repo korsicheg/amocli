@@ -178,7 +178,7 @@ describe('bounded lead pagination', () => {
         });
       },
     };
-    const result = await runCli(['call', 'leads.list', '--all', '--max-items', '1'], { executor });
+    const result = await runCli(['leads', 'list', '--all', '--max-items', '1'], { executor });
     expect(result.exitCode).toBe(1);
     expect(calls).toHaveLength(1);
     expect(calls[0]).toMatchObject({ arguments: { page: 1, limit: 32 } });

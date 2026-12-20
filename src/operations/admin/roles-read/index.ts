@@ -34,29 +34,10 @@ import type { BoundedHttpResponse, TransportRequest } from '../../../transport/c
 import { rolesGetByIdId, rolesListId, rolesReadOverlayProjection } from './overlay.js';
 
 export {
-  Roles_getById,
-  Roles_list,
-  roleGetByIdId,
-  roleListId,
-  roleOperationIds,
   roleOverlay,
-  roleOverlayOperationIds,
-  roleOverlayOperations,
-  roleOverlayProjection,
-  roleReadOperationIds,
-  roleReadOverlayOperationIds,
-  roleReadOverlayOperations,
-  roleReadOverlayProjection,
   rolesGetByIdId,
   rolesListId,
-  rolesOperationIds,
-  rolesOverlay,
-  rolesOverlayOperations,
-  rolesOverlayProjection,
   rolesReadOperationIds,
-  rolesReadOperationIdsMap,
-  rolesReadOverlay,
-  rolesReadOverlayOperationIds,
   rolesReadOverlayOperations,
   rolesReadOverlayProjection,
 } from './overlay.js';
@@ -68,7 +49,6 @@ export const ROLES_MAX_TEXT_LENGTH = 4096;
 export const ROLES_MAX_LINK_PROPERTIES = 64;
 export const ROLES_MAX_RIGHTS_PROPERTIES = 128;
 export const ROLES_MAX_RIGHTS_DEPTH = 8;
-export const ROLES_MAX_RESPONSE_ITEMS = ROLES_MAX_LIST_LIMIT;
 
 const MAX_SAFE_ID = Number.MAX_SAFE_INTEGER;
 const MAX_INT32 = ROLES_MAX_PAGE;
@@ -78,7 +58,7 @@ const MAX_TEXT_LENGTH = ROLES_MAX_TEXT_LENGTH;
 const MAX_LINK_PROPERTIES = ROLES_MAX_LINK_PROPERTIES;
 const MAX_RIGHTS_PROPERTIES = ROLES_MAX_RIGHTS_PROPERTIES;
 const MAX_RIGHTS_DEPTH = ROLES_MAX_RIGHTS_DEPTH;
-const MAX_RESPONSE_ITEMS = ROLES_MAX_RESPONSE_ITEMS;
+const MAX_RESPONSE_ITEMS = ROLES_MAX_LIST_LIMIT;
 const JSON_MEDIA_TYPE = 'application/json';
 
 export type RolesReadQueryStyle = 'scalar';
@@ -94,17 +74,10 @@ export type RoleOperationDefinition = {
   readonly response: RegistryResponseProjection;
 };
 
-export type RolesReadOperationDefinition = RoleOperationDefinition;
-export type RolesOperationDefinition = RoleOperationDefinition;
 export type RoleResponseValidator = (value: unknown) => ValidationResult;
-export type RolesReadResponseValidator = RoleResponseValidator;
-export type RolesResponseValidator = RoleResponseValidator;
 export type RoleWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
 export type RolesReadWorkflowHandlers = RoleWorkflowHandlers;
-export type RolesWorkflowHandlers = RoleWorkflowHandlers;
 export type RoleHandlerOptions = Record<never, never>;
-export type RolesReadHandlerOptions = RoleHandlerOptions;
-export type RolesHandlerOptions = RoleHandlerOptions;
 
 export const rolesPositiveIdSchema: JsonSchema = {
   type: 'integer',
@@ -227,9 +200,7 @@ export const roleHalLinksSchema: JsonSchema = {
 };
 
 export const roleEntityRightsSchema = opaqueRightsMapSchema;
-export const roleTaskRightsSchema = opaqueRightsMapSchema;
-export const roleStatusRightsSchema = opaqueRightsMapSchema;
-export const roleStatusRightSchema = opaqueRightsMapSchema;
+
 export const roleStatusRightsListSchema = opaqueRightsValueSchema;
 export const roleRightsSchema = opaqueRightsMapSchema;
 
@@ -259,10 +230,6 @@ export const roleResponseSchema: JsonSchema = objectSchema(
   MAX_RIGHTS_PROPERTIES,
 );
 
-export const roleResponseItemSchema = roleResponseSchema;
-export const rolesResponseSchema = roleResponseSchema;
-export const rolesResponseItemSchema = roleResponseSchema;
-
 export const rolesListResponseSchema: JsonSchema = objectSchema(
   {
     _embedded: objectSchema(
@@ -280,10 +247,6 @@ export const rolesListResponseSchema: JsonSchema = objectSchema(
   true,
   MAX_RIGHTS_PROPERTIES,
 );
-
-export const roleListResponseSchema = rolesListResponseSchema;
-export const rolesCollectionResponseSchema = rolesListResponseSchema;
-export const rolesRightsSchema = roleRightsSchema;
 
 const roleEntityResponse: RegistryResponseProjection = {
   mediaType: JSON_MEDIA_TYPE,
@@ -340,16 +303,12 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const roleOperationDefinitions = keyed(definitions);
-export const rolesReadOperationDefinitions = roleOperationDefinitions;
-export const rolesOperationDefinitions = roleOperationDefinitions;
 
 export const roleArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const rolesReadArgumentSchemas = roleArgumentSchemas;
-export const rolesArgumentSchemas = roleArgumentSchemas;
 
 export const roleResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -359,8 +318,6 @@ export const roleResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, RoleResponseValidator>>;
-export const rolesReadResponseValidators = roleResponseValidators;
-export const rolesResponseValidators = roleResponseValidators;
 
 export function roleOperationDefinition(operationId: unknown): RoleOperationDefinition {
   const parsed = OperationIdSchema.safeParse(operationId);
@@ -371,9 +328,6 @@ export function roleOperationDefinition(operationId: unknown): RoleOperationDefi
   }
   return definition;
 }
-
-export const rolesReadOperationDefinition = roleOperationDefinition;
-export const rolesOperationDefinition = roleOperationDefinition;
 
 function definitionPath(definition: RoleOperationDefinition): string {
   return operationIdentityFromId(definition.id).path;
@@ -424,9 +378,6 @@ export function composeRoleOperation(
   };
 }
 
-export const composeRolesOperation = composeRoleOperation;
-export const composeRolesReadOperation = composeRoleOperation;
-
 export function normalizeRolesReadOverlay(
   input: unknown = rolesReadOverlayProjection,
 ): NormalizedOverlay {
@@ -445,10 +396,6 @@ export function normalizeRolesReadOverlay(
   return normalized;
 }
 
-export const normalizeRoleReadOverlay = normalizeRolesReadOverlay;
-export const normalizeRolesOverlay = normalizeRolesReadOverlay;
-export const normalizeRoleOverlay = normalizeRolesReadOverlay;
-
 export function composeRolesReadRegistry(
   registry: Registry,
   overlayInput: unknown = rolesReadOverlayProjection,
@@ -462,9 +409,6 @@ export function composeRolesReadRegistry(
   }
   return { ...registry, operations };
 }
-
-export const composeRoleRegistry = composeRolesReadRegistry;
-export const composeRolesRegistry = composeRolesReadRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -520,8 +464,6 @@ const readRetryPolicy: RetryPolicy = Object.freeze(
 );
 
 export const rolesReadRetryPolicy = readRetryPolicy;
-export const roleReadRetryPolicy = readRetryPolicy;
-export const rolesRetryPolicy = readRetryPolicy;
 
 export function compileRolesReadRequest(
   operationId: unknown,
@@ -557,10 +499,6 @@ export function compileRolesReadRequest(
     signal,
   };
 }
-
-export const compileRoleRequest = compileRolesReadRequest;
-export const compileRolesRequest = compileRolesReadRequest;
-export const compileRoleReadRequest = compileRolesReadRequest;
 
 function jsonMediaType(mediaType: string | null | undefined): boolean {
   if (mediaType === null || mediaType === undefined) return false;
@@ -698,10 +636,6 @@ export function parseRolesReadResponse(
   return successResult(definition.id, parsed.data);
 }
 
-export const parseRoleResponse = parseRolesReadResponse;
-export const parseRolesResponse = parseRolesReadResponse;
-export const parseRoleReadResponse = parseRolesReadResponse;
-
 export function createRolesReadWorkflowHandlers(
   transport: ExecutorTransport,
   _options?: RoleHandlerOptions,
@@ -748,16 +682,10 @@ export function createRolesReadWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createRoleWorkflowHandlers = createRolesReadWorkflowHandlers;
-export const createRolesWorkflowHandlers = createRolesReadWorkflowHandlers;
-export const createRoleReadWorkflowHandlers = createRolesReadWorkflowHandlers;
-
 export type RolesReadComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: RolesReadWorkflowHandlers;
 };
-export type RoleComposition = RolesReadComposition;
-export type RolesComposition = RolesReadComposition;
 
 export function composeRolesReadOperations(
   registry: Registry,
@@ -771,11 +699,3 @@ export function composeRolesReadOperations(
     customWorkflowHandlers: createRolesReadWorkflowHandlers(transport, options, composedRegistry),
   });
 }
-
-export const composeRolesRead = composeRolesReadOperations;
-export const composeRolesReads = composeRolesReadOperations;
-export const composeRoles = composeRolesReadOperations;
-export const composeRole = composeRolesReadOperations;
-export const composeRoleReads = composeRolesReadOperations;
-export const composeRoleRead = composeRolesReadOperations;
-export const roleReadOverlay = rolesReadOverlayProjection;

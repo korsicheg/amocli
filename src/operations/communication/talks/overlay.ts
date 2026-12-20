@@ -23,19 +23,10 @@ export const talksCloseId = canonicalOperationId({
   path: '/api/v4/talks/{id}/close',
 });
 
-export const Talks_getById = talksGetByIdId;
-export const Talks_close = talksCloseId;
-export const talksGetId = talksGetByIdId;
-export const talksCloseOperationId = talksCloseId;
-export const talksGetByIdOperationId = talksGetByIdId;
-export const talkGetByIdId = talksGetByIdId;
-export const talkCloseId = talksCloseId;
-
 export const talksOperationIds = Object.freeze({
   Talks_getById: talksGetByIdId,
   Talks_close: talksCloseId,
 });
-export const talkOperationIds = talksOperationIds;
 
 const positiveIdSchema: JsonSchema = {
   type: 'integer',
@@ -141,8 +132,6 @@ export const talksResponseSchema: JsonSchema = objectSchema(
   boundedAdditionalValueSchema,
 );
 
-export const talkResponseSchema = talksResponseSchema;
-
 export const talkCloseBodySchema: JsonSchema = objectSchema(
   { force_close: { type: 'boolean' } },
   [],
@@ -170,7 +159,6 @@ export const talksOverlayOperations: Readonly<Record<string, TalksOverlayOperati
     [talksGetByIdId]: { id: talksGetByIdId, rawBody: false },
     [talksCloseId]: { id: talksCloseId, rawBody: false, requestBodySchema: talkCloseBodySchema },
   });
-export const talkOverlayOperations = talksOverlayOperations;
 
 export const talksOverlayProjection = {
   schema_version: 1,
@@ -210,10 +198,8 @@ export const talksOverlayProjection = {
   },
 } as const;
 
-export const talkOverlayProjection = talksOverlayProjection;
 export const talksOverlay = Object.freeze({
   schemaVersion: 1 as const,
   source: 'specs/overlays/communication/talks/operations.json',
   operations: talksOverlayOperations,
 });
-export const talkOverlay = talksOverlay;

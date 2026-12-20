@@ -53,62 +53,16 @@ import {
 
 export {
   CUSTOMER_STATUS_BY_ID_PATH,
-  CUSTOMER_STATUS_CREATE_PATH,
-  CUSTOMER_STATUS_DELETE_BY_ID_PATH,
-  CUSTOMER_STATUS_UPDATE_BY_ID_PATH,
-  CUSTOMER_STATUSES_BATCH_MAX,
-  CUSTOMER_STATUSES_CREATE_PATH,
-  CUSTOMER_STATUSES_DELETE_BY_ID_PATH,
   CUSTOMER_STATUSES_MAX_PROPERTIES,
   CUSTOMER_STATUSES_MAX_REQUEST_ID_LENGTH,
   CUSTOMER_STATUSES_MAX_TEXT_LENGTH,
   CUSTOMER_STATUSES_PATH,
-  CUSTOMER_STATUSES_UPDATE_BY_ID_PATH,
   CUSTOMER_STATUSES_WRITE_BATCH_MAX,
-  DEFAULT_CUSTOMER_STATUSES_BATCH_MAX,
-  PROJECT_CUSTOMER_STATUSES_BATCH_MAX,
-  CustomerStatuses_create,
-  CustomerStatuses_deleteById,
-  CustomerStatuses_updateById,
-  customerConfigOperationIds,
-  customerConfigStatusesOperationIds,
-  customerConfigStatusesOverlayOperations,
-  customerConfigStatusesOverlayProjection,
-  customerConfigStatusesWriteOperationIds,
-  customerStatusCreate,
-  customerStatusCreateBodySchema,
-  customerStatusCreateId,
-  customerStatusCreateOperationId,
-  customerStatusCreateItemSchema,
-  customerStatusDeleteById,
-  customerStatusDeleteByIdId,
-  customerStatusDeleteByIdOperationId,
-  customerStatusMutationOperationIds,
-  customerStatusOperationIds,
-  customerStatusUpdateById,
-  customerStatusUpdateByIdBodySchema,
-  customerStatusUpdateByIdId,
-  customerStatusUpdateByIdOperationId,
-  customerStatusWriteOverlayOperations,
-  customerStatusWriteOverlayProjection,
-  customerStatusesCreate,
   customerStatusesCreateBodySchema,
   customerStatusesCreateId,
-  customerStatusesCreateOperationId,
-  customerStatusesCreateRequestBodySchema,
-  customerStatusesDeleteById,
   customerStatusesDeleteByIdId,
-  customerStatusesDeleteByIdOperationId,
-  customerStatusesMutationOperationIds,
-  customerStatusesMutationOverlayOperations,
-  customerStatusesOperationIds,
-  customerStatusesOverlayOperations,
-  customerStatusesOverlayProjection,
-  customerStatusesUpdateById,
   customerStatusesUpdateByIdBodySchema,
   customerStatusesUpdateByIdId,
-  customerStatusesUpdateByIdOperationId,
-  customerStatusesUpdateByIdRequestBodySchema,
   customerStatusesWriteOperationIds,
   customerStatusesWriteOverlayOperations,
   customerStatusesWriteOverlayProjection,
@@ -138,12 +92,8 @@ export type CustomerStatusesWriteOperationDefinition = {
   };
   readonly response: RegistryResponseProjection;
 };
-export type CustomerStatusWriteOperationDefinition = CustomerStatusesWriteOperationDefinition;
-export type CustomerStatusesMutationOperationDefinition = CustomerStatusesWriteOperationDefinition;
 export type CustomerStatusesWriteResponseValidator = (value: unknown) => ValidationResult;
-export type CustomerStatusWriteResponseValidator = CustomerStatusesWriteResponseValidator;
 export type CustomerStatusesWriteWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type CustomerStatusWriteWorkflowHandlers = CustomerStatusesWriteWorkflowHandlers;
 export type CustomerStatusesWriteHandlerOptions = { readonly maxBatchSize?: number };
 export type CustomerStatusHandlerOptions = CustomerStatusesWriteHandlerOptions;
 
@@ -282,12 +232,10 @@ const objectResponseSchema: JsonSchema = objectSchema(
 );
 
 export const customerStatusesCreateResponseSchema = createResponseSchema;
-export const customerStatusCreateResponseSchema = createResponseSchema;
+
 export const customerStatusesUpdateByIdResponseSchema = statusEntityResponseSchema;
-export const customerStatusUpdateByIdResponseSchema = statusEntityResponseSchema;
+
 export const customerStatusesDeleteByIdResponseSchema = objectResponseSchema;
-export const customerStatusDeleteByIdResponseSchema = objectResponseSchema;
-export const customerStatusesMutationResponseSchema = objectResponseSchema;
 
 const createResponse: RegistryResponseProjection = {
   mediaType: HAL_JSON_MEDIA_TYPE,
@@ -330,9 +278,6 @@ const deleteRisk: RiskClassification = Object.freeze({
 export const customerStatusesCreateRisk = createRisk;
 export const customerStatusesUpdateByIdRisk = updateRisk;
 export const customerStatusesDeleteByIdRisk = deleteRisk;
-export const customerStatusCreateRisk = createRisk;
-export const customerStatusUpdateByIdRisk = updateRisk;
-export const customerStatusDeleteByIdRisk = deleteRisk;
 
 const idParameter = pathParameter('id');
 
@@ -410,10 +355,6 @@ export function normalizeCustomerStatusesWriteOverlay(
   return normalized;
 }
 
-export const normalizeCustomerStatusWriteOverlay = normalizeCustomerStatusesWriteOverlay;
-export const normalizeCustomerStatusesMutationOverlay = normalizeCustomerStatusesWriteOverlay;
-export const normalizeCustomerConfigStatusesWriteOverlay = normalizeCustomerStatusesWriteOverlay;
-
 const defaultOverlay = normalizeCustomerStatusesWriteOverlay();
 const definitions = definitionsForOverlay(defaultOverlay);
 
@@ -426,26 +367,12 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const customerStatusesWriteOperationDefinitions = keyed(definitions);
-export const customerStatusWriteOperationDefinitions = customerStatusesWriteOperationDefinitions;
-export const customerStatusesMutationOperationDefinitions =
-  customerStatusesWriteOperationDefinitions;
-export const customerStatusesOperationDefinitions = customerStatusesWriteOperationDefinitions;
-export const customerStatusOperationDefinitions = customerStatusesWriteOperationDefinitions;
-export const customerConfigOperationDefinitions = customerStatusesWriteOperationDefinitions;
-export const customerConfigStatusesWriteOperationDefinitions =
-  customerStatusesWriteOperationDefinitions;
 
 export const customerStatusesWriteArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const customerStatusWriteArgumentSchemas = customerStatusesWriteArgumentSchemas;
-export const customerStatusesMutationArgumentSchemas = customerStatusesWriteArgumentSchemas;
-export const customerStatusesArgumentSchemas = customerStatusesWriteArgumentSchemas;
-export const customerStatusArgumentSchemas = customerStatusesWriteArgumentSchemas;
-export const customerConfigArgumentSchemas = customerStatusesWriteArgumentSchemas;
-export const customerConfigStatusesWriteArgumentSchemas = customerStatusesWriteArgumentSchemas;
 
 export const customerStatusesWriteResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -455,13 +382,6 @@ export const customerStatusesWriteResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, CustomerStatusesWriteResponseValidator>>;
-export const customerStatusWriteResponseValidators = customerStatusesWriteResponseValidators;
-export const customerStatusesMutationResponseValidators = customerStatusesWriteResponseValidators;
-export const customerStatusesResponseValidators = customerStatusesWriteResponseValidators;
-export const customerStatusResponseValidators = customerStatusesWriteResponseValidators;
-export const customerConfigResponseValidators = customerStatusesWriteResponseValidators;
-export const customerConfigStatusesWriteResponseValidators =
-  customerStatusesWriteResponseValidators;
 
 export function customerStatusesWriteOperationDefinition(
   operationId: unknown,
@@ -474,12 +394,6 @@ export function customerStatusesWriteOperationDefinition(
   }
   return definition;
 }
-
-export const customerStatusWriteOperationDefinition = customerStatusesWriteOperationDefinition;
-export const customerStatusesMutationOperationDefinition = customerStatusesWriteOperationDefinition;
-export const customerStatusOperationDefinition = customerStatusesWriteOperationDefinition;
-export const customerConfigStatusesWriteOperationDefinition =
-  customerStatusesWriteOperationDefinition;
 
 function definitionPath(definition: CustomerStatusesWriteOperationDefinition): string {
   return operationIdentityFromId(definition.id).path;
@@ -540,10 +454,6 @@ export function composeCustomerStatusesWriteOperation(
   };
 }
 
-export const composeCustomerStatusWriteOperation = composeCustomerStatusesWriteOperation;
-export const composeCustomerStatusesMutationOperation = composeCustomerStatusesWriteOperation;
-export const composeCustomerConfigStatusesWriteOperation = composeCustomerStatusesWriteOperation;
-
 export function composeCustomerStatusesWriteRegistry(
   registry: Registry,
   overlayInput: unknown = customerStatusesWriteOverlayProjection,
@@ -560,12 +470,7 @@ export function composeCustomerStatusesWriteRegistry(
   return { ...registry, operations };
 }
 
-export const composeCustomerStatusWriteRegistry = composeCustomerStatusesWriteRegistry;
-export const composeCustomerStatusesMutationRegistry = composeCustomerStatusesWriteRegistry;
-export const composeCustomerConfigStatusesWriteRegistry = composeCustomerStatusesWriteRegistry;
-
 export const CUSTOMER_STATUS_DELETE_ACTION_FIELD_PATH = '/action';
-export const CUSTOMER_STATUSES_DELETE_ACTION_FIELD_PATH = CUSTOMER_STATUS_DELETE_ACTION_FIELD_PATH;
 
 export function extractCustomerStatusesWriteMutationFieldPaths(
   argumentsValue: unknown,
@@ -577,10 +482,6 @@ export function extractCustomerStatusesWriteMutationFieldPaths(
   return normalizeMutatedFieldPaths(collectBodyMutatedFieldPaths(argumentsValue));
 }
 
-export const extractCustomerStatusWriteMutationFieldPaths =
-  extractCustomerStatusesWriteMutationFieldPaths;
-export const customerStatusesMutationFieldPaths = extractCustomerStatusesWriteMutationFieldPaths;
-
 export const customerStatusesWriteMutationFieldExtractors: Readonly<
   Record<string, MutationFieldExtractor>
 > = Object.freeze({
@@ -588,11 +489,6 @@ export const customerStatusesWriteMutationFieldExtractors: Readonly<
   [customerStatusesUpdateByIdId]: extractCustomerStatusesWriteMutationFieldPaths,
   [customerStatusesDeleteByIdId]: extractCustomerStatusesWriteMutationFieldPaths,
 });
-export const customerStatusWriteMutationFieldExtractors =
-  customerStatusesWriteMutationFieldExtractors;
-export const customerStatusesMutationFieldExtractors = customerStatusesWriteMutationFieldExtractors;
-export const customerConfigStatusesWriteMutationFieldExtractors =
-  customerStatusesWriteMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors =
   customerStatusesWriteMutationFieldExtractors;
 
@@ -656,7 +552,6 @@ export type CustomerStatusRequestIdCorrelation = {
   readonly requestId: string;
   readonly provided: boolean;
 };
-export type CustomerStatusesRequestIdCorrelation = CustomerStatusRequestIdCorrelation;
 export type CustomerStatusesResponseCorrelation = {
   readonly responseShape: 'collection';
   readonly count: number;
@@ -833,12 +728,6 @@ export function compileCustomerStatusesWriteRequest(
     signal,
   };
 }
-
-export const compileCustomerStatusWriteRequest = compileCustomerStatusesWriteRequest;
-export const compileCustomerStatusesMutationRequest = compileCustomerStatusesWriteRequest;
-export const compileCustomerStatusesRequest = compileCustomerStatusesWriteRequest;
-export const compileCustomerConfigStatusesWriteRequest = compileCustomerStatusesWriteRequest;
-export const compileCustomerConfigStatusesRequest = compileCustomerStatusesWriteRequest;
 
 function responseError(response: BoundedHttpResponse): NormalizedError | undefined {
   if (response.status >= 200 && response.status < 300) return undefined;
@@ -1067,12 +956,6 @@ export function parseCustomerStatusesWriteResponse(
   return successResult(definition.id, parsed.data);
 }
 
-export const parseCustomerStatusWriteResponse = parseCustomerStatusesWriteResponse;
-export const parseCustomerStatusesMutationResponse = parseCustomerStatusesWriteResponse;
-export const parseCustomerStatusesResponse = parseCustomerStatusesWriteResponse;
-export const parseCustomerConfigStatusesWriteResponse = parseCustomerStatusesWriteResponse;
-export const parseCustomerConfigStatusesResponse = parseCustomerStatusesWriteResponse;
-
 function transportMutationFailure(error: unknown): NormalizedError {
   const rawStatus =
     error instanceof Error ? (error as Error & { status?: unknown }).status : undefined;
@@ -1193,23 +1076,11 @@ export function createCustomerStatusesWriteWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createCustomerStatusWriteWorkflowHandlers =
-  createCustomerStatusesWriteWorkflowHandlers;
-export const createCustomerStatusesMutationWorkflowHandlers =
-  createCustomerStatusesWriteWorkflowHandlers;
-export const createCustomerStatusesWorkflowHandlers = createCustomerStatusesWriteWorkflowHandlers;
-export const createCustomerConfigStatusesWriteWorkflowHandlers =
-  createCustomerStatusesWriteWorkflowHandlers;
-export const createCustomerConfigStatusesWorkflowHandlers =
-  createCustomerStatusesWriteWorkflowHandlers;
-
 export type CustomerStatusesWriteComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: CustomerStatusesWriteWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type CustomerStatusWriteComposition = CustomerStatusesWriteComposition;
-export type CustomerStatusesMutationComposition = CustomerStatusesWriteComposition;
 
 export function composeCustomerStatusesWrite(
   registry: Registry,
@@ -1228,10 +1099,3 @@ export function composeCustomerStatusesWrite(
     mutationFieldExtractors: customerStatusesWriteMutationFieldExtractors,
   });
 }
-
-export const composeCustomerStatusWrite = composeCustomerStatusesWrite;
-export const composeCustomerStatusesMutation = composeCustomerStatusesWrite;
-export const composeCustomerStatuses = composeCustomerStatusesWrite;
-export const composeCustomerConfigStatusesWrite = composeCustomerStatusesWrite;
-export const composeCustomerConfigStatuses = composeCustomerStatusesWrite;
-export const composeCustomerStatusesWriteOperations = composeCustomerStatusesWrite;

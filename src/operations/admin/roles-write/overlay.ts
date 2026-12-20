@@ -2,11 +2,7 @@ import { canonicalOperationId, type OperationId } from '../../../contracts/opera
 import type { JsonSchema } from '../../../registry/types.js';
 
 export const ROLES_WRITE_BATCH_MAX = 50;
-export const ROLES_BATCH_MAX = ROLES_WRITE_BATCH_MAX;
-export const DEFAULT_ROLES_BATCH_MAX = ROLES_WRITE_BATCH_MAX;
-export const PROJECT_ROLES_BATCH_MAX = ROLES_WRITE_BATCH_MAX;
-export const ROLES_CREATE_BATCH_MAX = ROLES_WRITE_BATCH_MAX;
-export const ROLES_MAX_BATCH_SIZE = ROLES_WRITE_BATCH_MAX;
+
 export const ROLES_MAX_TEXT_LENGTH = 4096;
 export const ROLES_MAX_REQUEST_ID_LENGTH = 128;
 export const ROLES_MAX_RIGHTS_PROPERTIES = 128;
@@ -63,7 +59,7 @@ function rightsMapSchema(withDefinitions: boolean): JsonSchema {
 
 export const rolesWriteRightsSchema = rightsMapSchema(true);
 export const rolesWriteRightsPropertySchema = rightsMapSchema(false);
-export const roleWriteRightsSchema = rolesWriteRightsSchema;
+
 export const roleRightsSchema = rolesWriteRightsSchema;
 
 const textSchema: JsonSchema = {
@@ -83,8 +79,6 @@ const nullableRightsSchema: JsonSchema = {
 
 export const roleCreateNameSchema = textSchema;
 export const roleCreateRequestIdSchema = requestIdSchema;
-export const roleUpdateNameSchema = textSchema;
-export const roleUpdateRequestIdSchema = requestIdSchema;
 
 const roleCreateItemSchema: JsonSchema = {
   type: 'object',
@@ -121,11 +115,8 @@ export const rolesCreateBodySchema: JsonSchema = withRightsDefinitions({
   maxItems: ROLES_WRITE_BATCH_MAX,
   items: roleCreateItemSchema,
 });
-export const roleCreateBodySchema = rolesCreateBodySchema;
-export const rolesCreateRequestBodySchema = rolesCreateBodySchema;
+
 export const rolesUpdateByIdBodySchema = withRightsDefinitions(roleUpdateByIdBodySchemaDefinition);
-export const roleUpdateByIdBodySchema = rolesUpdateByIdBodySchema;
-export const rolesUpdateByIdRequestBodySchema = rolesUpdateByIdBodySchema;
 
 export const rolesWriteOperationIds = Object.freeze({
   Roles_create: canonicalOperationId({
@@ -148,26 +139,15 @@ export const rolesWriteOperationIds = Object.freeze({
   }),
 });
 
-export const rolesMutationOperationIds = rolesWriteOperationIds;
-export const rolesOperationIds = rolesWriteOperationIds;
-export const roleOperationIds = rolesWriteOperationIds;
-
 export const rolesCreateId = rolesWriteOperationIds.Roles_create;
 export const rolesUpdateByIdId = rolesWriteOperationIds.Roles_updateById;
 export const rolesDeleteByIdId = rolesWriteOperationIds.Roles_deleteById;
-export const roleCreateId = rolesCreateId;
-export const roleUpdateByIdId = rolesUpdateByIdId;
-export const roleDeleteByIdId = rolesDeleteByIdId;
-export const Roles_create = rolesCreateId;
-export const Roles_updateById = rolesUpdateByIdId;
-export const Roles_deleteById = rolesDeleteByIdId;
 
 export type RolesWriteOverlayOperation = {
   readonly id: OperationId;
   readonly rawBody: false;
   readonly requestBodySchema?: JsonSchema;
 };
-export type RoleWriteOverlayOperation = RolesWriteOverlayOperation;
 
 export const rolesWriteOverlayOperations: Readonly<Record<string, RolesWriteOverlayOperation>> =
   Object.freeze({
@@ -186,9 +166,6 @@ export const rolesWriteOverlayOperations: Readonly<Record<string, RolesWriteOver
       rawBody: false,
     },
   });
-
-export const roleWriteOverlayOperations = rolesWriteOverlayOperations;
-export const rolesMutationOverlayOperations = rolesWriteOverlayOperations;
 
 export const rolesWriteOverlayProjection = {
   schema_version: 1,
@@ -276,16 +253,8 @@ export const rolesWriteOverlayProjection = {
   },
 } as const;
 
-export const roleWriteOverlayProjection = rolesWriteOverlayProjection;
-export const rolesMutationOverlayProjection = rolesWriteOverlayProjection;
-export const roleMutationOverlayProjection = rolesWriteOverlayProjection;
-export const rolesOverlayProjection = rolesWriteOverlayProjection;
-
 export const rolesWriteOverlay = Object.freeze({
   schemaVersion: 1 as const,
   source: 'specs/overlays/admin/roles-write/operations.json',
   operations: rolesWriteOverlayOperations,
 });
-export const roleWriteOverlay = rolesWriteOverlay;
-export const rolesMutationOverlay = rolesWriteOverlay;
-export const roleOverlay = rolesWriteOverlay;

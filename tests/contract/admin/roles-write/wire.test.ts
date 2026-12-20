@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createSingleAccountConfig } from '../../../../src/account/index.js';
 import {
-  Roles_create,
-  Roles_deleteById,
-  Roles_updateById,
+  rolesCreateId,
+  rolesDeleteByIdId,
+  rolesUpdateByIdId,
   compileRolesWriteRequest,
   composeRolesWrite,
   createRolesWriteWorkflowHandlers,
@@ -67,7 +67,7 @@ function role(overrides: Record<string, unknown> = {}) {
 describe('roles-write wire workflows', () => {
   it('emits exact create, update-by-id, and delete-by-id requests without retries', () => {
     const create = compileRolesWriteRequest(
-      Roles_create,
+      rolesCreateId,
       createBody({ request_id: 'role-1' }),
       account.identity.accountId,
       signal,
@@ -77,7 +77,7 @@ describe('roles-write wire workflows', () => {
       method: 'POST',
       path: '/api/v4/roles',
       effect: 'create-or-action',
-      operationId: Roles_create,
+      operationId: rolesCreateId,
       headers: { accept: 'application/json', 'content-type': 'application/json' },
       body: '[{"name":"Manager","rights":{"future_privilege":{"enabled":true}},"request_id":"role-1"}]',
       signal,
@@ -85,7 +85,7 @@ describe('roles-write wire workflows', () => {
     expect(create.retryPolicy).toBeUndefined();
 
     const generated = compileRolesWriteRequest(
-      Roles_create,
+      rolesCreateId,
       createBody(),
       account.identity.accountId,
       signal,
@@ -95,7 +95,7 @@ describe('roles-write wire workflows', () => {
     );
 
     const update = compileRolesWriteRequest(
-      Roles_updateById,
+      rolesUpdateByIdId,
       { id: Number.MAX_SAFE_INTEGER, body: { name: 'Updated', rights: null } },
       account.identity.accountId,
       signal,
@@ -111,7 +111,7 @@ describe('roles-write wire workflows', () => {
     expect(update.retryPolicy).toBeUndefined();
 
     const remove = compileRolesWriteRequest(
-      Roles_deleteById,
+      rolesDeleteByIdId,
       { id: Number.MAX_SAFE_INTEGER },
       account.identity.accountId,
       signal,
@@ -137,21 +137,21 @@ describe('roles-write wire workflows', () => {
     });
     expect(
       parseRolesWriteResponse(
-        Roles_deleteById,
+        rolesDeleteByIdId,
         response({ _links: {}, _embedded: {} }, rolesDeleteAuthoritativeEvidence.responseStatus),
       ),
     ).toMatchObject({ outcome: 'success' });
-    expect(parseRolesWriteResponse(Roles_deleteById, response(undefined, 204))).toMatchObject({
+    expect(parseRolesWriteResponse(rolesDeleteByIdId, response(undefined, 204))).toMatchObject({
       outcome: 'error',
       error: { code: 'UNKNOWN_OUTCOME', details: { reason: 'delete-response-invalid' } },
     });
-    expect(parseRolesWriteResponse(Roles_deleteById, response([], 200))).toMatchObject({
+    expect(parseRolesWriteResponse(rolesDeleteByIdId, response([], 200))).toMatchObject({
       outcome: 'error',
       error: { code: 'UNKNOWN_OUTCOME', details: { reason: 'response-schema-invalid' } },
     });
     expect(
       parseRolesWriteResponse(
-        Roles_deleteById,
+        rolesDeleteByIdId,
         response({ _links: {}, _embedded: {} }, 200, 'text/plain'),
       ),
     ).toMatchObject({
@@ -166,14 +166,14 @@ describe('roles-write wire workflows', () => {
     ).correlation;
     expect(
       parseRolesWriteResponse(
-        Roles_create,
+        rolesCreateId,
         response({ _embedded: { roles: [role({ request_id: 'role-1' })] }, _links: {} }),
         correlation,
       ),
     ).toMatchObject({ outcome: 'success' });
     expect(
       parseRolesWriteResponse(
-        Roles_create,
+        rolesCreateId,
         response({ _embedded: { roles: [role({ request_id: 'wrong' })] }, _links: {} }),
         correlation,
       ),
@@ -184,19 +184,19 @@ describe('roles-write wire workflows', () => {
     const generatedCorrelation = correlateRolesCreateArguments(createBody()).correlation;
     expect(
       parseRolesWriteResponse(
-        Roles_create,
+        rolesCreateId,
         response({ _embedded: { roles: [role({ request_id: '0' })] }, _links: {} }),
         generatedCorrelation,
       ),
     ).toMatchObject({ outcome: 'success' });
     expect(
-      parseRolesWriteResponse(Roles_updateById, response(role()), {
+      parseRolesWriteResponse(rolesUpdateByIdId, response(role()), {
         kind: 'update-by-id',
         entityId: 8,
       }),
     ).toMatchObject({ outcome: 'success' });
     expect(
-      parseRolesWriteResponse(Roles_updateById, response(role({ id: 9 })), {
+      parseRolesWriteResponse(rolesUpdateByIdId, response(role({ id: 9 })), {
         kind: 'update-by-id',
         entityId: 8,
       }),
@@ -208,32 +208,32 @@ describe('roles-write wire workflows', () => {
 
   it('maps validation, authentication, rights, feature, and mutation transport failures', async () => {
     expect(
-      parseRolesWriteResponse(Roles_create, response({ error: 'invalid' }, 400)),
+      parseRolesWriteResponse(rolesCreateId, response({ error: 'invalid' }, 400)),
     ).toMatchObject({
       outcome: 'error',
       error: { code: 'VALIDATION_ERROR', status: 400, retryability: 'never' },
     });
-    expect(parseRolesWriteResponse(Roles_create, response({ error: 'auth' }, 401))).toMatchObject({
+    expect(parseRolesWriteResponse(rolesCreateId, response({ error: 'auth' }, 401))).toMatchObject({
       outcome: 'error',
       error: { code: 'AUTHENTICATION_ERROR', status: 401 },
     });
-    expect(parseRolesWriteResponse(Roles_create, response({ error: 'rights' }, 403))).toMatchObject(
-      {
-        outcome: 'error',
-        error: {
-          code: 'AUTHENTICATION_ERROR',
-          status: 403,
-          details: { reason: 'upstream-rights' },
-        },
-      },
-    );
     expect(
-      parseRolesWriteResponse(Roles_create, response({ error: 'feature' }, 402)),
+      parseRolesWriteResponse(rolesCreateId, response({ error: 'rights' }, 403)),
+    ).toMatchObject({
+      outcome: 'error',
+      error: {
+        code: 'AUTHENTICATION_ERROR',
+        status: 403,
+        details: { reason: 'upstream-rights' },
+      },
+    });
+    expect(
+      parseRolesWriteResponse(rolesCreateId, response({ error: 'feature' }, 402)),
     ).toMatchObject({
       outcome: 'error',
       error: { code: 'FEATURE_UNAVAILABLE', status: 402 },
     });
-    for (const operationId of [Roles_create, Roles_updateById, Roles_deleteById]) {
+    for (const operationId of [rolesCreateId, rolesUpdateByIdId, rolesDeleteByIdId]) {
       expect(
         parseRolesWriteResponse(operationId, response({ error: 'timeout' }, 408)),
       ).toMatchObject({
@@ -255,7 +255,7 @@ describe('roles-write wire workflows', () => {
         return Promise.reject(new Error('connection lost after dispatch'));
       },
     });
-    const operation = composition.registry.operations[Roles_deleteById];
+    const operation = composition.registry.operations[rolesDeleteByIdId];
     if (!operation) throw new Error('role delete operation missing');
     const handlers = createRolesWriteWorkflowHandlers(
       {
@@ -268,7 +268,7 @@ describe('roles-write wire workflows', () => {
       undefined,
       composition.registry,
     );
-    const output = await handlers[Roles_deleteById]?.({
+    const output = await handlers[rolesDeleteByIdId]?.({
       operation,
       arguments: { id: 8 },
       accountId: account.identity.accountId,

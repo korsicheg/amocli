@@ -2,18 +2,18 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { operationIdentityFromId } from '../../../../src/contracts/operation.js';
 import {
-  Pipelines_create,
-  Pipelines_deleteById,
-  Pipelines_update,
-  Pipelines_updateById,
+  pipelinesCreateId,
+  pipelinesDeleteByIdId,
+  pipelinesUpdateId,
+  pipelinesUpdateByIdId,
   composePipelinesRegistry,
   createPipelineWorkflowHandlers,
   mutationFieldExtractors,
   pipelineMutationFieldExtractors,
   normalizePipelinesOverlay,
   pipelineArgumentSchemas,
-  pipelineMutationOperationDefinitions,
-  pipelineOperationIds,
+  pipelineOperationDefinitions,
+  pipelinesOperationIds,
   pipelineResponseValidators,
   parsePipelineResponse,
   compilePipelineRequest,
@@ -24,7 +24,7 @@ import { validateOperationInput } from '../../../../src/registry/build.js';
 import type { BoundedHttpResponse } from '../../../../src/transport/client.js';
 
 const composed = composePipelinesRegistry(generatedRegistry);
-const definitions = Object.values(pipelineMutationOperationDefinitions);
+const definitions = Object.values(pipelineOperationDefinitions);
 const maxSafeInteger = Number.MAX_SAFE_INTEGER;
 const specOverlay = JSON.parse(
   readFileSync(
@@ -52,8 +52,8 @@ function response(
   };
 }
 
-function definition(name: keyof typeof pipelineOperationIds) {
-  const item = pipelineMutationOperationDefinitions[pipelineOperationIds[name]];
+function definition(name: keyof typeof pipelinesOperationIds) {
+  const item = pipelineOperationDefinitions[pipelinesOperationIds[name]];
   if (item === undefined) throw new Error(`missing pipeline definition ${name}`);
   return item;
 }
@@ -79,10 +79,10 @@ describe('pipeline mutation operation definitions', () => {
       { product: 'amocrm', service: 'crm', method: 'DELETE', path: '/api/v4/leads/pipelines/{id}' },
     ]);
     expect(Object.keys(specOverlay.operations).sort()).toEqual(
-      Object.keys(pipelineMutationOperationDefinitions).sort(),
+      Object.keys(pipelineOperationDefinitions).sort(),
     );
     expect(Object.keys(pipelineOverlayOperations).sort()).toEqual(
-      Object.keys(pipelineMutationOperationDefinitions).sort(),
+      Object.keys(pipelineOperationDefinitions).sort(),
     );
     expect(normalizePipelinesOverlay(specOverlay).operations).toEqual(
       normalizePipelinesOverlay().operations,
@@ -92,7 +92,7 @@ describe('pipeline mutation operation definitions', () => {
       expect(composed.operations[item.id]?.metadata.verification).toBe('wire-tested');
       expect(composed.operations[item.id]?.response?.schema).toBe(item.response.schema);
     }
-    const deleteOperation = composed.operations[Pipelines_deleteById];
+    const deleteOperation = composed.operations[pipelinesDeleteByIdId];
     if (deleteOperation === undefined) throw new Error('delete operation is missing');
     expect(deleteOperation.metadata.risk).toMatchObject({
       effect: 'delete-or-unlink',
@@ -174,24 +174,24 @@ describe('pipeline mutation operation definitions', () => {
     const signal = new AbortController().signal;
     const requests = [
       compilePipelineRequest(
-        Pipelines_update,
+        pipelinesUpdateId,
         { body: [{ id: 101, name: 'Sales' }] },
         '12345',
         signal,
       ),
       compilePipelineRequest(
-        Pipelines_updateById,
+        pipelinesUpdateByIdId,
         { id: 101, body: { name: 'Sales' } },
         '12345',
         signal,
       ),
       compilePipelineRequest(
-        Pipelines_create,
+        pipelinesCreateId,
         { body: [{ name: 'Sales', sort: 1, is_main: true, is_unsorted_on: true }] },
         '12345',
         signal,
       ),
-      compilePipelineRequest(Pipelines_deleteById, { id: 101 }, '12345', signal),
+      compilePipelineRequest(pipelinesDeleteByIdId, { id: 101 }, '12345', signal),
     ];
     expect(
       requests.map(({ method, path, effect, query, headers, body, retryPolicy }) => ({
@@ -245,7 +245,7 @@ describe('pipeline mutation operation definitions', () => {
 
   it('parses correlated responses, DELETE 204, known errors, and unknown empty outcomes', () => {
     expect(
-      parsePipelineResponse(Pipelines_update, response(updateResponse), {
+      parsePipelineResponse(pipelinesUpdateId, response(updateResponse), {
         responseKey: 'pipelines',
         responseShape: 'collection',
         count: 1,
@@ -254,32 +254,34 @@ describe('pipeline mutation operation definitions', () => {
       }),
     ).toMatchObject({ outcome: 'success', value: updateResponse });
     expect(
-      parsePipelineResponse(Pipelines_updateById, response(updateByIdResponse), {
+      parsePipelineResponse(pipelinesUpdateByIdId, response(updateByIdResponse), {
         responseKey: 'pipelines',
         responseShape: 'entity',
         count: 1,
         entityIds: [101],
       }),
     ).toMatchObject({ outcome: 'success', value: updateByIdResponse });
-    expect(parsePipelineResponse(Pipelines_deleteById, response(undefined, 204))).toMatchObject({
+    expect(parsePipelineResponse(pipelinesDeleteByIdId, response(undefined, 204))).toMatchObject({
       outcome: 'success',
     });
-    expect(parsePipelineResponse(Pipelines_update, response(undefined))).toMatchObject({
+    expect(parsePipelineResponse(pipelinesUpdateId, response(undefined))).toMatchObject({
       outcome: 'error',
       error: { code: 'UNKNOWN_OUTCOME', retryability: 'after-reconciliation' },
     });
-    expect(parsePipelineResponse(Pipelines_update, response({ error: 'bad' }, 422))).toMatchObject({
-      outcome: 'error',
-      error: { code: 'VALIDATION_ERROR', retryability: 'never' },
-    });
+    expect(parsePipelineResponse(pipelinesUpdateId, response({ error: 'bad' }, 422))).toMatchObject(
+      {
+        outcome: 'error',
+        error: { code: 'VALIDATION_ERROR', retryability: 'never' },
+      },
+    );
     expect(
-      parsePipelineResponse(Pipelines_deleteById, response({ error: 'auth' }, 401)),
+      parsePipelineResponse(pipelinesDeleteByIdId, response({ error: 'auth' }, 401)),
     ).toMatchObject({
       outcome: 'error',
       error: { code: 'AUTHENTICATION_ERROR', retryability: 'never' },
     });
     expect(
-      parsePipelineResponse(Pipelines_update, response({ error: 'bad-correlation' })),
+      parsePipelineResponse(pipelinesUpdateId, response({ error: 'bad-correlation' })),
     ).toMatchObject({
       outcome: 'error',
       error: { code: 'UPSTREAM_FAILURE' },
@@ -288,19 +290,17 @@ describe('pipeline mutation operation definitions', () => {
 
   it('exports mutation extractors and custom handlers for exactly all four routes', () => {
     expect(Object.keys(mutationFieldExtractors).sort()).toEqual(
-      Object.keys(pipelineMutationOperationDefinitions).sort(),
+      Object.keys(pipelineOperationDefinitions).sort(),
     );
-    expect(pipelineMutationFieldExtractors[Pipelines_deleteById]).toBeDefined();
-    const deleteOperation = composed.operations[Pipelines_deleteById];
+    expect(pipelineMutationFieldExtractors[pipelinesDeleteByIdId]).toBeDefined();
+    const deleteOperation = composed.operations[pipelinesDeleteByIdId];
     if (deleteOperation === undefined) throw new Error('delete operation is missing');
-    expect(pipelineMutationFieldExtractors[Pipelines_deleteById]?.({}, deleteOperation)).toEqual([
+    expect(pipelineMutationFieldExtractors[pipelinesDeleteByIdId]?.({}, deleteOperation)).toEqual([
       '/action',
     ]);
     const handlers = createPipelineWorkflowHandlers({
       request: () => Promise.reject(new Error('unused')),
     });
-    expect(Object.keys(handlers).sort()).toEqual(
-      Object.keys(pipelineMutationOperationDefinitions).sort(),
-    );
+    expect(Object.keys(handlers).sort()).toEqual(Object.keys(pipelineOperationDefinitions).sort());
   });
 });

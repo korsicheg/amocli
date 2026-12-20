@@ -251,17 +251,11 @@ export const filesUpdateOneId = canonicalOperationId({
   path: FILES_ONE_PATH,
 });
 
-export const Files_get = filesGetId;
-export const Files_getOne = filesGetOneId;
-export const Files_updateOne = filesUpdateOneId;
-
 export const filesOperationIds = Object.freeze({
   Files_get: filesGetId,
   Files_getOne: filesGetOneId,
   Files_updateOne: filesUpdateOneId,
 });
-
-export const fileOperationIds = filesOperationIds;
 
 export type FilesOverlayOperation = {
   readonly id: OperationId;
@@ -311,7 +305,3 @@ export const filesOverlayProjection = Object.freeze({
     [filesUpdateOneId]: { rawBody: false, requestBodySchema: fileUpdateBodySchema },
   },
 });
-
-export const fileOverlayProjection = filesOverlayProjection;
-export const filesOverlay = filesOverlayProjection;
-export const fileOverlay = filesOverlayProjection;

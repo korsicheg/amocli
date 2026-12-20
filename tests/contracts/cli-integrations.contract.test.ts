@@ -64,18 +64,17 @@ describe('integration and communication routes', () => {
       };
       const readFile = () => Promise.resolve(JSON.stringify(input));
       for (const policy of [[], ['--confirm'], ['--dry-run']]) {
-        const canonical = await runCli(['call', id, '--input', 'synthetic.json', ...policy], {
-          executor,
-          readFile,
-        });
         const preferred = await runCli([group, action, '--input', 'synthetic.json', ...policy], {
           executor,
           readFile,
         });
-        expect(preferred, `${group} ${action}`).toEqual(canonical);
         expect(preferred.exitCode, `${group} ${action}`).toBe(0);
-        expect(calls.at(-1), `${group} ${action}`).toEqual(calls.at(-2));
-        expect(calls.at(-1)).toMatchObject({ operationId: id, arguments: input });
+        expect(calls.at(-1)).toMatchObject({
+          operationId: id,
+          arguments: input,
+          dryRun: policy.includes('--dry-run'),
+          ...(policy.includes('--confirm') ? { confirmationProvided: true } : {}),
+        });
       }
     }
   });
@@ -117,11 +116,6 @@ describe('integration and communication routes', () => {
         executor,
         readFile,
       });
-      const canonical = await runCli(['call', id, '--input', 'synthetic.json'], {
-        executor,
-        readFile,
-      });
-      expect(preferred).toEqual(canonical);
       expect(preferred.exitCode).toBe(1);
       expect(preferred.stdout).toContain('POLICY_DENIED');
     }

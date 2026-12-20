@@ -2,7 +2,6 @@ import { chmod, mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises
 import { join } from 'node:path';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
-  ACCOUNT_ACCESS_TOKEN_ENV,
   ACCOUNT_BASE_URL_ENV,
   ACCOUNT_ID_ENV,
   ACCOUNT_SUBDOMAIN_ENV,
@@ -16,6 +15,7 @@ import {
   credentialProviderFromEnvironment,
 } from '../../../src/account/index.js';
 import { AccountIdSchema, MAX_ACCOUNT_ID } from '../../../src/contracts/index.js';
+import { SECURE_TOKEN_FILE_MAX_BYTES } from '../../../src/secrets/secure-token-file.js';
 
 const tempParent = join(process.cwd(), 'test-output', 't05-account');
 const tempDirectories: string[] = [];
@@ -68,7 +68,7 @@ describe('single-account configuration and credentials', () => {
     const setup = createAccountSetupFromEnvironment({
       [ACCOUNT_ID_ENV]: '12345',
       [ACCOUNT_BASE_URL_ENV]: 'https://example.amocrm.ru/',
-      [ACCOUNT_ACCESS_TOKEN_ENV]: secret,
+      [ACCOUNT_TOKEN_ENV]: secret,
     });
     const material = await setup.credentialProvider.getCredential({ audience: 'crm-service' });
     expect(material?.secret).toBe(secret);
@@ -101,6 +101,19 @@ describe('single-account configuration and credentials', () => {
     ).toThrow();
   });
 
+  it('ignores the removed access-token alias', async () => {
+    const alias = 'synthetic-removed-token';
+    const unconfigured = credentialProviderFromEnvironment({ AMOCRM_ACCESS_TOKEN: alias });
+    expect(await unconfigured.getCredential({ audience: 'crm-service' })).toBeNull();
+    const configured = credentialProviderFromEnvironment({
+      AMOCRM_ACCESS_TOKEN: alias,
+      [ACCOUNT_TOKEN_ENV]: 'synthetic-current-token',
+    });
+    expect((await configured.getCredential({ audience: 'crm-service' }))?.secret).toBe(
+      'synthetic-current-token',
+    );
+  });
+
   it('accepts only an explicitly configured owner-only token file', async () => {
     const directory = await mkdtemp(join(tempParent, 'case-'));
     tempDirectories.push(directory);
@@ -117,17 +130,33 @@ describe('single-account configuration and credentials', () => {
     await expect(provider.getCredential({ audience: 'crm-service' })).rejects.toThrow();
   });
 
-  it('keeps the legacy owner-read contract: 0400, 0600, and 0700 are accepted', async () => {
+  it('rejects every non-0600 mode, including owner-only modes', async () => {
     const directory = await mkdtemp(join(tempParent, 'case-'));
     tempDirectories.push(directory);
-    const secret = 'legacy-token-0400-0700';
-    for (const mode of [0o400, 0o600, 0o700]) {
+    for (const mode of [0o400, 0o700, 0o640, 0o1600]) {
       const tokenPath = join(directory, `token-${mode.toString(8)}`);
-      await writeFile(tokenPath, `${secret}\n`, { mode });
+      await writeFile(tokenPath, 'synthetic-token\n', { mode });
       await chmod(tokenPath, mode);
       const provider = new ExternalTokenFileCredentialProvider(tokenPath);
-      const material = await provider.getCredential({ audience: 'crm-service' });
-      expect(material?.secret).toBe(secret);
+      await expect(provider.getCredential({ audience: 'crm-service' })).rejects.toThrow('0600');
     }
+  });
+
+  it('bounds token bytes and rejects invalid contents', async () => {
+    const directory = await mkdtemp(join(tempParent, 'case-'));
+    tempDirectories.push(directory);
+    const path = join(directory, 'token');
+    await writeFile(path, 'x'.repeat(SECURE_TOKEN_FILE_MAX_BYTES), { mode: 0o600 });
+    await chmod(path, 0o600);
+    const provider = new ExternalTokenFileCredentialProvider(path);
+    expect((await provider.getCredential({ audience: 'crm-service' }))?.secret).toHaveLength(
+      SECURE_TOKEN_FILE_MAX_BYTES,
+    );
+    await writeFile(path, 'x'.repeat(SECURE_TOKEN_FILE_MAX_BYTES + 1));
+    await expect(provider.getCredential({ audience: 'crm-service' })).rejects.toThrow('too large');
+    await writeFile(path, 'one\ntwo');
+    await expect(provider.getCredential({ audience: 'crm-service' })).rejects.toThrow(
+      'exactly one',
+    );
   });
 });

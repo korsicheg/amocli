@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { operationIdentityFromId } from '../../../../src/contracts/operation.js';
 import {
   CUSTOM_FIELD_GROUPS_DELETE_ACTION_FIELD_PATH,
-  CustomFieldGroups_create,
-  CustomFieldGroups_deleteById,
-  CustomFieldGroups_getById,
-  CustomFieldGroups_list,
-  CustomFieldGroups_updateById,
+  customFieldGroupsCreateId,
+  customFieldGroupsDeleteByIdId,
+  customFieldGroupsGetByIdId,
+  customFieldGroupsListId,
+  customFieldGroupsUpdateByIdId,
   composeCustomFieldGroupsRegistry,
   createCustomFieldGroupsWorkflowHandlers,
   customFieldGroupOperationDefinitions,
@@ -111,7 +111,7 @@ describe('custom-field-group definitions', () => {
       expect(composed.operations[definition.id]?.metadata.verification).toBe('wire-tested');
       expect(composed.operations[definition.id]?.response?.schema).toBe(definition.response.schema);
     }
-    expect(composed.operations[CustomFieldGroups_deleteById]?.metadata.risk).toMatchObject({
+    expect(composed.operations[customFieldGroupsDeleteByIdId]?.metadata.risk).toMatchObject({
       effect: 'delete-or-unlink',
       level: 'high',
       confirmation: 'required',
@@ -121,97 +121,98 @@ describe('custom-field-group definitions', () => {
 
   it('validates strict entity types, numeric IDs, bounded pagination, and official fields', () => {
     expect(
-      validateOperationInput(composed, CustomFieldGroups_list, {
+      validateOperationInput(composed, customFieldGroupsListId, {
         entity_type: 'leads',
         limit: 250,
         page: 2,
       }).success,
     ).toBe(true);
     expect(
-      validateOperationInput(composed, CustomFieldGroups_list, { entity_type: 'catalogs:42' })
+      validateOperationInput(composed, customFieldGroupsListId, { entity_type: 'catalogs:42' })
         .success,
     ).toBe(true);
     expect(
-      validateOperationInput(composed, CustomFieldGroups_list, {
+      validateOperationInput(composed, customFieldGroupsListId, {
         entity_type: `catalogs:${Number.MAX_SAFE_INTEGER}`,
       }).success,
     ).toBe(true);
     expect(
-      validateOperationInput(composed, CustomFieldGroups_list, { entity_type: 'catalogs:0' })
+      validateOperationInput(composed, customFieldGroupsListId, { entity_type: 'catalogs:0' })
         .success,
     ).toBe(false);
     expect(
-      validateOperationInput(composed, CustomFieldGroups_list, {
+      validateOperationInput(composed, customFieldGroupsListId, {
         entity_type: 'catalogs:9007199254740992',
       }).success,
     ).toBe(true);
     expect(
-      validateOperationInput(composed, CustomFieldGroups_list, { entity_type: 'segments' }).success,
+      validateOperationInput(composed, customFieldGroupsListId, { entity_type: 'segments' })
+        .success,
     ).toBe(false);
     expect(
-      validateOperationInput(composed, CustomFieldGroups_getById, {
+      validateOperationInput(composed, customFieldGroupsGetByIdId, {
         entity_type: 'contacts',
         id: 42,
       }).success,
     ).toBe(true);
     expect(
-      validateOperationInput(composed, CustomFieldGroups_getById, {
+      validateOperationInput(composed, customFieldGroupsGetByIdId, {
         entity_type: 'contacts',
         id: '42',
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composed, CustomFieldGroups_getById, {
+      validateOperationInput(composed, customFieldGroupsGetByIdId, {
         entity_type: 'contacts',
         id: 0,
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composed, CustomFieldGroups_getById, {
+      validateOperationInput(composed, customFieldGroupsGetByIdId, {
         entity_type: 'contacts',
         id: Number.MAX_SAFE_INTEGER + 1,
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composed, CustomFieldGroups_create, {
+      validateOperationInput(composed, customFieldGroupsCreateId, {
         entity_type: 'leads',
         body: [{ name: 'Finance', sort: 10, request_id: 'group-1' }],
       }).success,
     ).toBe(true);
     expect(
-      validateOperationInput(composed, CustomFieldGroups_create, {
+      validateOperationInput(composed, customFieldGroupsCreateId, {
         entity_type: 'leads',
         body: [{ name: 'Finance', unsupported: true }],
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composed, CustomFieldGroups_create, {
+      validateOperationInput(composed, customFieldGroupsCreateId, {
         entity_type: 'leads',
         body: [],
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composed, CustomFieldGroups_updateById, {
+      validateOperationInput(composed, customFieldGroupsUpdateByIdId, {
         entity_type: 'companies',
         id: 9,
         body: { name: 'Updated' },
       }).success,
     ).toBe(true);
     expect(
-      validateOperationInput(composed, CustomFieldGroups_updateById, {
+      validateOperationInput(composed, customFieldGroupsUpdateByIdId, {
         entity_type: 'companies',
         id: 9,
         body: { is_predefined: true },
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composed, CustomFieldGroups_deleteById, {
+      validateOperationInput(composed, customFieldGroupsDeleteByIdId, {
         entity_type: 'customers',
         id: 9,
       }).success,
     ).toBe(true);
     expect(
-      validateOperationInput(composed, CustomFieldGroups_deleteById, {
+      validateOperationInput(composed, customFieldGroupsDeleteByIdId, {
         entity_type: 'customers',
         id: 9,
         body: {},
@@ -222,11 +223,11 @@ describe('custom-field-group definitions', () => {
   it('compiles exact paths, bodies, retry policy, and mutation field extractors', () => {
     const signal = new AbortController().signal;
     const list = compileCustomFieldGroupsRequest(
-      CustomFieldGroups_list,
+      customFieldGroupsListId,
       { entity_type: 'catalogs:42', limit: 25, page: 2 },
       '12345',
       signal,
-      composed.operations[CustomFieldGroups_list],
+      composed.operations[customFieldGroupsListId],
     );
     expect(list).toMatchObject({
       method: 'GET',
@@ -239,21 +240,21 @@ describe('custom-field-group definitions', () => {
     expect(list.retryPolicy).toMatchObject({ maxAttempts: 3, retryableMethods: ['GET'] });
 
     const get = compileCustomFieldGroupsRequest(
-      CustomFieldGroups_getById,
+      customFieldGroupsGetByIdId,
       { entity_type: 'contacts', id: 42 },
       '12345',
       signal,
-      composed.operations[CustomFieldGroups_getById],
+      composed.operations[customFieldGroupsGetByIdId],
     );
     expect(get.path).toBe('/api/v4/contacts/custom_fields/groups/42');
     expect(get.retryPolicy).toBeDefined();
 
     const update = compileCustomFieldGroupsRequest(
-      CustomFieldGroups_updateById,
+      customFieldGroupsUpdateByIdId,
       { entity_type: 'companies', id: 9, body: { name: 'Updated', sort: 2 } },
       '12345',
       signal,
-      composed.operations[CustomFieldGroups_updateById],
+      composed.operations[customFieldGroupsUpdateByIdId],
     );
     expect(update).toMatchObject({
       method: 'PATCH',
@@ -264,11 +265,11 @@ describe('custom-field-group definitions', () => {
     expect(update.retryPolicy).toBeUndefined();
 
     const create = compileCustomFieldGroupsRequest(
-      CustomFieldGroups_create,
+      customFieldGroupsCreateId,
       { entity_type: 'customers', body: [{ name: 'New' }] },
       '12345',
       signal,
-      composed.operations[CustomFieldGroups_create],
+      composed.operations[customFieldGroupsCreateId],
     );
     expect(create).toMatchObject({
       method: 'POST',
@@ -278,11 +279,11 @@ describe('custom-field-group definitions', () => {
     expect(create.retryPolicy).toBeUndefined();
 
     const remove = compileCustomFieldGroupsRequest(
-      CustomFieldGroups_deleteById,
+      customFieldGroupsDeleteByIdId,
       { entity_type: 'contacts', id: 11 },
       '12345',
       signal,
-      composed.operations[CustomFieldGroups_deleteById],
+      composed.operations[customFieldGroupsDeleteByIdId],
     );
     expect(remove).toMatchObject({
       method: 'DELETE',
@@ -292,18 +293,22 @@ describe('custom-field-group definitions', () => {
     expect(remove.body).toBeUndefined();
     expect(remove.retryPolicy).toBeUndefined();
     expect(Object.keys(customFieldGroupsMutationFieldExtractors).sort()).toEqual(
-      [CustomFieldGroups_create, CustomFieldGroups_deleteById, CustomFieldGroups_updateById].sort(),
+      [
+        customFieldGroupsCreateId,
+        customFieldGroupsDeleteByIdId,
+        customFieldGroupsUpdateByIdId,
+      ].sort(),
     );
     expect(
-      customFieldGroupsMutationFieldExtractors[CustomFieldGroups_updateById]?.(
+      customFieldGroupsMutationFieldExtractors[customFieldGroupsUpdateByIdId]?.(
         { body: { name: 'Updated', sort: 3 } },
-        composed.operations[CustomFieldGroups_updateById]!,
+        composed.operations[customFieldGroupsUpdateByIdId]!,
       ),
     ).toEqual(['/body/name', '/body/sort']);
     expect(
-      customFieldGroupsMutationFieldExtractors[CustomFieldGroups_deleteById]?.(
+      customFieldGroupsMutationFieldExtractors[customFieldGroupsDeleteByIdId]?.(
         { entity_type: 'contacts', id: 11 },
-        composed.operations[CustomFieldGroups_deleteById]!,
+        composed.operations[customFieldGroupsDeleteByIdId]!,
       ),
     ).toEqual([CUSTOM_FIELD_GROUPS_DELETE_ACTION_FIELD_PATH]);
   });
@@ -311,7 +316,7 @@ describe('custom-field-group definitions', () => {
   it('validates responses, correlates creates and updates, and handles DELETE 204', () => {
     expect(
       parseCustomFieldGroupsResponse(
-        CustomFieldGroups_list,
+        customFieldGroupsListId,
         response({
           _embedded: { groups: [group] },
           _page: 1,
@@ -320,11 +325,11 @@ describe('custom-field-group definitions', () => {
       ),
     ).toMatchObject({ outcome: 'success' });
     expect(
-      parseCustomFieldGroupsResponse(CustomFieldGroups_getById, response(group)),
+      parseCustomFieldGroupsResponse(customFieldGroupsGetByIdId, response(group)),
     ).toMatchObject({ outcome: 'success' });
     expect(
       parseCustomFieldGroupsResponse(
-        CustomFieldGroups_create,
+        customFieldGroupsCreateId,
         response(
           {
             _embedded: { groups: [{ id: 43, name: 'New', request_id: 'amocli-t14d-1' }] },
@@ -339,31 +344,31 @@ describe('custom-field-group definitions', () => {
       ),
     ).toMatchObject({ outcome: 'success' });
     expect(
-      parseCustomFieldGroupsResponse(CustomFieldGroups_updateById, response({ id: 42 }), {
+      parseCustomFieldGroupsResponse(customFieldGroupsUpdateByIdId, response({ id: 42 }), {
         kind: 'update-by-id',
         entityId: 42,
       }),
     ).toMatchObject({ outcome: 'success' });
     expect(
-      parseCustomFieldGroupsResponse(CustomFieldGroups_updateById, response({ id: 99 }), {
+      parseCustomFieldGroupsResponse(customFieldGroupsUpdateByIdId, response({ id: 99 }), {
         kind: 'update-by-id',
         entityId: 42,
       }),
     ).toMatchObject({ outcome: 'error', error: { code: 'UPSTREAM_FAILURE' } });
     expect(
-      parseCustomFieldGroupsResponse(CustomFieldGroups_deleteById, response(undefined, 204)),
+      parseCustomFieldGroupsResponse(customFieldGroupsDeleteByIdId, response(undefined, 204)),
     ).toMatchObject({ outcome: 'success' });
     expect(
-      parseCustomFieldGroupsResponse(CustomFieldGroups_updateById, response(undefined)),
+      parseCustomFieldGroupsResponse(customFieldGroupsUpdateByIdId, response(undefined)),
     ).toMatchObject({
       outcome: 'error',
       error: { code: 'UNKNOWN_OUTCOME', retryability: 'after-reconciliation' },
     });
-    expect(customFieldGroupResponseValidators[CustomFieldGroups_getById]?.(group).success).toBe(
+    expect(customFieldGroupResponseValidators[customFieldGroupsGetByIdId]?.(group).success).toBe(
       true,
     );
     expect(
-      customFieldGroupResponseValidators[CustomFieldGroups_getById]?.({ ...group, id: 0 }).success,
+      customFieldGroupResponseValidators[customFieldGroupsGetByIdId]?.({ ...group, id: 0 }).success,
     ).toBe(false);
   });
 

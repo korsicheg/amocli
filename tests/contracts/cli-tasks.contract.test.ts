@@ -24,7 +24,7 @@ describe('task commands', () => {
       await Promise.resolve();
       yield '{"filter":{"is_completed":false},"page":2,"order":{"complete_till":"asc"}}';
     };
-    const canonical = await runCli(['call', '["amocrm","crm","GET","/api/v4/tasks"]', '--stdin'], {
+    const canonical = await runCli(['tasks', 'list', '--stdin'], {
       executor,
       stdin: input(),
     });
@@ -90,14 +90,14 @@ describe('task commands', () => {
         yield input;
       };
       const id = JSON.stringify(['amocrm', 'crm', method, path]);
-      const canonical = await runCli(['call', id, '--stdin', ...policy], {
+      const canonical = await runCli(['tasks', action, '--stdin', ...policy], {
         executor,
         stdin: stdin(),
       });
       const resource = await runCli(['tasks', action, ...flags], { executor });
       expect(resource).toEqual(canonical);
       expect(calls.at(-1)).toEqual(calls.at(-2));
-      expect(calls.at(-1)).toMatchObject({ arguments: expected });
+      expect(calls.at(-1)).toMatchObject({ operationId: id, arguments: expected });
     }
   });
   it('rejects unsupported arguments and documents task options offline', () => {

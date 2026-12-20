@@ -3,17 +3,9 @@ import type { JsonSchema } from '../../../registry/types.js';
 
 export const CUSTOMER_STATUSES_PATH = '/api/v4/customers/statuses' as const;
 export const CUSTOMER_STATUS_BY_ID_PATH = '/api/v4/customers/statuses/{id}' as const;
-export const CUSTOMER_STATUSES_CREATE_PATH = CUSTOMER_STATUSES_PATH;
-export const CUSTOMER_STATUSES_UPDATE_BY_ID_PATH = CUSTOMER_STATUS_BY_ID_PATH;
-export const CUSTOMER_STATUSES_DELETE_BY_ID_PATH = CUSTOMER_STATUS_BY_ID_PATH;
-export const CUSTOMER_STATUS_CREATE_PATH = CUSTOMER_STATUSES_CREATE_PATH;
-export const CUSTOMER_STATUS_UPDATE_BY_ID_PATH = CUSTOMER_STATUSES_UPDATE_BY_ID_PATH;
-export const CUSTOMER_STATUS_DELETE_BY_ID_PATH = CUSTOMER_STATUSES_DELETE_BY_ID_PATH;
 
 export const CUSTOMER_STATUSES_WRITE_BATCH_MAX = 50;
-export const CUSTOMER_STATUSES_BATCH_MAX = CUSTOMER_STATUSES_WRITE_BATCH_MAX;
-export const DEFAULT_CUSTOMER_STATUSES_BATCH_MAX = CUSTOMER_STATUSES_WRITE_BATCH_MAX;
-export const PROJECT_CUSTOMER_STATUSES_BATCH_MAX = CUSTOMER_STATUSES_WRITE_BATCH_MAX;
+
 export const CUSTOMER_STATUSES_MAX_TEXT_LENGTH = 4096;
 export const CUSTOMER_STATUSES_MAX_REQUEST_ID_LENGTH = 128;
 export const CUSTOMER_STATUSES_MAX_PROPERTIES = 64;
@@ -74,14 +66,11 @@ const customerStatusCreateItemSchemaInternal = objectSchema(
   4,
 );
 
-export const customerStatusCreateItemSchema = customerStatusCreateItemSchemaInternal;
 export const customerStatusesCreateBodySchema = arraySchema(
   customerStatusCreateItemSchemaInternal,
   1,
   CUSTOMER_STATUSES_WRITE_BATCH_MAX,
 );
-export const customerStatusCreateBodySchema = customerStatusesCreateBodySchema;
-export const customerStatusesCreateRequestBodySchema = customerStatusesCreateBodySchema;
 
 export const customerStatusesUpdateByIdBodySchema: JsonSchema = {
   allOf: [
@@ -105,68 +94,39 @@ export const customerStatusesUpdateByIdBodySchema: JsonSchema = {
     },
   ],
 };
-export const customerStatusUpdateByIdBodySchema = customerStatusesUpdateByIdBodySchema;
-export const customerStatusesUpdateByIdRequestBodySchema = customerStatusesUpdateByIdBodySchema;
 
 export const customerStatusesWriteOperationIds = Object.freeze({
   CustomerStatuses_create: canonicalOperationId({
     product: 'amocrm',
     service: 'crm',
     method: 'POST',
-    path: CUSTOMER_STATUSES_CREATE_PATH,
+    path: CUSTOMER_STATUSES_PATH,
   }),
   CustomerStatuses_updateById: canonicalOperationId({
     product: 'amocrm',
     service: 'crm',
     method: 'PATCH',
-    path: CUSTOMER_STATUSES_UPDATE_BY_ID_PATH,
+    path: CUSTOMER_STATUS_BY_ID_PATH,
   }),
   CustomerStatuses_deleteById: canonicalOperationId({
     product: 'amocrm',
     service: 'crm',
     method: 'DELETE',
-    path: CUSTOMER_STATUSES_DELETE_BY_ID_PATH,
+    path: CUSTOMER_STATUS_BY_ID_PATH,
   }),
 });
-
-export const customerStatusesMutationOperationIds = customerStatusesWriteOperationIds;
-export const customerStatusesOperationIds = customerStatusesWriteOperationIds;
-export const customerStatusOperationIds = customerStatusesWriteOperationIds;
-export const customerStatusMutationOperationIds = customerStatusesWriteOperationIds;
-export const customerConfigOperationIds = customerStatusesWriteOperationIds;
-export const customerConfigStatusesWriteOperationIds = customerStatusesWriteOperationIds;
-export const customerConfigStatusesOperationIds = customerStatusesWriteOperationIds;
 
 export const customerStatusesCreateId = customerStatusesWriteOperationIds.CustomerStatuses_create;
 export const customerStatusesUpdateByIdId =
   customerStatusesWriteOperationIds.CustomerStatuses_updateById;
 export const customerStatusesDeleteByIdId =
   customerStatusesWriteOperationIds.CustomerStatuses_deleteById;
-export const customerStatusCreateId = customerStatusesCreateId;
-export const customerStatusUpdateByIdId = customerStatusesUpdateByIdId;
-export const customerStatusDeleteByIdId = customerStatusesDeleteByIdId;
-export const customerStatusesCreateOperationId = customerStatusesCreateId;
-export const customerStatusesUpdateByIdOperationId = customerStatusesUpdateByIdId;
-export const customerStatusesDeleteByIdOperationId = customerStatusesDeleteByIdId;
-export const customerStatusCreateOperationId = customerStatusesCreateId;
-export const customerStatusUpdateByIdOperationId = customerStatusesUpdateByIdId;
-export const customerStatusDeleteByIdOperationId = customerStatusesDeleteByIdId;
-export const customerStatusesCreate = customerStatusesCreateId;
-export const customerStatusesUpdateById = customerStatusesUpdateByIdId;
-export const customerStatusesDeleteById = customerStatusesDeleteByIdId;
-export const customerStatusCreate = customerStatusesCreateId;
-export const customerStatusUpdateById = customerStatusesUpdateByIdId;
-export const customerStatusDeleteById = customerStatusesDeleteByIdId;
-export const CustomerStatuses_create = customerStatusesCreateId;
-export const CustomerStatuses_updateById = customerStatusesUpdateByIdId;
-export const CustomerStatuses_deleteById = customerStatusesDeleteByIdId;
 
 export type CustomerStatusesWriteOverlayOperation = {
   readonly id: OperationId;
   readonly rawBody: false;
   readonly requestBodySchema?: JsonSchema;
 };
-export type CustomerStatusWriteOverlayOperation = CustomerStatusesWriteOverlayOperation;
 
 export const customerStatusesWriteOverlayOperations: Readonly<
   Record<string, CustomerStatusesWriteOverlayOperation>
@@ -187,11 +147,6 @@ export const customerStatusesWriteOverlayOperations: Readonly<
   },
 });
 
-export const customerStatusWriteOverlayOperations = customerStatusesWriteOverlayOperations;
-export const customerStatusesMutationOverlayOperations = customerStatusesWriteOverlayOperations;
-export const customerStatusesOverlayOperations = customerStatusesWriteOverlayOperations;
-export const customerConfigStatusesOverlayOperations = customerStatusesWriteOverlayOperations;
-
 export const customerStatusesWriteOverlayProjection = {
   schema_version: 1,
   source_metadata: {
@@ -209,21 +164,21 @@ export const customerStatusesWriteOverlayProjection = {
       role: 'official customer status create/update fields, root-array create and response models',
     },
     request_behavior: {
-      create_route: CUSTOMER_STATUSES_CREATE_PATH,
+      create_route: CUSTOMER_STATUSES_PATH,
       create_method: 'POST',
       create_root: 'array',
       create_required_item_fields: ['name', 'sort'],
 
       create_optional_item_fields: ['color', 'request_id'],
 
-      update_by_id_route: CUSTOMER_STATUSES_UPDATE_BY_ID_PATH,
+      update_by_id_route: CUSTOMER_STATUS_BY_ID_PATH,
       update_by_id_method: 'PATCH',
       update_by_id_body: 'object',
       update_by_id_body_excludes_id: true,
       update_by_id_optional_fields: ['name', 'sort', 'color', 'request_id'],
       update_by_id_minimum_fields: 1,
 
-      delete_by_id_route: CUSTOMER_STATUSES_DELETE_BY_ID_PATH,
+      delete_by_id_route: CUSTOMER_STATUS_BY_ID_PATH,
       delete_by_id_method: 'DELETE',
       delete_by_id_body: 'none',
       security_bounds: {
@@ -320,19 +275,10 @@ export const customerStatusesWriteOverlayProjection = {
   },
 } as const;
 
-export const customerStatusWriteOverlayProjection = customerStatusesWriteOverlayProjection;
-export const customerStatusesMutationOverlayProjection = customerStatusesWriteOverlayProjection;
-export const customerStatusesOverlayProjection = customerStatusesWriteOverlayProjection;
-export const customerConfigStatusesOverlayProjection = customerStatusesWriteOverlayProjection;
-
 export const customerStatusesWriteOverlay = Object.freeze({
   schemaVersion: 1 as const,
   source: 'specs/overlays/customer-config/statuses-write/operations.json',
   operations: customerStatusesWriteOverlayOperations,
 });
-export const customerStatusWriteOverlay = customerStatusesWriteOverlay;
-export const customerStatusesMutationOverlay = customerStatusesWriteOverlay;
-export const customerStatusesOverlay = customerStatusesWriteOverlay;
-export const customerConfigStatusesOverlay = customerStatusesWriteOverlay;
 
 export { positiveId, requestId, sort, text, customerStatusCreateItemSchemaInternal };

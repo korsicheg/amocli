@@ -139,20 +139,6 @@ export const lossReasonsDeleteOneId = canonicalOperationId({
   path: `${LOSS_REASONS_PATH}/{id}`,
 });
 
-export const lossReasonGetId = lossReasonsGetId;
-export const lossReasonGetOneId = lossReasonsGetOneId;
-export const lossReasonUpdateId = lossReasonsUpdateId;
-export const lossReasonUpdateOneId = lossReasonsUpdateOneId;
-export const lossReasonAddId = lossReasonsAddId;
-export const lossReasonDeleteOneId = lossReasonsDeleteOneId;
-
-export const LossReasons_get = lossReasonsGetId;
-export const LossReasons_getOne = lossReasonsGetOneId;
-export const LossReasons_update = lossReasonsUpdateId;
-export const LossReasons_updateOne = lossReasonsUpdateOneId;
-export const LossReasons_add = lossReasonsAddId;
-export const LossReasons_deleteOne = lossReasonsDeleteOneId;
-
 export const lossReasonsOperationIds = Object.freeze({
   LossReasons_get: lossReasonsGetId,
   LossReasons_getOne: lossReasonsGetOneId,
@@ -161,7 +147,6 @@ export const lossReasonsOperationIds = Object.freeze({
   LossReasons_add: lossReasonsAddId,
   LossReasons_deleteOne: lossReasonsDeleteOneId,
 });
-export const lossReasonOperationIds = lossReasonsOperationIds;
 
 export type LossReasonsOverlayOperation = {
   readonly id: OperationId;
@@ -223,12 +208,3 @@ export const lossReasonsOverlayProjection = Object.freeze({
     [lossReasonsDeleteOneId]: { rawBody: false },
   },
 });
-
-export const lossReasonOverlayProjection = lossReasonsOverlayProjection;
-export const lossReasonsOverlay = lossReasonsOverlayProjection;
-export const lossReasonOverlay = lossReasonsOverlayProjection;
-
-export const lossReasonCreateItemSchema = lossReasonAddItemSchema;
-export const lossReasonCreateBodySchema = lossReasonAddBodySchema;
-export const lossReasonsCreateId = lossReasonsAddId;
-export const LossReasons_create = LossReasons_add;

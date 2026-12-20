@@ -3,10 +3,7 @@ import type { JsonSchema } from '../../../registry/types.js';
 
 export const CALLS_PATH = '/api/v4/calls';
 export const CALLS_MAX_BATCH_SIZE = 50;
-export const CALLS_BATCH_MAX = CALLS_MAX_BATCH_SIZE;
-export const DEFAULT_CALLS_BATCH_MAX = CALLS_MAX_BATCH_SIZE;
-export const PROJECT_CALLS_BATCH_MAX = CALLS_MAX_BATCH_SIZE;
-export const CALLS_MAX_RESPONSE_ITEMS = CALLS_MAX_BATCH_SIZE;
+
 export const CALLS_MAX_REQUEST_ID_LENGTH = 128;
 export const CALLS_MAX_TEXT_LENGTH = 4096;
 export const CALLS_MAX_OBJECT_PROPERTIES = 64;
@@ -16,7 +13,6 @@ export const CALLS_MIN_INT32 = -2_147_483_648;
 export const CALLS_MAX_INT32 = 2_147_483_647;
 
 export const CALLS_DIRECTION_VALUES = Object.freeze(['inbound', 'outbound'] as const);
-export const CALL_DIRECTION_VALUES = CALLS_DIRECTION_VALUES;
 
 const maxSafeId = Number.MAX_SAFE_INTEGER;
 
@@ -70,11 +66,7 @@ function objectSchema(
   return { type: 'object', properties, required, additionalProperties, maxProperties };
 }
 
-function arraySchema(
-  item: JsonSchema,
-  minItems = 0,
-  maxItems = CALLS_MAX_RESPONSE_ITEMS,
-): JsonSchema {
+function arraySchema(item: JsonSchema, minItems = 0, maxItems = CALLS_MAX_BATCH_SIZE): JsonSchema {
   return { type: 'array', minItems, maxItems, items: item };
 }
 
@@ -92,7 +84,7 @@ function boundedJsonValueSchema(depth: number): JsonSchema {
   return {
     anyOf: [
       scalar,
-      { type: 'array', maxItems: CALLS_MAX_RESPONSE_ITEMS, items: nested },
+      { type: 'array', maxItems: CALLS_MAX_BATCH_SIZE, items: nested },
       {
         type: 'object',
         maxProperties: CALLS_MAX_OBJECT_PROPERTIES,
@@ -142,8 +134,6 @@ export const callsCreateBodySchema: JsonSchema = arraySchema(
   1,
   CALLS_MAX_BATCH_SIZE,
 );
-export const callsRequestBodySchema = callsCreateBodySchema;
-export const callsCreateRequestBodySchema = callsCreateBodySchema;
 
 const callsEmbeddedEntitySchema: JsonSchema = objectSchema(
   { id: callsPositiveIdSchema, _links: callsLinksSchema },
@@ -200,10 +190,6 @@ export const callsResponseSchema: JsonSchema = objectSchema(
   boundedAdditionalValueSchema,
   16,
 );
-export const callResponseSchema = callsResponseSchema;
-export const callsCreateResponseSchema = callsResponseSchema;
-export const callCreateResponseSchema = callsResponseSchema;
-export const callsCreateResultSchema = callCreateResultSchema;
 
 export const callsCreateId = canonicalOperationId({
   product: 'amocrm',
@@ -211,22 +197,14 @@ export const callsCreateId = canonicalOperationId({
   method: 'POST',
   path: CALLS_PATH,
 });
-export const callCreateId = callsCreateId;
-export const callsCreateOperationId = callsCreateId;
-export const callCreateOperationId = callsCreateId;
-export const Calls_create = callsCreateId;
 
 export const callsOperationIds = Object.freeze({ Calls_create: callsCreateId });
-export const callOperationIds = callsOperationIds;
-export const callsCreateOperationIds = callsOperationIds;
-export const callsWriteOperationIds = callsOperationIds;
 
 export type CallsOverlayOperation = {
   readonly id: OperationId;
   readonly rawBody: false;
   readonly requestBodySchema: JsonSchema;
 };
-export type CallOverlayOperation = CallsOverlayOperation;
 
 export const callsOverlayOperations: Readonly<Record<string, CallsOverlayOperation>> =
   Object.freeze({
@@ -236,8 +214,6 @@ export const callsOverlayOperations: Readonly<Record<string, CallsOverlayOperati
       requestBodySchema: callsCreateBodySchema,
     },
   });
-export const callOverlayOperations = callsOverlayOperations;
-export const callsCreateOverlayOperations = callsOverlayOperations;
 
 export const callsOverlayProjection = {
   schema_version: 1,
@@ -282,7 +258,7 @@ export const callsOverlayProjection = {
     response_behavior: {
       documented_success_status: 200,
       documented_media_type: 'application/json',
-      response_items_max: CALLS_MAX_RESPONSE_ITEMS,
+      response_items_max: CALLS_MAX_BATCH_SIZE,
       correlation: 'response calls are matched by count and request_id when supplied',
       account_binding: 'response account_id must match the configured account when present',
     },
@@ -317,11 +293,8 @@ export const callsOverlayProjection = {
   },
 } as const;
 
-export const callOverlayProjection = callsOverlayProjection;
-export const callsCreateOverlayProjection = callsOverlayProjection;
 export const callsOverlay = Object.freeze({
   schemaVersion: 1 as const,
   source: 'specs/overlays/communication/calls/operations.json',
   operations: callsOverlayOperations,
 });
-export const callOverlay = callsOverlay;

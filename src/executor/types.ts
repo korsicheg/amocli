@@ -47,8 +47,6 @@ export type ExecutorRequest = {
   readonly deadline?: Deadline | number;
 };
 
-export type OperationExecutionRequest = ExecutorRequest;
-
 export type ExecutorBatchRequest = {
   readonly operationId: unknown;
   readonly requests?: readonly unknown[];
@@ -61,8 +59,6 @@ export type ExecutorBatchRequest = {
   readonly signal?: AbortSignal;
   readonly deadline?: Deadline | number;
 };
-
-export type OperationExecutionBatchRequest = ExecutorBatchRequest;
 
 export type CustomWorkflowInput = {
   readonly operation: RegistryOperation;
@@ -108,8 +104,6 @@ export type OperationExecutorOptions = {
   readonly now?: () => number;
   readonly createCorrelationId?: () => string;
 };
-
-export type ExecutorOptions = OperationExecutorOptions;
 
 export type ExecutorDryRunValue = {
   readonly dryRun: true;

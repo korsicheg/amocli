@@ -286,10 +286,6 @@ export const unsortedIntakeOverlayProjection = {
   },
 } as const;
 
-export const unsortedOverlayProjection = unsortedIntakeOverlayProjection;
-export const unsortedIntakeOverlay = unsortedIntakeOverlayProjection;
-export const unsortedOverlay = unsortedIntakeOverlayProjection;
-
 export {
   addItemSchema,
   addMetadataSchema,

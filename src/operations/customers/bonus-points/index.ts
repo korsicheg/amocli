@@ -47,38 +47,16 @@ import {
 } from './overlay.js';
 
 export {
-  CUSTOMER_BONUS_POINTS_CHANGE_PATH,
   CUSTOMER_BONUS_POINTS_PATH,
-  CustomerBonusPoints_change,
-  bonusPointsAmountSchema,
-  bonusPointsBodySchema,
-  bonusPointsChangeId,
-  bonusPointsChangeOperationId,
-  bonusPointsOperationIds,
-  bonusPointsRequestBodySchema,
-  bonusPointsOverlay,
-  bonusPointsOverlayOperations,
-  bonusPointsOverlayProjection,
   customerBonusPointsAmountSchema,
   customerBonusPointsBodySchema,
-  customerBonusPointsChange,
-  customerBonusPointsChangeAmountSchema,
-  customerBonusPointsChangeBodySchema,
-  customerBonusPointsChangeRequestBodySchema,
   customerBonusPointsChangeId,
-  customerBonusPointsChangeOperationId,
-  customerBonusPointsChangeOverlay,
-  customerBonusPointsChangeOverlayOperations,
-  customerBonusPointsChangeOverlayProjection,
-  customerBonusPointsId,
-  customerBonusPointsOperationId,
   customerBonusPointsEarnSchema,
   customerBonusPointsOperationIds,
   customerBonusPointsOverlay,
   customerBonusPointsOverlayOperations,
   customerBonusPointsOverlayProjection,
   customerBonusPointsRedeemSchema,
-  customerBonusPointsRequestBodySchema,
 } from './overlay.js';
 
 const MAX_SAFE_ID = Number.MAX_SAFE_INTEGER;
@@ -94,18 +72,10 @@ export type CustomerBonusPointsOperationDefinition = {
   };
   readonly response: RegistryResponseProjection;
 };
-export type CustomerBonusPointsChangeOperationDefinition = CustomerBonusPointsOperationDefinition;
-export type BonusPointsOperationDefinition = CustomerBonusPointsOperationDefinition;
 
 export type CustomerBonusPointsResponseValidator = (value: unknown) => ValidationResult;
-export type CustomerBonusPointsChangeResponseValidator = CustomerBonusPointsResponseValidator;
-export type BonusPointsResponseValidator = CustomerBonusPointsResponseValidator;
 export type CustomerBonusPointsWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type CustomerBonusPointsChangeWorkflowHandlers = CustomerBonusPointsWorkflowHandlers;
-export type BonusPointsWorkflowHandlers = CustomerBonusPointsWorkflowHandlers;
 export type CustomerBonusPointsHandlerOptions = Record<never, never>;
-export type CustomerBonusPointsChangeHandlerOptions = CustomerBonusPointsHandlerOptions;
-export type BonusPointsHandlerOptions = CustomerBonusPointsHandlerOptions;
 
 const positiveCustomerIdSchema: JsonSchema = {
   type: 'integer',
@@ -122,8 +92,6 @@ const bonusPointsResponseSchemaDefinition: JsonSchema = {
 };
 
 export const customerBonusPointsResponseSchema = bonusPointsResponseSchemaDefinition;
-export const customerBonusPointsChangeResponseSchema = bonusPointsResponseSchemaDefinition;
-export const bonusPointsResponseSchema = bonusPointsResponseSchemaDefinition;
 
 function objectSchema(
   properties: Readonly<Record<string, JsonSchema>>,
@@ -157,8 +125,6 @@ const responseProjection: RegistryResponseProjection = {
   schema: bonusPointsResponseSchemaDefinition,
 };
 export const customerBonusPointsResponseProjection = responseProjection;
-export const customerBonusPointsChangeResponseProjection = responseProjection;
-export const bonusPointsResponseProjection = responseProjection;
 
 function inputSchema(bodySchema: JsonSchema): JsonSchema {
   return objectSchema(
@@ -210,17 +176,12 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const customerBonusPointsOperationDefinitions = keyed(definitions);
-export const customerBonusPointsChangeOperationDefinitions =
-  customerBonusPointsOperationDefinitions;
-export const bonusPointsOperationDefinitions = customerBonusPointsOperationDefinitions;
 
 export const customerBonusPointsArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const customerBonusPointsChangeArgumentSchemas = customerBonusPointsArgumentSchemas;
-export const bonusPointsArgumentSchemas = customerBonusPointsArgumentSchemas;
 
 export const customerBonusPointsResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -230,8 +191,6 @@ export const customerBonusPointsResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, CustomerBonusPointsResponseValidator>>;
-export const customerBonusPointsChangeResponseValidators = customerBonusPointsResponseValidators;
-export const bonusPointsResponseValidators = customerBonusPointsResponseValidators;
 
 export function customerBonusPointsOperationDefinition(
   operationId: unknown,
@@ -245,9 +204,6 @@ export function customerBonusPointsOperationDefinition(
   return definition;
 }
 
-export const customerBonusPointsChangeOperationDefinition = customerBonusPointsOperationDefinition;
-export const bonusPointsOperationDefinition = customerBonusPointsOperationDefinition;
-
 function definitionPath(definition: CustomerBonusPointsOperationDefinition): string {
   return operationIdentityFromId(definition.id).path;
 }
@@ -259,9 +215,6 @@ export function normalizeCustomerBonusPointsOverlay(
   definitionsForOverlay(normalized);
   return normalized;
 }
-
-export const normalizeCustomerBonusPointsChangeOverlay = normalizeCustomerBonusPointsOverlay;
-export const normalizeBonusPointsOverlay = normalizeCustomerBonusPointsOverlay;
 
 export function composeCustomerBonusPointsOperation(
   operation: RegistryOperation,
@@ -312,9 +265,6 @@ export function composeCustomerBonusPointsOperation(
   };
 }
 
-export const composeCustomerBonusPointsChangeOperation = composeCustomerBonusPointsOperation;
-export const composeBonusPointsOperation = composeCustomerBonusPointsOperation;
-
 export function composeCustomerBonusPointsRegistry(
   registry: Registry,
   overlayInput: unknown = customerBonusPointsOverlayProjection,
@@ -330,9 +280,6 @@ export function composeCustomerBonusPointsRegistry(
   }
   return { ...registry, operations };
 }
-
-export const composeCustomerBonusPointsChangeRegistry = composeCustomerBonusPointsRegistry;
-export const composeBonusPointsRegistry = composeCustomerBonusPointsRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -421,9 +368,6 @@ export function compileCustomerBonusPointsRequest(
   };
 }
 
-export const compileCustomerBonusPointsChangeRequest = compileCustomerBonusPointsRequest;
-export const compileBonusPointsRequest = compileCustomerBonusPointsRequest;
-
 function mediaTypeMatches(actual: string | null, expected: string): boolean {
   if (actual === null) return false;
   return actual.split(';', 1)[0]?.trim().toLowerCase() === expected.toLowerCase();
@@ -510,9 +454,6 @@ export function parseCustomerBonusPointsResponse(
   return successResult(definition.id, parsed.data);
 }
 
-export const parseCustomerBonusPointsChangeResponse = parseCustomerBonusPointsResponse;
-export const parseBonusPointsResponse = parseCustomerBonusPointsResponse;
-
 function transportMutationFailure(error: unknown): NormalizedError {
   const rawStatus =
     error instanceof Error ? (error as Error & { status?: unknown }).status : undefined;
@@ -589,10 +530,6 @@ export function createCustomerBonusPointsWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createCustomerBonusPointsChangeWorkflowHandlers =
-  createCustomerBonusPointsWorkflowHandlers;
-export const createBonusPointsWorkflowHandlers = createCustomerBonusPointsWorkflowHandlers;
-
 export function extractCustomerBonusPointsMutationFieldPaths(
   argumentsValue: unknown,
   operation: RegistryOperation,
@@ -606,9 +543,6 @@ export const customerBonusPointsMutationFieldExtractors: Readonly<
 > = Object.freeze({
   [customerBonusPointsChangeId]: extractCustomerBonusPointsMutationFieldPaths,
 });
-export const customerBonusPointsChangeMutationFieldExtractors =
-  customerBonusPointsMutationFieldExtractors;
-export const bonusPointsMutationFieldExtractors = customerBonusPointsMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors =
   customerBonusPointsMutationFieldExtractors;
 
@@ -617,8 +551,6 @@ export type CustomerBonusPointsComposition = {
   readonly customWorkflowHandlers: CustomerBonusPointsWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type CustomerBonusPointsChangeComposition = CustomerBonusPointsComposition;
-export type BonusPointsComposition = CustomerBonusPointsComposition;
 
 export function composeCustomerBonusPoints(
   registry: Registry,
@@ -637,6 +569,3 @@ export function composeCustomerBonusPoints(
     mutationFieldExtractors: customerBonusPointsMutationFieldExtractors,
   });
 }
-
-export const composeCustomerBonusPointsChange = composeCustomerBonusPoints;
-export const composeBonusPoints = composeCustomerBonusPoints;

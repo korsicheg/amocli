@@ -59,20 +59,11 @@ const JSON_MEDIA_TYPE = 'application/json';
 
 export const UNSORTED_ACTION_FIELD_PATH = '/action';
 
-export const unsortedLeadsAcceptId = unsortedAcceptId;
-export const unsortedLinkOperationId = unsortedLinkId;
-export const unsortedLeadsLinkId = unsortedLinkId;
-export const unsortedAcceptOperationId = unsortedAcceptId;
-export const unsortedDeclineOperationId = unsortedDeclineId;
-export const unsortedLeadsAcceptOperationId = unsortedAcceptId;
-export const unsortedLeadsDeclineOperationId = unsortedDeclineId;
-
 export const unsortedResolutionOperationIds = Object.freeze({
   UnsortedLeads_accept: unsortedAcceptId,
   Unsorted_link: unsortedLinkId,
   UnsortedLeads_decline: unsortedDeclineId,
 });
-export const unsortedOperationIds = unsortedResolutionOperationIds;
 
 export type UnsortedResolutionOperationDefinition = {
   readonly id: OperationId;
@@ -198,14 +189,12 @@ function keyed<T extends { readonly id: string }>(
 }
 
 export const unsortedResolutionOperationDefinitions = keyed(definitions);
-export const unsortedOperationDefinitions = unsortedResolutionOperationDefinitions;
 
 export const unsortedResolutionArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const unsortedArgumentSchemas = unsortedResolutionArgumentSchemas;
 
 export const unsortedResolutionResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -215,7 +204,6 @@ export const unsortedResolutionResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, UnsortedResolutionResponseValidator>>;
-export const unsortedResponseValidators = unsortedResolutionResponseValidators;
 
 export function unsortedResolutionOperationDefinition(
   operationId: unknown,
@@ -228,7 +216,6 @@ export function unsortedResolutionOperationDefinition(
   }
   return definition;
 }
-export const unsortedOperationDefinition = unsortedResolutionOperationDefinition;
 
 function definitionWithOverlay(
   definition: UnsortedResolutionOperationDefinition,
@@ -329,7 +316,6 @@ export function composeUnsortedResolutionRegistry(
   }
   return { ...registry, operations };
 }
-export const composeUnsortedRegistry = composeUnsortedResolutionRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -418,7 +404,6 @@ export function compileUnsortedResolutionRequest(
     signal,
   };
 }
-export const compileUnsortedRequest = compileUnsortedResolutionRequest;
 
 function jsonMediaType(mediaType: string | null | undefined): boolean {
   if (mediaType === null || mediaType === undefined) return false;
@@ -553,7 +538,6 @@ export function parseUnsortedResolutionResponse(
   }
   return successResult(definition.id, parsed.data);
 }
-export const parseUnsortedResponse = parseUnsortedResolutionResponse;
 
 export function extractUnsortedResolutionMutationFieldPaths(
   argumentsValue: unknown,
@@ -572,7 +556,7 @@ export const unsortedResolutionMutationFieldExtractors: Readonly<
   [unsortedLinkId]: extractUnsortedResolutionMutationFieldPaths,
   [unsortedDeclineId]: extractUnsortedResolutionMutationFieldPaths,
 });
-export const unsortedMutationFieldExtractors = unsortedResolutionMutationFieldExtractors;
+
 export const mutationFieldExtractors: MutationFieldExtractors =
   unsortedResolutionMutationFieldExtractors;
 
@@ -635,7 +619,6 @@ export function createUnsortedResolutionWorkflowHandlers(
   }
   return Object.freeze(handlers);
 }
-export const createUnsortedWorkflowHandlers = createUnsortedResolutionWorkflowHandlers;
 
 export type UnsortedResolutionComposition = {
   readonly registry: Registry;
@@ -660,11 +643,6 @@ export function composeUnsortedResolution(
     mutationFieldExtractors: unsortedResolutionMutationFieldExtractors,
   });
 }
-
-export const composeUnsorted = composeUnsortedResolution;
-export const composeUnsortedResolutionOperations = composeUnsortedResolution;
-export const composeUnsortedOperations = composeUnsortedResolution;
-export const composeUnsortedResolutionRegistryOperations = composeUnsortedResolutionRegistry;
 
 export const unsortedResolutionSchemas = Object.freeze({
   acceptBody: unsortedAcceptRequestBodySchema,

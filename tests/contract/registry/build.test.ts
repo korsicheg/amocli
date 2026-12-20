@@ -32,7 +32,7 @@ describe('registry generation contract', () => {
       inventory,
       sources: [{ id: 'fixture', document: schemaSource() }],
     });
-    expect(Object.keys(registry.operations)).toHaveLength(167);
+    expect(Object.keys(registry.operations)).toHaveLength(166);
     expect(registry.families).toHaveLength(33);
     const account = lookupOperation(registry, accountId);
     expect(account?.metadata.path).toBe('/api/v4/account');
@@ -203,7 +203,7 @@ describe('registry generation contract', () => {
     const covered = Object.values(generatedRegistry.operations).filter(
       (operation) => operation.schemaSourceIds.length > 0,
     );
-    expect(covered).toHaveLength(140);
+    expect(covered).toHaveLength(139);
     expect(generatedRegistry.sourceIds).toEqual(['hexlet-amocrm-openapi']);
     expect(generatedRegistry.sourceProvenance).toEqual([
       {
@@ -223,7 +223,7 @@ describe('registry generation contract', () => {
   });
 
   it('ships a generated inventory-backed registry with deterministic counts', () => {
-    expect(Object.keys(generatedRegistry.operations)).toHaveLength(167);
+    expect(Object.keys(generatedRegistry.operations)).toHaveLength(166);
     expect(generatedRegistry.families).toHaveLength(33);
     expect(generatedRegistry.schemaDialect).toBe('https://json-schema.org/draft/2020-12/schema');
   });

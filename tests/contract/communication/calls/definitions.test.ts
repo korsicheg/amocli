@@ -6,7 +6,7 @@ import { generatedRegistry } from '../../../../src/registry/generated/registry.j
 import { validateOperationInput } from '../../../../src/registry/build.js';
 import { normalizeOverlay } from '../../../../src/registry/overlay.js';
 import {
-  Calls_create,
+  callsCreateId,
   CALLS_MAX_BATCH_SIZE,
   callsCreateBodySchema,
   callsCreateItemSchema,
@@ -65,10 +65,10 @@ const responseValue = {
 
 describe('calls definitions', () => {
   it('owns only Calls_create and consumes the pinned local overlay', () => {
-    expect(Object.keys(callsOperationDefinitions)).toEqual([Calls_create]);
+    expect(Object.keys(callsOperationDefinitions)).toEqual([callsCreateId]);
     expect(normalizeCallsOverlay()).toEqual(normalizeOverlay(overlay, 't20d-calls'));
     expect(callsOverlayProjection).toEqual(overlay);
-    expect(composition.registry.operations[Calls_create]?.metadata).toMatchObject({
+    expect(composition.registry.operations[callsCreateId]?.metadata).toMatchObject({
       family: 'calls',
       availability: 'documented',
       implementation: 'custom-workflow',
@@ -86,43 +86,43 @@ describe('calls definitions', () => {
 
   it('accepts exactly the evidenced fields with bounded batches and values', () => {
     expect(
-      validateOperationInput(composition.registry, Calls_create, { body: [call] }).success,
+      validateOperationInput(composition.registry, callsCreateId, { body: [call] }).success,
     ).toBe(true);
     expect(
-      validateOperationInput(composition.registry, Calls_create, {
+      validateOperationInput(composition.registry, callsCreateId, {
         body: [{ direction: 'outbound', duration: 0, source: 'dialer', phone: '+1' }],
       }).success,
     ).toBe(true);
     expect(
-      validateOperationInput(composition.registry, Calls_create, {
+      validateOperationInput(composition.registry, callsCreateId, {
         body: [{ ...call, unexpected: true }],
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composition.registry, Calls_create, {
+      validateOperationInput(composition.registry, callsCreateId, {
         body: [{ ...call, duration: CALLS_MAX_BATCH_SIZE }],
       }).success,
     ).toBe(true);
     expect(
-      validateOperationInput(composition.registry, Calls_create, {
+      validateOperationInput(composition.registry, callsCreateId, {
         body: Array.from({ length: CALLS_MAX_BATCH_SIZE + 1 }, () => call),
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composition.registry, Calls_create, {
+      validateOperationInput(composition.registry, callsCreateId, {
         body: [{ ...call, created_at: -1 }],
       }).success,
     ).toBe(false);
     expect(
-      validateOperationInput(composition.registry, Calls_create, {
+      validateOperationInput(composition.registry, callsCreateId, {
         body: [{ ...call, call_status: 2_147_483_648 }],
       }).success,
     ).toBe(false);
     expect(callsCreateBodySchema).toMatchObject({ type: 'array', minItems: 1, maxItems: 50 });
     expect(callsCreateItemSchema).toMatchObject({ type: 'object', maxProperties: 15 });
-    expect(callsResponseValidators[Calls_create]?.(responseValue).success).toBe(true);
+    expect(callsResponseValidators[callsCreateId]?.(responseValue).success).toBe(true);
     expect(
-      callsResponseValidators[Calls_create]?.({ _embedded: { calls: [{ account_id: 0 }] } })
+      callsResponseValidators[callsCreateId]?.({ _embedded: { calls: [{ account_id: 0 }] } })
         .success,
     ).toBe(false);
   });
@@ -153,7 +153,7 @@ describe('calls definitions', () => {
       mutationFieldExtractors: runtimeComposition.mutationFieldExtractors,
     });
     const result = await executor.execute({
-      operationId: Calls_create,
+      operationId: callsCreateId,
       confirmationProvided: true,
       arguments: { body: [call] },
     });

@@ -15,7 +15,7 @@ import {
   entityNotesCreateId,
   entityNotesGetByIdId,
   entityNotesListId,
-  entityNotesMutationFieldExtractors,
+  noteByEntityTypeMutationFieldExtractors,
   entityNotesOperationDefinitions,
   entityNotesOperationIds,
   entityNotesResponseValidators,
@@ -333,7 +333,7 @@ describe('entity-type note definitions', () => {
     const operation = composed.operations[entityNotesCreateId];
     expect(operation).toBeDefined();
     expect(
-      entityNotesMutationFieldExtractors[entityNotesCreateId]?.(
+      noteByEntityTypeMutationFieldExtractors[entityNotesCreateId]?.(
         {
           body: [
             {
@@ -354,7 +354,7 @@ describe('entity-type note definitions', () => {
       '/body/responsible_user_id',
     ]);
     expect(
-      entityNotesMutationFieldExtractors[entityNotesCreateId]?.(
+      noteByEntityTypeMutationFieldExtractors[entityNotesCreateId]?.(
         {
           body: [
             { entity_id: 9001, note_type: 'common', params: { text: 'hello', ignored: true } },
@@ -407,7 +407,7 @@ describe('entity-type note definitions', () => {
       parseEntityNotesResponse(
         entityNotesCreateId,
         response({ _embedded: { notes: [{ id: 201, entity_id: 9001, request_id: 'one' }] } }),
-        ['one'],
+        { count: 1, items: [{ mode: 'explicit', requestId: 'one' }] },
       ),
     ).toMatchObject({ outcome: 'success' });
     expect(

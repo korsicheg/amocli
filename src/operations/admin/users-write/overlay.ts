@@ -3,10 +3,7 @@ import type { JsonSchema } from '../../../registry/types.js';
 
 export const USERS_CREATE_PATH = '/api/v4/users';
 export const USERS_CREATE_BATCH_MAX = 10;
-export const USERS_BATCH_MAX = USERS_CREATE_BATCH_MAX;
-export const DEFAULT_USERS_BATCH_MAX = USERS_CREATE_BATCH_MAX;
-export const PROJECT_USERS_BATCH_MAX = USERS_CREATE_BATCH_MAX;
-export const USERS_CREATE_MAX_BATCH_SIZE = USERS_CREATE_BATCH_MAX;
+
 export const USERS_CREATE_NAME_MAX_LENGTH = 50;
 export const USERS_CREATE_PASSWORD_MIN_LENGTH = 6;
 export const USERS_CREATE_MAX_REQUEST_ID_LENGTH = 128;
@@ -18,13 +15,10 @@ export const USERS_CREATE_NAME_PATTERN = '^(?! *$)(?!.*(?:https?://|www\\.))[\\p
 export const USERS_CREATE_PASSWORD_PATTERN = '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])[\\s\\S]+$';
 
 export const USERS_CREATE_LANG_VALUES = Object.freeze(['en', 'ru', 'es'] as const);
-export const USERS_CREATE_LANGUAGES = USERS_CREATE_LANG_VALUES;
 
 export const USERS_CREATE_RIGHTS_ACTION_VALUES = Object.freeze(['A', 'G', 'M', 'D'] as const);
 export const USERS_CREATE_RIGHTS_ADD_VALUES = Object.freeze(['A', 'D'] as const);
 export const USERS_CREATE_RIGHTS_STATUS_VALUES = Object.freeze(['A', 'D'] as const);
-export const USERS_CREATE_RIGHT_ACTION_VALUES = USERS_CREATE_RIGHTS_ACTION_VALUES;
-export const USERS_CREATE_RIGHTS_PERMISSIONS = USERS_CREATE_RIGHTS_ACTION_VALUES;
 
 export const USERS_CREATE_ENTITY_RIGHT_ACTIONS = Object.freeze([
   'view',
@@ -242,7 +236,6 @@ export const usersCreateBodySchema: JsonSchema = {
   maxItems: USERS_CREATE_BATCH_MAX,
   items: usersCreateItemSchema,
 };
-export const usersCreateRequestBodySchema = usersCreateBodySchema;
 
 export const usersCreateId = canonicalOperationId({
   product: 'amocrm',
@@ -251,16 +244,9 @@ export const usersCreateId = canonicalOperationId({
   path: USERS_CREATE_PATH,
 });
 
-export const userCreateId = usersCreateId;
-export const usersCreateOperationId = usersCreateId;
-export const Users_create = usersCreateId;
-
 export const usersWriteOperationIds = Object.freeze({
   Users_create: usersCreateId,
 });
-export const usersCreateOperationIds = usersWriteOperationIds;
-export const usersOperationIds = usersWriteOperationIds;
-export const userOperationIds = usersWriteOperationIds;
 
 export type UsersCreateOverlayOperation = {
   readonly id: OperationId;
@@ -276,9 +262,6 @@ export const usersCreateOverlayOperations: Readonly<Record<string, UsersCreateOv
       requestBodySchema: usersCreateBodySchema,
     },
   });
-
-export const usersWriteOverlayOperations = usersCreateOverlayOperations;
-export const userOverlayOperations = usersCreateOverlayOperations;
 
 export const usersCreateOverlayProjection = {
   schema_version: 1,
@@ -346,14 +329,8 @@ export const usersCreateOverlayProjection = {
   },
 } as const;
 
-export const usersWriteOverlayProjection = usersCreateOverlayProjection;
-export const userCreateOverlayProjection = usersCreateOverlayProjection;
-export const userOverlayProjection = usersCreateOverlayProjection;
-export const usersOverlayProjection = usersCreateOverlayProjection;
 export const usersCreateOverlay = Object.freeze({
   schemaVersion: 1 as const,
   source: 'specs/overlays/admin/users-write/operations.json',
   operations: usersCreateOverlayOperations,
 });
-export const usersWriteOverlay = usersCreateOverlay;
-export const userOverlay = usersCreateOverlay;

@@ -56,7 +56,6 @@ import {
   customFieldsDeleteByIdId,
   customFieldsGetByIdId,
   customFieldsListId,
-  customFieldsOperationIds,
   customFieldsOverlayOperations,
   customFieldsOverlayProjection,
   customFieldsUpdateByIdId,
@@ -70,12 +69,6 @@ export {
   CUSTOM_FIELDS_MAX_REQUEST_ID_LENGTH,
   CUSTOM_FIELDS_MAX_STRING_LENGTH,
   CUSTOM_FIELDS_PATH,
-  CustomFields_create,
-  CustomFields_deleteById,
-  CustomFields_getById,
-  CustomFields_list,
-  CustomFields_update,
-  CustomFields_updateById,
   customFieldCreateBodySchema,
   customFieldCreateItemSchema,
   customFieldEntityTypeSchema,
@@ -96,23 +89,6 @@ export {
   customFieldsUpdateId,
 } from './overlay.js';
 
-export const CustomFields_listOperationId = customFieldsListId;
-export const CustomFields_getByIdOperationId = customFieldsGetByIdId;
-export const CustomFields_updateOperationId = customFieldsUpdateId;
-export const CustomFields_updateByIdOperationId = customFieldsUpdateByIdId;
-export const CustomFields_createOperationId = customFieldsCreateId;
-export const CustomFields_deleteByIdOperationId = customFieldsDeleteByIdId;
-export const customFieldsListOperationId = customFieldsListId;
-export const customFieldsGetByIdOperationId = customFieldsGetByIdId;
-export const customFieldsUpdateOperationId = customFieldsUpdateId;
-export const customFieldsUpdateByIdOperationId = customFieldsUpdateByIdId;
-export const customFieldsCreateOperationId = customFieldsCreateId;
-export const customFieldsDeleteByIdOperationId = customFieldsDeleteByIdId;
-
-export const CUSTOM_FIELDS_BATCH_DEFAULT = CUSTOM_FIELDS_BATCH_MAX;
-export const DEFAULT_CUSTOM_FIELDS_BATCH_MAX = CUSTOM_FIELDS_BATCH_MAX;
-export const PROJECT_CUSTOM_FIELDS_BATCH_MAX = CUSTOM_FIELDS_BATCH_MAX;
-
 const MAX_SAFE_ID = Number.MAX_SAFE_INTEGER;
 const MAX_INT32 = 2_147_483_647;
 const HAL_JSON_MEDIA_TYPE = 'application/hal+json';
@@ -130,12 +106,9 @@ export type CustomFieldOperationDefinition = {
   };
   readonly response: RegistryResponseProjection;
 };
-export type CustomFieldsOperationDefinition = CustomFieldOperationDefinition;
 export type CustomFieldResponseValidator = (value: unknown) => ValidationResult;
 export type CustomFieldsWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
-export type CustomFieldWorkflowHandlers = CustomFieldsWorkflowHandlers;
 export type CustomFieldsHandlerOptions = { readonly maxBatchSize?: number };
-export type CustomFieldHandlerOptions = CustomFieldsHandlerOptions;
 
 export type CustomFieldRequestIdCorrelation = {
   readonly requestId: string;
@@ -464,20 +437,16 @@ export function normalizeCustomFieldsOverlay(
   return normalized;
 }
 
-export const normalizeCustomFieldOverlay = normalizeCustomFieldsOverlay;
-
 const defaultOverlay = normalizeCustomFieldsOverlay();
 const definitions = definitionsForOverlay(defaultOverlay);
 
 export const customFieldOperationDefinitions = keyed(definitions);
-export const customFieldsOperationDefinitions = customFieldOperationDefinitions;
 
 export const customFieldArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const customFieldsArgumentSchemas = customFieldArgumentSchemas;
 
 export const customFieldResponseValidators = Object.freeze(
   Object.fromEntries(
@@ -487,7 +456,6 @@ export const customFieldResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, CustomFieldResponseValidator>>;
-export const customFieldsResponseValidators = customFieldResponseValidators;
 
 export function customFieldOperationDefinition(
   operationId: unknown,
@@ -500,8 +468,6 @@ export function customFieldOperationDefinition(
   }
   return definition;
 }
-
-export const customFieldsOperationDefinition = customFieldOperationDefinition;
 
 function definitionPath(definition: CustomFieldOperationDefinition): string {
   return operationIdentityFromId(definition.id).path;
@@ -552,8 +518,6 @@ export function composeCustomFieldOperation(
   };
 }
 
-export const composeCustomFieldsOperation = composeCustomFieldOperation;
-
 export function composeCustomFieldsRegistry(
   registry: Registry,
   overlayInput: unknown = customFieldsOverlayProjection,
@@ -569,8 +533,6 @@ export function composeCustomFieldsRegistry(
   }
   return { ...registry, operations };
 }
-
-export const composeCustomFieldRegistry = composeCustomFieldsRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -1028,8 +990,6 @@ export function parseCustomFieldsResponse(
   return successResult(definition.id, parsed.data);
 }
 
-export const parseCustomFieldResponse = parseCustomFieldsResponse;
-
 function effectiveDefinition(
   definition: CustomFieldOperationDefinition,
   composedOperation: RegistryOperation | undefined,
@@ -1135,8 +1095,6 @@ export function createCustomFieldsWorkflowHandlers(
   return Object.freeze(handlers);
 }
 
-export const createCustomFieldWorkflowHandlers = createCustomFieldsWorkflowHandlers;
-
 export const CUSTOM_FIELDS_DELETE_ACTION_FIELD_PATH = '/action';
 
 function extractCustomFieldsMutationFieldPaths(
@@ -1156,7 +1114,6 @@ export const customFieldsMutationFieldExtractors: Readonly<Record<string, Mutati
     [customFieldsCreateId]: extractCustomFieldsMutationFieldPaths,
     [customFieldsDeleteByIdId]: extractCustomFieldsMutationFieldPaths,
   });
-export const customFieldMutationFieldExtractors = customFieldsMutationFieldExtractors;
 export const mutationFieldExtractors: MutationFieldExtractors = customFieldsMutationFieldExtractors;
 
 export type CustomFieldsComposition = {
@@ -1164,7 +1121,6 @@ export type CustomFieldsComposition = {
   readonly customWorkflowHandlers: CustomFieldsWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type CustomFieldComposition = CustomFieldsComposition;
 
 export function composeCustomFields(
   registry: Registry,
@@ -1184,7 +1140,4 @@ export function composeCustomFields(
   });
 }
 
-export const composeCustomField = composeCustomFields;
-export const composeCustomFieldOperations = composeCustomFields;
 export const customFieldsNormalizedOverlay = defaultOverlay;
-export const customFieldOperationIds = customFieldsOperationIds;

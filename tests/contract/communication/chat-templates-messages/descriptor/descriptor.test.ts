@@ -7,7 +7,6 @@ import type { ExecutorTransport } from '../../../../../src/executor/types.js';
 import {
   chatTemplatesMessagesArgumentSchemas,
   chatTemplatesMessagesDescriptor,
-  chatTemplatesMessagesDescriptorIds,
   chatTemplatesMessagesDescriptors,
   chatTemplatesMessagesFamilyId,
   chatTemplatesMessagesMutationFieldExtractors,
@@ -51,7 +50,7 @@ describe('chat templates and messages descriptor', () => {
     expect(chatTemplatesMessagesResponseValidators).toEqual({});
     expect(chatTemplatesMessagesMutationFieldExtractors).toEqual({});
     expect(chatTemplatesMessagesNonCallableIds).toEqual([chatTemplatesMessagesFamilyId]);
-    expect(chatTemplatesMessagesDescriptorIds).toEqual([chatTemplatesMessagesFamilyId]);
+    expect(chatTemplatesMessagesNonCallableIds).toEqual([chatTemplatesMessagesFamilyId]);
     expect(chatTemplatesMessagesDescriptors).toEqual([
       {
         id: chatTemplatesMessagesFamilyId,

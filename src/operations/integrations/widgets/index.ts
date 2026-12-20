@@ -61,11 +61,9 @@ import {
 } from './overlay.js';
 
 export {
-  WIDGETS_COLLECTION_MAX,
   WIDGETS_MAX_ARRAY_ITEMS,
   WIDGETS_MAX_CODE_LENGTH,
   WIDGETS_MAX_DEPTH,
-  WIDGETS_MAX_RESPONSE_ITEMS,
   WIDGETS_PATH,
   WIDGETS_MAX_LINK_PROPERTIES,
   WIDGETS_MAX_LIST_LIMIT,
@@ -74,26 +72,14 @@ export {
   WIDGETS_MAX_PROPERTY_NAME_LENGTH,
   WIDGETS_MAX_SETTINGS_TEMPLATE_ITEMS,
   WIDGETS_MAX_TEXT_LENGTH,
-  Widgets_getByCode,
-  Widgets_install,
-  Widgets_list,
-  Widgets_uninstall,
-  widgetGetByCodeId,
-  widgetInstallId,
-  widgetListId,
   widgetOperationIds,
   widgetOverlay,
-  widgetOverlayOperations,
-  widgetOverlayProjection,
-  widgetUninstallId,
   widgetsCodeSchema,
   widgetsGetByCodeId,
   widgetsInstallBodySchema,
-  widgetsInstallRequestBodySchema,
   widgetsInstallId,
   widgetsListId,
   widgetsLimitSchema,
-  widgetsOperationIds,
   widgetsOverlayOperations,
   widgetsOverlayProjection,
   widgetsPageSchema,
@@ -185,7 +171,6 @@ export const widgetsResponseSchema: JsonSchema = {
   additionalProperties: true,
   maxProperties: WIDGETS_MAX_OBJECT_PROPERTIES,
 };
-export const widgetResponseSchema = widgetsResponseSchema;
 
 const widgetsEmbeddedSchema: JsonSchema = {
   type: 'object',
@@ -213,7 +198,6 @@ export const widgetsListResponseSchema: JsonSchema = {
   additionalProperties: true,
   maxProperties: WIDGETS_MAX_OBJECT_PROPERTIES,
 };
-export const widgetListResponseSchema = widgetsListResponseSchema;
 
 export const widgetsEmptyResponseSchema: JsonSchema = {
   type: 'object',
@@ -225,7 +209,6 @@ export const widgetsEmptyResponseSchema: JsonSchema = {
   additionalProperties: true,
   maxProperties: WIDGETS_MAX_OBJECT_PROPERTIES,
 };
-export const widgetEmptyResponseSchema = widgetsEmptyResponseSchema;
 
 const widgetsEntityResponse: RegistryResponseProjection = {
   mediaType: JSON_MEDIA_TYPE,
@@ -253,13 +236,10 @@ export type WidgetOperationDefinition = {
   readonly response: RegistryResponseProjection;
   readonly risk: RiskClassification;
 };
-export type WidgetsOperationDefinition = WidgetOperationDefinition;
 export type WidgetResponseValidator = (value: unknown) => ValidationResult;
-export type WidgetsResponseValidator = WidgetResponseValidator;
 export type WidgetWorkflowHandlers = Readonly<Record<string, CustomWorkflowHandler>>;
 export type WidgetsWorkflowHandlers = WidgetWorkflowHandlers;
 export type WidgetHandlerOptions = Record<never, never>;
-export type WidgetsHandlerOptions = WidgetHandlerOptions;
 
 function objectSchema(
   properties: Readonly<Record<string, JsonSchema>>,
@@ -426,27 +406,22 @@ export function normalizeWidgetsOverlay(
   definitionsForOverlay(normalized);
   return normalized;
 }
-export const normalizeWidgetOverlay = normalizeWidgetsOverlay;
 
 const defaultOverlay = normalizeWidgetsOverlay();
 const definitions = definitionsForOverlay(defaultOverlay);
 
 export const widgetOperationDefinitions = keyed(definitions);
-export const widgetsOperationDefinitions = widgetOperationDefinitions;
 export const widgetsReadOperationDefinitions = keyed(
   definitions.filter((definition) => operationIdentityFromId(definition.id).method === 'GET'),
 );
 export const widgetsMutationOperationDefinitions = keyed(
   definitions.filter((definition) => operationIdentityFromId(definition.id).method !== 'GET'),
 );
-export const widgetReadOperationDefinitions = widgetsReadOperationDefinitions;
-export const widgetMutationOperationDefinitions = widgetsMutationOperationDefinitions;
 export const widgetArgumentSchemas = Object.freeze(
   Object.fromEntries(
     definitions.map((definition) => [definition.id, definition.request.inputSchema]),
   ),
 ) as Readonly<Record<string, JsonSchema>>;
-export const widgetsArgumentSchemas = widgetArgumentSchemas;
 function validateBoundedWidgetResponse(value: unknown, schema: JsonSchema): ValidationResult {
   const validation = validateJsonValue(value, schema);
   if (!validation.success) return validation;
@@ -469,7 +444,6 @@ export const widgetResponseValidators = Object.freeze(
     ]),
   ),
 ) as Readonly<Record<string, WidgetResponseValidator>>;
-export const widgetsResponseValidators = widgetResponseValidators;
 
 export function widgetOperationDefinition(operationId: unknown): WidgetOperationDefinition {
   const parsed = OperationIdSchema.safeParse(operationId);
@@ -479,7 +453,6 @@ export function widgetOperationDefinition(operationId: unknown): WidgetOperation
     throw new TypeError(`widget operation is not defined: ${parsed.data}`);
   return definition;
 }
-export const widgetsOperationDefinition = widgetOperationDefinition;
 
 function definitionPath(definition: WidgetOperationDefinition): string {
   return operationIdentityFromId(definition.id).path;
@@ -534,7 +507,6 @@ export function composeWidgetOperation(
     response: definition.response,
   };
 }
-export const composeWidgetsOperation = composeWidgetOperation;
 
 export function composeWidgetsRegistry(
   registry: Registry,
@@ -549,7 +521,6 @@ export function composeWidgetsRegistry(
   }
   return { ...registry, operations };
 }
-export const composeWidgetRegistry = composeWidgetsRegistry;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -666,8 +637,6 @@ const readRetryPolicy: RetryPolicy = Object.freeze(
   }),
 );
 export const widgetsReadRetryPolicy = readRetryPolicy;
-export const widgetReadRetryPolicy = readRetryPolicy;
-export const widgetsRetryPolicy = readRetryPolicy;
 
 export function compileWidgetsRequest(
   operationId: unknown,
@@ -715,7 +684,6 @@ export function compileWidgetsRequest(
   };
   return request;
 }
-export const compileWidgetRequest = compileWidgetsRequest;
 
 function jsonMediaType(mediaType: string | null | undefined): boolean {
   if (mediaType === null || mediaType === undefined) return false;
@@ -862,7 +830,6 @@ export function parseWidgetsResponse(
   }
   return successResult(definition.id, parsed.data);
 }
-export const parseWidgetResponse = parseWidgetsResponse;
 
 function readTransportFailure(error: unknown): NormalizedError {
   const rawStatus =
@@ -900,7 +867,7 @@ export const widgetsMutationFieldExtractors: Readonly<Record<string, MutationFie
     [widgetsInstallId]: collectBodyMutatedFieldPaths,
     [widgetsUninstallId]: () => ['/action'],
   });
-export const widgetMutationFieldExtractors = widgetsMutationFieldExtractors;
+
 export const mutationFieldExtractors: MutationFieldExtractors = widgetsMutationFieldExtractors;
 
 export function createWidgetsWorkflowHandlers(
@@ -965,14 +932,12 @@ export function createWidgetsWorkflowHandlers(
   }
   return Object.freeze(handlers);
 }
-export const createWidgetWorkflowHandlers = createWidgetsWorkflowHandlers;
 
 export type WidgetsComposition = {
   readonly registry: Registry;
   readonly customWorkflowHandlers: WidgetsWorkflowHandlers;
   readonly mutationFieldExtractors: MutationFieldExtractors;
 };
-export type WidgetComposition = WidgetsComposition;
 
 export function composeWidgets(
   registry: Registry,
@@ -987,5 +952,3 @@ export function composeWidgets(
     mutationFieldExtractors: widgetsMutationFieldExtractors,
   });
 }
-export const composeWidget = composeWidgets;
-export const composeWidgetsOperations = composeWidgets;
