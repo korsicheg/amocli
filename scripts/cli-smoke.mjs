@@ -10,7 +10,7 @@ if (!help.stdout.includes('Usage: amocli')) {
 }
 
 const version = await execFileAsync(process.execPath, ['dist/cli/main.js', '--version']);
-if (version.stdout.trim() !== 'amocli 0.3.2') {
+if (version.stdout.trim() !== 'amocli 0.3.3') {
   throw new Error('CLI version smoke check failed');
 }
 

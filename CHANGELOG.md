@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.3
+
+- User lists and individual user lookups now accept `rights.group_id: 0`. Previously, one user with this value could cause the entire response to fail validation.
+
 ## 0.3.2
 
 - `amocli pipelines list` now preserves nested stage objects in JSON. For large responses, the CLI marks shortened records with `__truncated` to stay within the 64 KiB output limit.
