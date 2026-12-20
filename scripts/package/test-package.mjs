@@ -82,7 +82,7 @@ try {
     run('npm', ['pack', '--json', '--ignore-scripts', '--pack-destination', temp]),
   );
   if (packed.length !== 1) throw new Error('npm pack did not return one artifact');
-  if (packed[0].name !== '@mxl/amocli' || packed[0].filename !== 'mxl-amocli-0.3.3.tgz') {
+  if (packed[0].name !== '@mxl/amocli' || packed[0].filename !== 'mxl-amocli-0.4.0.tgz') {
     throw new Error('npm pack returned an unexpected package name or tarball filename');
   }
   const artifact = join(temp, packed[0].filename);

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Remove legacy `ops`, `operations`, `schema` and `call` commands, global `--status` and `--human`, duplicate API aliases, Salesbot v2 and `AMOCRM_ACCESS_TOKEN`. Use resource commands, JSON help and `AMOCRM_TOKEN` or `AMOCRM_TOKEN_FILE`. CRM and MCP HTTP token files require exact `0600` permissions and a maximum size of 8 KiB.
+- Add `amocli doctor` for offline configuration checks and `amocli doctor --live` for a read-only account ID check. Default CLI live commands report actionable configuration errors before dispatch.
+- Validate writes with `--dry-run` alone; it does not require `--confirm`, read credentials or dispatch. Real writes still require explicit confirmation.
+- Add a quick start, [authentication guide](https://github.com/mxl/amocli/blob/main/docs/authentication.md), [CLI examples](https://github.com/mxl/amocli/blob/main/docs/cli/examples.md), [MCP client setup](https://github.com/mxl/amocli/blob/main/docs/mcp/README.md), [troubleshooting](https://github.com/mxl/amocli/blob/main/docs/troubleshooting.md) and a generated [command reference](https://github.com/mxl/amocli/blob/main/docs/reference/commands.md).
+
 ## 0.3.3
 
 - User lists and individual user lookups now accept `rights.group_id: 0`. Previously, one user with this value could cause the entire response to fail validation.
