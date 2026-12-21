@@ -4,6 +4,20 @@ Use the amoCRM API from a terminal or an MCP client. `amocli` is an independent,
 
 ## Quick start
 
+### AI agents (recommended)
+
+Install the skill for your AI agent:
+
+```sh
+npx skills add mxl/amocli
+```
+
+Then ask your agent, for example: “Help me configure amocli for my amoCRM account. Do not read or change any records yet.” If the CLI is needed and missing, the agent checks the prerequisites and asks permission before installing it. It can guide you through account configuration without putting credentials in chat.
+
+See the [agent skill guide](https://github.com/mxl/amocli/blob/main/docs/agents/skill.md) for installation options and examples.
+
+### Command line
+
 1. Install Node.js 24.21 or newer in the 24.x line, or Node.js 26.x, then install the package:
 
    ```sh
