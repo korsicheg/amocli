@@ -10,7 +10,7 @@ import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 
 const execFileAsync = promisify(execFile);
 const sandboxRoot = await realpath(resolve(process.cwd()));
-const expectedVersion = '0.5.0';
+const expectedVersion = '0.6.0';
 const expectedRegistryRows = 166;
 const expectedIntegratedOperationCount = 162;
 const expectedDispatchableOperationCount = 160;
@@ -225,7 +225,7 @@ async function inspectPackage() {
   assert.equal(exportedHelp.exitCode, 0);
   assert.deepEqual(parseJson(exportedHelp.stdout, 'exported resource help'), resourceHelp);
   assert.equal((await runBinary(binTargets.amocli, ['--help'])).includes('Usage: amocli'), true);
-  assert.equal((await runBinary(binTargets.amocli, ['--version'])).trim(), 'amocli 0.5.0');
+  assert.equal((await runBinary(binTargets.amocli, ['--version'])).trim(), 'amocli 0.6.0');
 
   return {
     packageRoot: 'isolated/node_modules/@mxl/amocli',

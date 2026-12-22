@@ -14,7 +14,7 @@ describe('CLI offline contract', () => {
     expect(leads.exitCode).toBe(0);
     expect(leads.stdout).toContain('get');
     expect(leads.stdout).toContain('list');
-    expect(runCli(['--version'])).toEqual({ exitCode: 0, stdout: 'amocli 0.5.0\n' });
+    expect(runCli(['--version'])).toEqual({ exitCode: 0, stdout: 'amocli 0.6.0\n' });
   });
 
   it('rejects removed commands and global options even with explicit help', () => {

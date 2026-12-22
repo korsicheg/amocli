@@ -22,7 +22,7 @@ assert.deepEqual(resourceHelp.path, ['leads', 'get']);
 assert.ok(Array.isArray(resourceHelp.options));
 
 const version = await execFileAsync(process.execPath, ['dist/cli/main.js', '--version']);
-if (version.stdout.trim() !== 'amocli 0.5.0') {
+if (version.stdout.trim() !== 'amocli 0.6.0') {
   throw new Error('CLI version smoke check failed');
 }
 

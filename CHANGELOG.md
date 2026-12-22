@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0
+
+- Set the request rate for `amocli` and `amocli-mcp` with `AMOCRM_MAX_REQUESTS_PER_SECOND`, including CRM and Files requests. Values must be above 0 and below 7; the default stays at 6. Invalid values stop the command before dispatch, and `amocli doctor` reports the variable name.
+
 ## 0.5.0
 
 - The bundled amocli skill now guides agents through checking prerequisites, installing `@mxl/amocli` globally with permission, verifying the installation, configuring an account securely and updating the CLI when needed. It resumes the original task after setup.
