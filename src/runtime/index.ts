@@ -26,6 +26,8 @@ import { createFilesServiceClientFromAccount } from '../files/client/index.js';
 import { generatedRegistry } from '../registry/index.js';
 import type { Registry } from '../registry/types.js';
 import {
+  ConservativeRateLimiter,
+  RateLimiterConfigurationError,
   createSafeHttpTransport,
   type AccountLockLike,
   type FetchImplementation,
@@ -35,6 +37,8 @@ import {
 export const STATE_DIR_ENV = 'AMOCRM_STATE_DIR';
 
 export const FILES_ALLOWED_LOCAL_ROOT_ENV = 'AMOCRM_FILES_ALLOWED_LOCAL_ROOT';
+
+export const MAX_REQUESTS_PER_SECOND_ENV = 'AMOCRM_MAX_REQUESTS_PER_SECOND';
 
 export const DEFAULT_STATE_DIRECTORY = join(homedir(), '.local', 'state', 'amocli');
 
@@ -173,6 +177,7 @@ export async function checkAccountConfiguration(
     const setup = accountSetupFromEnvironment(environment);
     stateDirectoryFromEnvironment(environment, undefined);
     allowedLocalRootFromEnvironment(environment, undefined);
+    rateLimiterFromEnvironment(environment, undefined);
     if (mode === 'binding') return { ok: true };
     const credential = await setup.credentialProvider.getCredential({ audience: 'crm-service' });
     if (credential === null) return { ok: false, message: 'amoCRM credential is missing' };
@@ -209,6 +214,25 @@ function allowedLocalRootFromEnvironment(
     throw new RuntimeConfigurationError('Files allowed local root must be an absolute path');
   }
   return value;
+}
+
+function rateLimiterFromEnvironment(
+  environment: RuntimeEnvironment,
+  now: (() => number) | undefined,
+): ConservativeRateLimiter {
+  const value = environment[MAX_REQUESTS_PER_SECOND_ENV];
+  try {
+    return new ConservativeRateLimiter({
+      ...(value === undefined ? {} : { maxRequestsPerSecond: Number(value) }),
+      ...(now === undefined ? {} : { now }),
+    });
+  } catch (error) {
+    if (error instanceof RateLimiterConfigurationError)
+      throw new RuntimeConfigurationError(
+        `${MAX_REQUESTS_PER_SECOND_ENV} must be a number above 0 and below 7`,
+      );
+    throw error;
+  }
 }
 
 function throwIfAborted(signal: AbortSignal | undefined): void {
@@ -250,12 +274,14 @@ export async function createRuntime(options: RuntimeOptions = {}): Promise<Runti
     if (accountLock !== undefined)
       assertAccountLockBinding(account.identity.accountId, accountLock);
 
+    const rateLimiter = rateLimiterFromEnvironment(environment, options.now);
     const audit = options.audit ?? createMemoryAuditSink({ maxEvents: 2_048 });
     const transport = createSafeHttpTransport({
       account,
       credentials: accountSetup.credentialProvider,
       ...(options.fetch === undefined ? {} : { fetch: options.fetch }),
       lockDirectory,
+      rateLimiter,
       ...(accountLock === undefined ? {} : { accountLock }),
       ...(options.now === undefined ? {} : { now: options.now }),
     });
@@ -271,6 +297,7 @@ export async function createRuntime(options: RuntimeOptions = {}): Promise<Runti
       filesClientPromise ??= createFilesServiceClientFromAccount({
         account,
         accountTransport: transport,
+        rateLimiter,
         ...(accountLock === undefined ? {} : { accountLock }),
         lockDirectory,
         credentials: accountSetup.credentialProvider,

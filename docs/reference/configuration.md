@@ -14,6 +14,14 @@ Set these variables in the process that runs `amocli` or `amocli-mcp`. If you st
 
 Choose one token source. An empty variable still counts as set. Use `unset AMOCRM_TOKEN` when switching to a token file in Bash or Zsh.
 
+## Request rate
+
+| Variable                         | What to set                                                                                   |
+| -------------------------------- | --------------------------------------------------------------------------------------------- |
+| `AMOCRM_MAX_REQUESTS_PER_SECOND` | Highest request rate for this machine: a number above 0 and below 7, such as `3`. Default: 6. |
+
+amoCRM allows [7 requests per second per integration and 50 per account](https://www.amocrm.ru/developers/content/api/recommendations). All `amocli` and `amocli-mcp` processes that use the same account and state directory share one limit, but separate machines do not coordinate. Lower the value when several people work through the same integration.
+
 ## Local files
 
 | Variable                          | What to set                                                                                                                       |
