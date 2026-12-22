@@ -82,4 +82,17 @@ describe('account configuration diagnostics', () => {
     expect(JSON.stringify(invalid)).not.toContain(path);
     expect(JSON.stringify(invalid)).not.toContain('sensitive-token');
   });
+
+  it('rejects a request rate amoCRM would not allow without disclosing the value', async () => {
+    const environment = { ...account, AMOCRM_TOKEN: 'valid-token' };
+    for (const rate of ['', '0', '-1', '7', 'private']) {
+      const rejected = { ...environment, AMOCRM_MAX_REQUESTS_PER_SECOND: rate };
+      const message = 'AMOCRM_MAX_REQUESTS_PER_SECOND must be a number above 0 and below 7';
+      expect(await checkAccountConfiguration(rejected)).toEqual({ ok: false, message });
+      await expect(createRuntime({ environment: rejected })).rejects.toThrow(message);
+    }
+    expect(
+      await checkAccountConfiguration({ ...environment, AMOCRM_MAX_REQUESTS_PER_SECOND: '3' }),
+    ).toEqual({ ok: true });
+  });
 });
