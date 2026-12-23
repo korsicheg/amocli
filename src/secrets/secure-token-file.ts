@@ -1,4 +1,4 @@
-import { O_NOFOLLOW, O_NONBLOCK, O_RDONLY } from 'node:constants';
+import { constants } from 'node:fs';
 import { open } from 'node:fs/promises';
 import { isAbsolute } from 'node:path';
 
@@ -47,8 +47,8 @@ async function openSecureTokenFile(path: string): ReturnType<typeof open> {
   if (!isAbsolute(path)) {
     fail('not-absolute', 'token file path must be absolute');
   }
-  // `O_NOFOLLOW`/`O_NONBLOCK` may be 0 on platforms that lack them.
-  const flags = O_RDONLY | (O_NOFOLLOW ?? 0) | (O_NONBLOCK ?? 0);
+  // `O_NOFOLLOW`/`O_NONBLOCK` are undefined on Windows.
+  const flags = constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0);
   let handle: Awaited<ReturnType<typeof open>> | undefined;
   try {
     handle = await open(path, flags);

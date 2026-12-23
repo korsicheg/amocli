@@ -103,6 +103,11 @@ function currentUid(): number | undefined {
   return typeof process.getuid === 'function' ? process.getuid() : undefined;
 }
 
+/** Windows has no POSIX modes: Node reports 0666 there whatever the file's access rules say. */
+function modeDiffers(mode: number, mask: number, expected: number): boolean {
+  return process.platform !== 'win32' && (mode & mask) !== expected;
+}
+
 function isBusyError(error: unknown): boolean {
   if (typeof error !== 'object' || error === null) return false;
   const record = error as Record<string, unknown>;
@@ -555,7 +560,7 @@ export class AccountFileLock {
     if (
       canonical !== absolute ||
       !metadata.isDirectory() ||
-      (metadata.mode & 0o777) !== 0o700 ||
+      modeDiffers(metadata.mode, 0o777, 0o700) ||
       (uid !== undefined && metadata.uid !== uid)
     ) {
       throw new AccountLockConfigurationError(
@@ -575,7 +580,9 @@ export class AccountFileLock {
       if (
         metadata.isSymbolicLink() ||
         !metadata.isFile() ||
-        (auxiliary ? (metadata.mode & 0o077) !== 0 : (metadata.mode & 0o777) !== 0o600) ||
+        (auxiliary
+          ? modeDiffers(metadata.mode, 0o077, 0)
+          : modeDiffers(metadata.mode, 0o777, 0o600)) ||
         (uid !== undefined && metadata.uid !== uid) ||
         (await realpath(absolute)) !== absolute
       ) {

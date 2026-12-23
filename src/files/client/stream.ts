@@ -1,10 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import { O_CREAT, O_DIRECTORY, O_EXCL, O_NOFOLLOW, O_RDONLY, O_WRONLY } from 'node:constants';
-import type { Stats } from 'node:fs';
+import { constants, type Stats } from 'node:fs';
 import { link, lstat, open, realpath, unlink, type FileHandle } from 'node:fs/promises';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { assertNoNonOwnerWriteAcl } from './acl.js';
 import { TransportError, validationError, upstreamError } from '../../transport/index.js';
+
+// Read from `constants`, as Windows lacks O_DIRECTORY and O_NOFOLLOW and a named import would fail there.
+const { O_CREAT, O_DIRECTORY, O_EXCL, O_NOFOLLOW, O_RDONLY, O_WRONLY } = constants;
 
 export const MAX_FILE_PART_BYTES = 64 * 1024 * 1024;
 export const MAX_FILE_TRANSFER_BYTES = 8 * 1024 * 1024 * 1024;

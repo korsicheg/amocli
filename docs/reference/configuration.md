@@ -40,6 +40,10 @@ Check permissions on an existing directory: `mkdir -p` leaves them unchanged. Us
 
 For `--input`, choose a regular JSON file you own and can read. Avoid symlinks in any part of the path. The input limit is 1 MiB. You can also pipe JSON via `--stdin` or `--input -`.
 
+## Windows
+
+`amocli` and `amocli-mcp` run on Windows if you pass the token in `AMOCRM_TOKEN`. Token files, `--input` files and Files transfers do not work there, because amocli cannot check who else can read those files. Pass JSON through `--stdin` instead. amocli cannot check the permissions of the state directory either, so keep it inside your user profile, which is the default.
+
 ## MCP over HTTP
 
 For [HTTP setup](../mcp/http.md), choose one of `AMOCRM_MCP_HTTP_TOKEN_FILE` and `AMOCRM_MCP_HTTP_TOKEN`. Use a separate secret for the local client connection. The same file rules apply. `AMOCRM_MCP_HTTP_HOST` defaults to `127.0.0.1` and `AMOCRM_MCP_HTTP_PORT` to `8768`. The `--host` and `--port` flags take precedence. Stdio ignores these HTTP settings.
