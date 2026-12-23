@@ -355,7 +355,6 @@ function linksResponse(itemSchema: JsonSchema): RegistryResponseProjection {
 
 const scopedLinksResponse = linksResponse(scopedResponseLinkSchema);
 const bulkLinksResponse = linksResponse(bulkResponseLinkSchema);
-const linkMutationResponse = bulkLinksResponse;
 
 const mutationResponse: RegistryResponseProjection = {
   mediaType: 'application/json',
@@ -579,7 +578,7 @@ const definitions: readonly EntityLinksOperationDefinition[] = [
         ['body', 'entity_id', 'entity_type'],
       ),
     },
-    response: linkMutationResponse,
+    response: scopedLinksResponse,
     risk: scopedLinkRisk,
   },
   {
@@ -612,7 +611,7 @@ const definitions: readonly EntityLinksOperationDefinition[] = [
         'entity_type',
       ]),
     },
-    response: linkMutationResponse,
+    response: bulkLinksResponse,
     risk: bulkLinkRisk,
   },
   {

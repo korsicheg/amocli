@@ -8,7 +8,7 @@ export const CALLS_MAX_REQUEST_ID_LENGTH = 128;
 export const CALLS_MAX_TEXT_LENGTH = 4096;
 export const CALLS_MAX_OBJECT_PROPERTIES = 64;
 export const CALLS_MAX_LINK_PROPERTIES = 64;
-export const CALLS_MAX_RESPONSE_DEPTH = 6;
+export const CALLS_MAX_RESPONSE_DEPTH = 7;
 export const CALLS_MIN_INT32 = -2_147_483_648;
 export const CALLS_MAX_INT32 = 2_147_483_647;
 

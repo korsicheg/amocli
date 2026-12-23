@@ -55,6 +55,7 @@ export {
 const MAX_SAFE_ID = Number.MAX_SAFE_INTEGER;
 const MAX_LINK_PROPERTIES = 64;
 const JSON_MEDIA_TYPE = 'application/json';
+const HAL_JSON_MEDIA_TYPE = 'application/hal+json';
 const GENERATED_REQUEST_ID_PREFIX = 'amocli-t16b-';
 
 export type CustomerCrudOperationDefinition = {
@@ -161,6 +162,13 @@ function collectionResponse(item: JsonSchema): RegistryResponseProjection {
   };
 }
 
+const batchUpdateResponse = collectionResponse(updateResponseItemSchema);
+
+const singleUpdateResponse: RegistryResponseProjection = {
+  ...batchUpdateResponse,
+  schema: { anyOf: [updateResponseItemSchema, batchUpdateResponse.schema] },
+};
+
 const definitions: readonly CustomerCrudOperationDefinition[] = [
   {
     id: customersCreateId,
@@ -178,7 +186,7 @@ const definitions: readonly CustomerCrudOperationDefinition[] = [
       body: jsonBody(customersUpdateBodySchema),
       inputSchema: objectSchema({ body: customersUpdateBodySchema }, ['body']),
     },
-    response: collectionResponse(updateResponseItemSchema),
+    response: batchUpdateResponse,
   },
   {
     id: customersUpdateByIdId,
@@ -190,7 +198,7 @@ const definitions: readonly CustomerCrudOperationDefinition[] = [
         'id',
       ]),
     },
-    response: collectionResponse(updateResponseItemSchema),
+    response: singleUpdateResponse,
   },
 ];
 
@@ -542,7 +550,9 @@ export function compileCustomerRequest(
 
 function mediaTypeMatches(actual: string | null, expected: string): boolean {
   if (actual === null) return false;
-  return actual.split(';', 1)[0]?.trim().toLowerCase() === expected.toLowerCase();
+  const normalized = actual.split(';', 1)[0]?.trim().toLowerCase();
+  if (normalized === expected.toLowerCase()) return true;
+  return expected === JSON_MEDIA_TYPE && normalized === HAL_JSON_MEDIA_TYPE;
 }
 
 function responseError(response: BoundedHttpResponse): NormalizedError | undefined {
@@ -599,8 +609,10 @@ function invalidMutationResponse(
 function responseCustomers(value: unknown): readonly Record<string, unknown>[] {
   if (!isRecord(value)) return [];
   const embedded = value['_embedded'];
-  if (!isRecord(embedded) || !Array.isArray(embedded['customers'])) return [];
-  return embedded['customers'].filter(isRecord);
+  if (isRecord(embedded) && Array.isArray(embedded['customers'])) {
+    return embedded['customers'].filter(isRecord);
+  }
+  return value['id'] === undefined ? [] : [value];
 }
 
 function submittedRequestId(

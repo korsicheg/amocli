@@ -9,6 +9,7 @@ import {
   composeEntityLinks,
   entityLinksBatchLimits,
   entityLinksOperationDefinitions,
+  entityLinksResponseValidators,
 } from '../../../../../src/operations/contacts-companies/associations/entity-links/index.js';
 import { normalizeOverlay } from '../../../../../src/registry/overlay.js';
 import { generatedRegistry } from '../../../../../src/registry/generated/registry.js';
@@ -259,6 +260,14 @@ describe('entity-link association workflows', () => {
     expect(transport.requests[3]?.retryPolicy).toBeUndefined();
     expect(transport.requests[4]?.retryPolicy).toBeUndefined();
     expect(transport.requests[5]?.retryPolicy).toBeUndefined();
+  });
+
+  it('accepts a link to one entity answered without the entity itself', () => {
+    const answer = {
+      _links: { self: { href: 'https://example.amocrm.ru/api/v4/leads/42/links' } },
+      _embedded: { links: [{ to_entity_id: 77, to_entity_type: 'contacts', metadata: null }] },
+    };
+    expect(entityLinksResponseValidators[scopedLink.id]?.(answer).success).toBe(true);
   });
 
   it('consumes the owned overlay and keeps its body schemas and batch limits aligned with runtime', () => {

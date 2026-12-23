@@ -45,7 +45,12 @@ function callResponse(requestId = 'call-1', accountId = 12345) {
           entity_type: 'contacts',
           account_id: accountId,
           request_id: requestId,
-          _embedded: { entity: { id: 101, _links: {} } },
+          _embedded: {
+            entity: {
+              id: 101,
+              _links: { self: { href: 'https://example.amocrm.ru/api/v4/contacts/101' } },
+            },
+          },
         },
       ],
     },
@@ -189,6 +194,14 @@ describe('calls wire workflows', () => {
         error: { code: 'UNKNOWN_OUTCOME', retryability: 'after-reconciliation' },
       });
     }
+  });
+
+  it('accepts the HAL JSON media type amoCRM answers with', () => {
+    expect(
+      parseCallsResponse(callsCreateId, response(callResponse(), 200, 'application/hal+json'), {
+        count: 1,
+      }),
+    ).toMatchObject({ outcome: 'success' });
   });
 
   it('reports one dispatch and preserves unknown outcome after a dispatched failure', async () => {

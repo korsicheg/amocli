@@ -75,6 +75,7 @@ export {
 export * from './overlay.js';
 
 const JSON_MEDIA_TYPE = 'application/json';
+const HAL_JSON_MEDIA_TYPE = 'application/hal+json';
 const MAX_RESPONSE_NODES = 20_000;
 
 export const callsAvailability = Object.freeze({ Calls_create: 'documented' } as const);
@@ -367,7 +368,9 @@ export function compileCallsRequest(
 
 function mediaTypeMatches(actual: string | null, expected: string): boolean {
   if (actual === null) return false;
-  return actual.split(';', 1)[0]?.trim().toLowerCase() === expected.toLowerCase();
+  const normalized = actual.split(';', 1)[0]?.trim().toLowerCase();
+  if (normalized === expected.toLowerCase()) return true;
+  return expected === JSON_MEDIA_TYPE && normalized === HAL_JSON_MEDIA_TYPE;
 }
 
 function responseError(response: BoundedHttpResponse): NormalizedError | undefined {

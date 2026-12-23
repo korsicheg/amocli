@@ -370,7 +370,9 @@ export function compileCustomerBonusPointsRequest(
 
 function mediaTypeMatches(actual: string | null, expected: string): boolean {
   if (actual === null) return false;
-  return actual.split(';', 1)[0]?.trim().toLowerCase() === expected.toLowerCase();
+  const normalized = actual.split(';', 1)[0]?.trim().toLowerCase();
+  if (normalized === expected.toLowerCase()) return true;
+  return expected === HAL_JSON_MEDIA_TYPE && normalized === JSON_MEDIA_TYPE;
 }
 
 function responseError(response: BoundedHttpResponse): NormalizedError | undefined {

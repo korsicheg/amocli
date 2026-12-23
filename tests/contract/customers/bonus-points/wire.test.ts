@@ -106,6 +106,15 @@ describe('customer bonus points wire workflows', () => {
     });
   });
 
+  it('accepts the plain JSON media type amoCRM answers with', () => {
+    expect(
+      parseCustomerBonusPointsResponse(
+        change,
+        response({ bonus_points: 534 }, 200, 'application/json'),
+      ),
+    ).toMatchObject({ outcome: 'success' });
+  });
+
   it('returns unknown outcome after dispatch and does not retry', async () => {
     const captures: TransportRequest[] = [];
     const composition = composeCustomerBonusPoints(generatedRegistry, {
