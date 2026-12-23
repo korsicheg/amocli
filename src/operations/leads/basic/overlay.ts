@@ -4588,6 +4588,12 @@ export const leadBasicOverlayProjection = {
               minimum: 0,
               maximum: 9007199254740991,
             },
+            updated_by: {
+              type: 'integer',
+              format: 'int64',
+              minimum: 0,
+              maximum: 9007199254740991,
+            },
           },
           required: ['id'],
           additionalProperties: false,
@@ -6113,6 +6119,12 @@ export const leadBasicOverlayProjection = {
           },
           updated_at: {
             type: 'integer',
+            minimum: 0,
+            maximum: 9007199254740991,
+          },
+          updated_by: {
+            type: 'integer',
+            format: 'int64',
             minimum: 0,
             maximum: 9007199254740991,
           },

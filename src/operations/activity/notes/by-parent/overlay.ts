@@ -124,6 +124,7 @@ const noteParamsByType: Readonly<Record<string, JsonSchema>> = Object.freeze({
 });
 
 const createCommonProperties: Readonly<Record<string, JsonSchema>> = {
+  created_by: nonNegativeIdSchema,
   request_id: requestIdSchema,
   is_need_to_trigger_digital_pipeline: { type: 'boolean' },
 };

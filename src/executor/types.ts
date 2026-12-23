@@ -101,6 +101,8 @@ export type OperationExecutorOptions = {
   readonly retryPolicy?: RetryPolicy;
   readonly customWorkflowHandlers?: CustomWorkflowHandlers;
   readonly mutationFieldExtractors?: MutationFieldExtractors;
+  /** amoCRM user recorded as the author of writes that name nobody. */
+  readonly authorUserId?: number;
   readonly now?: () => number;
   readonly createCorrelationId?: () => string;
 };

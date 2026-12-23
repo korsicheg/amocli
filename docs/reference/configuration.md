@@ -22,6 +22,16 @@ Choose one token source. An empty variable still counts as set. Use `unset AMOCR
 
 amoCRM allows [7 requests per second per integration and 50 per account](https://www.amocrm.ru/developers/content/api/recommendations). All `amocli` and `amocli-mcp` processes that use the same account and state directory share one limit, but separate machines do not coordinate. Lower the value when several people work through the same integration.
 
+## Change author
+
+| Variable                | What to set                                                                                                     |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `AMOCRM_AUTHOR_USER_ID` | Numeric ID of the amoCRM user to show as the author of changes. If it is not set, amoCRM shows the integration. |
+
+`amocli account get` returns the ID of the token's user as `current_user_id`. `amocli` and `amocli-mcp` add the author when you create or change leads, contacts, companies, customers and tasks, when you add notes, calls and customer transactions, and when you link records. If your input already names an author, amocli keeps it.
+
+amoCRM still shows the integration for other changes, such as deletions, removed links and account settings, and for contacts and companies that `leads create-complex` creates along with a lead.
+
 ## Local files
 
 | Variable                          | What to set                                                                                                                       |

@@ -233,6 +233,11 @@ const taskCreateProperties: Readonly<Record<string, JsonSchema>> = {
   request_id: requestIdSchema,
 };
 
+const taskUpdateProperties: Readonly<Record<string, JsonSchema>> = {
+  ...taskWriteProperties,
+  updated_by: positiveIdSchema,
+};
+
 const taskCreateItemSchema: JsonSchema = {
   allOf: [
     objectSchema(taskCreateProperties, ['text', 'complete_till']),
@@ -258,7 +263,7 @@ const taskCreateItemSchema: JsonSchema = {
 
 const taskUpdateItemSchema: JsonSchema = {
   allOf: [
-    objectSchema({ id: positiveIdSchema, ...taskWriteProperties }, ['id']),
+    objectSchema({ id: positiveIdSchema, ...taskUpdateProperties }, ['id']),
     targetPairSchema,
     {
       anyOf: [
@@ -288,7 +293,7 @@ const allOrNoneRequestIdsSchema: JsonSchema = {
 
 const taskUpdateByIdBodySchema: JsonSchema = {
   allOf: [
-    objectSchema(taskWriteProperties),
+    objectSchema(taskUpdateProperties),
     targetPairSchema,
     {
       anyOf: [

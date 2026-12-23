@@ -61,6 +61,12 @@
                   },
                   "required": ["text"],
                   "additionalProperties": false
+                },
+                "updated_by": {
+                  "type": "integer",
+                  "format": "int64",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
                 }
               },
               "required": ["id"],
@@ -174,6 +180,12 @@
                 },
                 "required": ["text"],
                 "additionalProperties": false
+              },
+              "updated_by": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 1,
+                "maximum": 9007199254740991
               }
             },
             "required": [],

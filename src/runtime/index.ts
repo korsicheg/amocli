@@ -40,6 +40,8 @@ export const FILES_ALLOWED_LOCAL_ROOT_ENV = 'AMOCRM_FILES_ALLOWED_LOCAL_ROOT';
 
 export const MAX_REQUESTS_PER_SECOND_ENV = 'AMOCRM_MAX_REQUESTS_PER_SECOND';
 
+export const AUTHOR_USER_ID_ENV = 'AMOCRM_AUTHOR_USER_ID';
+
 export const DEFAULT_STATE_DIRECTORY = join(homedir(), '.local', 'state', 'amocli');
 
 export class RuntimeConfigurationError extends Error {
@@ -178,6 +180,7 @@ export async function checkAccountConfiguration(
     stateDirectoryFromEnvironment(environment, undefined);
     allowedLocalRootFromEnvironment(environment, undefined);
     rateLimiterFromEnvironment(environment, undefined);
+    authorUserIdFromEnvironment(environment);
     if (mode === 'binding') return { ok: true };
     const credential = await setup.credentialProvider.getCredential({ audience: 'crm-service' });
     if (credential === null) return { ok: false, message: 'amoCRM credential is missing' };
@@ -235,6 +238,18 @@ function rateLimiterFromEnvironment(
   }
 }
 
+function authorUserIdFromEnvironment(environment: RuntimeEnvironment): number | undefined {
+  const value = environment[AUTHOR_USER_ID_ENV];
+  if (value === undefined) return undefined;
+  const userId = Number(value);
+  if (!/^[1-9]\d*$/u.test(value) || !Number.isSafeInteger(userId)) {
+    throw new RuntimeConfigurationError(
+      `${AUTHOR_USER_ID_ENV} must be the numeric ID of an amoCRM user`,
+    );
+  }
+  return userId;
+}
+
 function throwIfAborted(signal: AbortSignal | undefined): void {
   if (!signal?.aborted) return;
   throw signal.reason instanceof Error ? signal.reason : new DOMException('aborted', 'AbortError');
@@ -275,6 +290,7 @@ export async function createRuntime(options: RuntimeOptions = {}): Promise<Runti
       assertAccountLockBinding(account.identity.accountId, accountLock);
 
     const rateLimiter = rateLimiterFromEnvironment(environment, options.now);
+    const authorUserId = authorUserIdFromEnvironment(environment);
     const audit = options.audit ?? createMemoryAuditSink({ maxEvents: 2_048 });
     const transport = createSafeHttpTransport({
       account,
@@ -343,6 +359,7 @@ export async function createRuntime(options: RuntimeOptions = {}): Promise<Runti
       transport,
       customWorkflowHandlers: composition.customWorkflowHandlers,
       mutationFieldExtractors: composition.mutationFieldExtractors,
+      ...(authorUserId === undefined ? {} : { authorUserId }),
       audit,
       ...(options.now === undefined ? {} : { now: options.now }),
       ...(options.createCorrelationId === undefined

@@ -95,4 +95,17 @@ describe('account configuration diagnostics', () => {
       await checkAccountConfiguration({ ...environment, AMOCRM_MAX_REQUESTS_PER_SECOND: '3' }),
     ).toEqual({ ok: true });
   });
+
+  it('rejects a change author that is not a user ID without disclosing the value', async () => {
+    const environment = { ...account, AMOCRM_TOKEN: 'valid-token' };
+    for (const userId of ['', '0', '-1', '1.5', '1e3', '9007199254740993', 'private']) {
+      const rejected = { ...environment, AMOCRM_AUTHOR_USER_ID: userId };
+      const message = 'AMOCRM_AUTHOR_USER_ID must be the numeric ID of an amoCRM user';
+      expect(await checkAccountConfiguration(rejected)).toEqual({ ok: false, message });
+      await expect(createRuntime({ environment: rejected })).rejects.toThrow(message);
+    }
+    expect(
+      await checkAccountConfiguration({ ...environment, AMOCRM_AUTHOR_USER_ID: '501' }),
+    ).toEqual({ ok: true });
+  });
 });

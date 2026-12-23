@@ -47,6 +47,7 @@ import {
   type TransportDispatchObserver,
   type TransportRequest,
 } from '../transport/index.js';
+import { recordAuthor } from './author.js';
 import {
   errorCodeFromUnknown,
   executorError,
@@ -1505,6 +1506,7 @@ export class OperationExecutorService implements OperationExecutorApi {
   readonly #transport: ExecutorTransportResolver;
   readonly #customWorkflowHandlers: CustomWorkflowHandlers | undefined;
   readonly #mutationFieldExtractors: ReadonlyMap<OperationId, MutationFieldExtractor>;
+  readonly #authorUserId: number | undefined;
   readonly #audit: AuditEventSink;
   readonly #rateLimiter: RateLimiter;
   readonly #retryPolicy: RetryPolicy;
@@ -1534,6 +1536,7 @@ export class OperationExecutorService implements OperationExecutorApi {
     this.#mutationFieldExtractors = normalizeMutationFieldExtractors(
       options.mutationFieldExtractors,
     );
+    this.#authorUserId = options.authorUserId;
     this.#audit = options.audit ?? options.auditSink ?? createMemoryAuditSink({ maxEvents: 2_048 });
     this.#now = options.now ?? Date.now;
     this.#createCorrelationId = options.createCorrelationId ?? randomUUID;
@@ -1673,7 +1676,12 @@ export class OperationExecutorService implements OperationExecutorApi {
         result: errorResult(operation.metadata.id, validationResultError('arguments-invalid')),
       };
     }
-    const safeArguments = deepFreeze(cloneSafeDataTree(request.arguments));
+    const requestedArguments = cloneSafeDataTree(request.arguments);
+    const safeArguments = deepFreeze(
+      this.#authorUserId === undefined
+        ? requestedArguments
+        : recordAuthor(operation.metadata.id, requestedArguments, this.#authorUserId),
+    );
     const validation = validateOperationInput(this.#registry, operation.metadata.id, safeArguments);
     if (!validation.success) {
       return {
