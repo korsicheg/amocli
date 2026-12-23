@@ -36,3 +36,4 @@ jobs:
       - run: pnpm build
       - run: node dist/cli/main.js --version
       - run: pnpm exec vitest run tests/contracts tests/integration/account-lock/loopback.test.ts tests/integration/mcp tests/integration/runtime
+      - run: pnpm exec vitest run tests/integration/windows

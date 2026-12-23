@@ -137,11 +137,40 @@ describe('customer CRUD wire workflows', () => {
       parseCustomerCrudResponse(updateById, response({ id: 101, updated_at: 1 }), correlation),
     ).toMatchObject({ outcome: 'success' });
     expect(
+      parseCustomerCrudResponse(
+        updateById,
+        response({ id: 101, updated_at: 1, _embedded: { tags: [{ id: 3 }] } }),
+        correlation,
+      ),
+    ).toMatchObject({ outcome: 'success' });
+    expect(parseCustomerCrudResponse(updateById, response({ id: 101 }), correlation)).toMatchObject(
+      {
+        outcome: 'error',
+        error: { code: 'UNKNOWN_OUTCOME', retryability: 'after-reconciliation' },
+      },
+    );
+    expect(
       parseCustomerCrudResponse(updateById, response({ id: 102, updated_at: 1 }), correlation),
     ).toMatchObject({ outcome: 'error', error: { code: 'UNKNOWN_OUTCOME' } });
     expect(
       parseCustomerCrudResponse(update, response({ id: 101, updated_at: 1 }), correlation),
     ).toMatchObject({ outcome: 'error', error: { code: 'UNKNOWN_OUTCOME' } });
+  });
+
+  it('rejects mixed single and collection responses regardless of which ID matches', () => {
+    const correlation = { responseShape: 'collection', count: 1, entityIds: [101] } as const;
+    for (const value of [
+      { id: 101, updated_at: 1, _embedded: { customers: [{ id: 102, updated_at: 1 }] } },
+      { id: 102, updated_at: 1, _embedded: { customers: [{ id: 101, updated_at: 1 }] } },
+      { id: 101, updated_at: 1, _embedded: { customers: [{ id: 101 }] } },
+      { id: 101, updated_at: 1, _embedded: { customers: [null] } },
+      { id: 101, updated_at: 1, _embedded: { customers: null } },
+    ]) {
+      expect(parseCustomerCrudResponse(updateById, response(value), correlation)).toMatchObject({
+        outcome: 'error',
+        error: { code: 'UNKNOWN_OUTCOME', retryability: 'after-reconciliation' },
+      });
+    }
   });
 
   it('accepts the HAL JSON media type amoCRM answers with', () => {

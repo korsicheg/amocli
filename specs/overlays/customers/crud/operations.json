@@ -20,6 +20,7 @@
       "response_shape": "collection"
     },
     "response_behavior": {
+      "update_by_id_response_shapes": ["item", "collection"],
       "integer_money_fields": ["next_price"],
       "integer_money_minimum": "not-constrained",
       "custom_field_value_types": ["string", "int32", "boolean"]

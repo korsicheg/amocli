@@ -32,6 +32,7 @@ import type {
 } from '../../../registry/types.js';
 import { validateJsonValue } from '../../../registry/validator.js';
 import type { BoundedHttpResponse, TransportRequest } from '../../../transport/client.js';
+import { matchesMediaType } from '../../media-type.js';
 import {
   CUSTOMERS_CRUD_BATCH_MAX,
   customersCreateBodySchema,
@@ -166,7 +167,14 @@ const batchUpdateResponse = collectionResponse(updateResponseItemSchema);
 
 const singleUpdateResponse: RegistryResponseProjection = {
   ...batchUpdateResponse,
-  schema: { anyOf: [updateResponseItemSchema, batchUpdateResponse.schema] },
+  schema: {
+    anyOf: [updateResponseItemSchema, batchUpdateResponse.schema],
+    not: {
+      type: 'object',
+      required: ['id', '_embedded'],
+      properties: { _embedded: { type: 'object', required: ['customers'] } },
+    },
+  },
 };
 
 const definitions: readonly CustomerCrudOperationDefinition[] = [
@@ -548,13 +556,6 @@ export function compileCustomerRequest(
   return request;
 }
 
-function mediaTypeMatches(actual: string | null, expected: string): boolean {
-  if (actual === null) return false;
-  const normalized = actual.split(';', 1)[0]?.trim().toLowerCase();
-  if (normalized === expected.toLowerCase()) return true;
-  return expected === JSON_MEDIA_TYPE && normalized === HAL_JSON_MEDIA_TYPE;
-}
-
 function responseError(response: BoundedHttpResponse): NormalizedError | undefined {
   if (response.status >= 200 && response.status < 300) return undefined;
   if (response.status === 400 || response.status === 422) {
@@ -690,7 +691,9 @@ export function parseCustomerCrudResponse(
   if (response.body.byteLength === 0) {
     return invalidMutationResponse(definition.id, response, 'response-schema-invalid');
   }
-  if (!mediaTypeMatches(response.headers.get('content-type'), definition.response.mediaType)) {
+  if (
+    !matchesMediaType(response.headers.get('content-type'), JSON_MEDIA_TYPE, HAL_JSON_MEDIA_TYPE)
+  ) {
     return invalidMutationResponse(definition.id, response, 'response-media-type-invalid');
   }
   let value: unknown;
